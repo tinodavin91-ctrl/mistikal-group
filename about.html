@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | Mistikal Group — Building Excellence. Creating Legacies.</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="about-page">
+
+  <!-- Reusable SVG Logo Definition -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <defs>
+      <radialGradient id="globeGradLight" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f8fbff"/>
+        <stop offset="55%" stop-color="#d5e0ec"/>
+        <stop offset="100%" stop-color="#9cb0c9"/>
+      </radialGradient>
+      <linearGradient id="swooshNavy" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#082144"/>
+        <stop offset="50%" stop-color="#19467c"/>
+        <stop offset="100%" stop-color="#7c98b8"/>
+      </linearGradient>
+    </defs>
+
+    <symbol id="mistikal-logo-light" viewBox="0 0 260 155">
+      <circle cx="130" cy="48" r="39" fill="url(#globeGradLight)" stroke="#b3c3d6" stroke-width="1"/>
+      <ellipse cx="130" cy="48" rx="22" ry="39" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <ellipse cx="130" cy="48" rx="39" ry="15" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <line x1="91" y1="48" x2="169" y2="48" stroke="#8ea4be" stroke-width="0.9" opacity="0.55"/>
+      <path d="M108 26 C116 22, 125 26, 122 35 C118 42, 106 43, 102 36 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M140 23 C152 24, 158 34, 153 43 C146 47, 138 42, 136 33 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M124 55 C135 53, 146 58, 144 68 C137 74, 124 72, 121 63 Z" fill="#9eb2c9" opacity="0.6"/>
+      <path d="M72 67 C85 38, 128 18, 186 24 C150 32, 108 52, 82 78 Z" fill="url(#swooshNavy)" opacity="0.92"/>
+      <path d="M77 73 C106 58, 152 38, 191 27 C176 47, 135 72, 84 80 Z" fill="url(#swooshNavy)" opacity="0.6"/>
+      <text x="130" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="52" fill="#0b2c59" stroke="#ffffff" stroke-width="2" paint-order="stroke">M</text>
+      <text x="130" y="106" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="33" fill="#0b2c59" letter-spacing="0.5">Mistikal</text>
+      <line x1="26" y1="121" x2="80" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="700" font-size="11.5" fill="#1e3e68" letter-spacing="5">GROUP</text>
+      <line x1="180" y1="121" x2="234" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="144" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="11.5" fill="#2c4b75">Building Excellence, Creating Legacies.</text>
+    </symbol>
+  </svg>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo" aria-label="Mistikal Group Home">
+        <svg class="header-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link active">About Us</a>
+        <a href="diagnostics.html" class="nav-link">Diagnostics</a>
+        <a href="index.html#quick-links" class="nav-link">Media</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ABOUT HERO / CORPORATE FOUNDATION COVER -->
+  <section class="about-hero">
+    <!-- Top Left Glossy Wave -->
+    <svg class="wave-top-left" viewBox="0 0 460 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="aboutRibbonNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#071f40"/>
+          <stop offset="45%" stop-color="#154378"/>
+          <stop offset="100%" stop-color="#6082aa"/>
+        </linearGradient>
+        <linearGradient id="aboutRibbonSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#eef3f8"/>
+          <stop offset="50%" stop-color="#b9cae0"/>
+          <stop offset="100%" stop-color="#4e6f99"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L430,0 C310,45 180,65 110,165 C65,228 25,270 0,305 Z" fill="url(#aboutRibbonSilver)" opacity="0.88"/>
+      <path d="M0,0 L350,0 C245,32 135,55 82,135 C42,196 18,240 0,275 Z" fill="url(#aboutRibbonNavy)" opacity="0.95"/>
+      <path d="M0,0 L240,0 C165,38 110,80 65,155 C35,205 15,245 0,270 Z" fill="#09254c" opacity="0.72"/>
+      <path d="M25,170 C95,90 215,52 385,12 C230,68 115,112 35,215 Z" fill="#ffffff" opacity="0.45"/>
+    </svg>
+
+    <!-- Bottom Right Wave -->
+    <svg class="wave-hero-bottom-right" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="aboutRibbonBR" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5d7da3"/>
+          <stop offset="50%" stop-color="#133d70"/>
+          <stop offset="100%" stop-color="#071d3d"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,180 C115,165 235,105 420,18 L420,180 Z" fill="url(#aboutRibbonBR)"/>
+      <path d="M55,180 C165,148 275,92 420,42 L420,88 C295,120 190,162 105,180 Z" fill="#b9cae0" opacity="0.5"/>
+      <path d="M120,180 C225,140 325,100 420,76 L420,180 Z" fill="#071c3a" opacity="0.9"/>
+    </svg>
+
+    <div class="about-hero-container">
+      <div class="about-hero-emblem">
+        <svg class="about-hero-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </div>
+
+      <div class="about-hero-text">
+        <span class="about-kicker">MISTIKAL GROUP | CORPORATE FOUNDATION</span>
+        <h1>BUILDING EXCELLENCE.<br>CREATING LEGACIES.</h1>
+        <p class="about-subtitle">Foundational corporate vision and proposed brand identity.</p>
+
+        <div class="foundation-meta-table" role="list" aria-label="Corporate Foundation Summary">
+          <div class="foundation-meta-row" role="listitem">CORPORATE IDENTITY</div>
+          <div class="foundation-meta-row" role="listitem">BUSINESS FOUNDATION DOCUMENT</div>
+          <div class="foundation-meta-row" role="listitem">GHANA</div>
+        </div>
+
+        <nav class="about-jump-nav" aria-label="Page sections">
+          <a href="#identity">Identity</a>
+          <a href="#vision-mission">Vision &amp; Values</a>
+          <a href="#business-structure">Business Structure</a>
+          <a href="#development-plan">Development Plan</a>
+          <a href="contact.html">Contact Us</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORPORATE FOUNDATION DOCUMENT BODY -->
+  <main class="about-content">
+    <!-- Subtle Bottom Right Wave -->
+    <svg class="wave-pillars-bottom-right" viewBox="0 0 460 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="aboutBodyRibbon1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9cb2cc"/>
+          <stop offset="55%" stop-color="#19457a"/>
+          <stop offset="100%" stop-color="#071e3f"/>
+        </linearGradient>
+        <linearGradient id="aboutBodyRibbon2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#e3ebf4"/>
+          <stop offset="60%" stop-color="#7592b5"/>
+          <stop offset="100%" stop-color="#0d2f5e"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,220 C125,210 265,130 460,10 L460,220 Z" fill="url(#aboutBodyRibbon2)" opacity="0.85"/>
+      <path d="M45,220 C165,195 295,125 460,42 L460,220 Z" fill="url(#aboutBodyRibbon1)" opacity="0.95"/>
+      <path d="M120,220 C240,175 345,125 460,82 L460,132 C355,160 250,198 165,220 Z" fill="#ffffff" opacity="0.35"/>
+      <path d="M150,220 C265,190 365,148 460,118 L460,220 Z" fill="#082144"/>
+    </svg>
+
+    <div class="about-container">
+
+      <!-- 1. COMPANY NAME & 3. ABOUT MISTIKAL GROUP -->
+      <section class="doc-grid-two" id="identity">
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num">01</span>
+            <h2>1. Company Name</h2>
+          </div>
+          <p><strong>MISTIKAL GROUP</strong> is the chosen parent-company brand name. It represents the ambition to establish a diversified business group with interests in several industries, operating under one recognisable corporate identity.</p>
+        </article>
+
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num">03</span>
+            <h2>3. About Mistikal Group</h2>
+          </div>
+          <p><strong>MISTIKAL GROUP</strong> is envisioned as a diversified business group committed to building successful enterprises, delivering quality services and creating lasting value across multiple industries.</p>
+          <p>With a vision of becoming a respected corporate name in Ghana and beyond, Mistikal Group aims to establish and develop businesses in pharmaceuticals, healthcare, medical diagnostics, retail, real estate, technology and other strategic sectors.</p>
+          <p>The group's philosophy is built around excellence, innovation, integrity and sustainable growth.</p>
+          <p>We believe that great businesses are not built overnight. They are established through clear vision, disciplined leadership, quality service and a commitment to making a meaningful difference.</p>
+          <p>Our ambition is to build more than businesses: we aspire to create an enduring corporate legacy.</p>
+        </article>
+      </section>
+
+      <!-- 2. BRAND IDENTITY -->
+      <section class="doc-card doc-card-wide">
+        <div class="doc-card-header">
+          <span class="doc-num">02</span>
+          <h2>2. Brand Identity</h2>
+        </div>
+
+        <div class="brand-identity-grid">
+          <div class="brand-meta-block">
+            <p><strong>Brand name:</strong> MISTIKAL GROUP</p>
+            <p><strong>Corporate slogan:</strong> Building Excellence. Creating Legacies.</p>
+            <p><strong>Brand personality:</strong> luxury and prestigious; professional and sophisticated; trustworthy and dependable; innovative and forward-thinking; international and ambitious; timeless and recognisable.</p>
+
+            <h3>Logo concept</h3>
+            <p>The selected direction features an interwoven M monogram with an elegant orbital design, the word MISTIKAL in italic typography, GROUP beneath it in spaced uppercase lettering, and a clean, balanced corporate composition.</p>
+          </div>
+
+          <div class="brand-color-block">
+            <h3>Preferred colour direction</h3>
+            <ul class="color-swatch-list">
+              <li>
+                <span class="swatch-dot swatch-navy" aria-hidden="true"></span>
+                <span><strong>Deep navy blue</strong> — authority, confidence and trust.</span>
+              </li>
+              <li>
+                <span class="swatch-dot swatch-white" aria-hidden="true"></span>
+                <span><strong>White</strong> — simplicity, clarity and professionalism.</span>
+              </li>
+              <li>
+                <span class="swatch-dot swatch-silver" aria-hidden="true"></span>
+                <span><strong>Silver/ash grey</strong> — sophistication, balance and modernity.</span>
+              </li>
+            </ul>
+            <p class="color-note">The design should avoid excessive gold and overly bright colours. Preferred backgrounds are clean white or tasteful, subtle cool tones, with navy and silver-grey typography and accents.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. OUR VISION & 5. OUR MISSION -->
+      <section class="doc-grid-two" id="vision-mission">
+        <article class="doc-card doc-highlight-card">
+          <div class="doc-card-header">
+            <span class="doc-num">04</span>
+            <h2>4. Our Vision</h2>
+          </div>
+          <p class="lead-statement">To become a leading and internationally respected business group, recognised for excellence, innovation, integrity and sustainable contributions to society.</p>
+        </article>
+
+        <article class="doc-card doc-highlight-card">
+          <div class="doc-card-header">
+            <span class="doc-num">05</span>
+            <h2>5. Our Mission</h2>
+          </div>
+          <p class="lead-statement">To establish, develop and manage successful businesses that deliver exceptional value, create opportunities, meet societal needs and contribute to economic growth through professionalism, innovation and responsible leadership.</p>
+        </article>
+      </section>
+
+      <!-- 6. OUR CORE VALUES -->
+      <section class="doc-section-block">
+        <div class="doc-section-title-row">
+          <span class="doc-num">06</span>
+          <h2>6. Our Core Values</h2>
+        </div>
+
+        <div class="values-grid">
+          <div class="value-card">
+            <i class="fas fa-scale-balanced"></i>
+            <h3>Integrity</h3>
+            <p>We believe in honesty, transparency and doing what is right in every business relationship.</p>
+          </div>
+          <div class="value-card">
+            <i class="fas fa-award"></i>
+            <h3>Excellence</h3>
+            <p>We strive for outstanding standards in our operations, products and services.</p>
+          </div>
+          <div class="value-card">
+            <i class="fas fa-lightbulb"></i>
+            <h3>Innovation</h3>
+            <p>We embrace new ideas, technology and better ways of doing business.</p>
+          </div>
+          <div class="value-card">
+            <i class="fas fa-user-tie"></i>
+            <h3>Professionalism</h3>
+            <p>We value accountability, competence, discipline and respect.</p>
+          </div>
+          <div class="value-card">
+            <i class="fas fa-heart-pulse"></i>
+            <h3>Customer Commitment</h3>
+            <p>We put customers' needs, satisfaction and trust at the centre of our business.</p>
+          </div>
+          <div class="value-card">
+            <i class="fas fa-seedling"></i>
+            <h3>Sustainable Growth</h3>
+            <p>We pursue responsible expansion and long-term value creation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. OUR STRATEGIC OBJECTIVES -->
+      <section class="doc-card doc-card-wide">
+        <div class="doc-card-header">
+          <span class="doc-num">07</span>
+          <h2>7. Our Strategic Objectives</h2>
+        </div>
+        <ul class="objectives-list">
+          <li>Establish a strong and reputable corporate identity.</li>
+          <li>Develop profitable and sustainable businesses across strategic industries.</li>
+          <li>Create employment and professional development opportunities.</li>
+          <li>Deliver quality products and services that improve people's lives.</li>
+          <li>Build strategic partnerships with local and international organisations.</li>
+          <li>Embrace technology and innovation to improve business operations.</li>
+          <li>Expand responsibly into regional and international markets.</li>
+          <li>Build a lasting legacy for future generations.</li>
+        </ul>
+      </section>
+
+      <!-- 8. OUR BUSINESS STRUCTURE -->
+      <section class="doc-section-block" id="business-structure">
+        <div class="doc-section-title-row">
+          <span class="doc-num">08</span>
+          <h2>8. Our Business Structure</h2>
+        </div>
+        <p class="section-intro">MISTIKAL GROUP will serve as the parent brand for its proposed business divisions.</p>
+
+        <div class="structure-grid">
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-prescription-bottle-medical"></i></div>
+            <h3>MISTIKAL PHARMACEUTICALS / MISTIKAL PHARMACIES</h3>
+            <p>Pharmaceutical distribution, retail pharmacy operations and healthcare products.</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-microscope"></i></div>
+            <h3>MISTIKAL DIAGNOSTICS</h3>
+            <p>Medical laboratory services, clinical testing and diagnostic solutions.</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-shopping-cart"></i></div>
+            <h3>MISTIKAL RETAIL</h3>
+            <p>Retail operations, supermarkets, distribution and commercial trading.</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-city"></i></div>
+            <h3>MISTIKAL PROPERTIES</h3>
+            <p>Real estate investment, property development and property management.</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-laptop-code"></i></div>
+            <h3>MISTIKAL TECHNOLOGIES</h3>
+            <p>Technology solutions, digital innovation and technology-related services.</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="structure-icon"><i class="fas fa-handshake"></i></div>
+            <h3>MISTIKAL ENTERPRISES</h3>
+            <p>General business ventures, commercial operations and strategic investments.</p>
+          </div>
+        </div>
+
+        <p class="structure-footnote">These are proposed business divisions that may be developed progressively as the group expands.</p>
+      </section>
+
+      <!-- 9. CORPORATE PHILOSOPHY & 10. LEADERSHIP PHILOSOPHY -->
+      <section class="doc-grid-two">
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num">09</span>
+            <h2>9. Our Corporate Philosophy</h2>
+          </div>
+          <p>At MISTIKAL GROUP, we believe that success is measured not only by financial growth but also by the positive impact a business creates.</p>
+          <p>We aspire to build organisations that people can trust, employees can be proud of, partners can depend on and future generations can inherit.</p>
+          <p>Our commitment is to grow with purpose, lead with integrity and pursue excellence in everything we do.</p>
+        </article>
+
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num">10</span>
+            <h2>10. Our Leadership Philosophy</h2>
+          </div>
+          <p>We believe that great organisations begin with great leadership.</p>
+          <ul class="clean-bullets">
+            <li>Strategic thinking and clear direction.</li>
+            <li>Responsible decision-making.</li>
+            <li>Teamwork and collaboration.</li>
+            <li>Accountability at every level.</li>
+            <li>Investment in people and talent.</li>
+            <li>Long-term planning and continuous improvement.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 12. CORPORATE BRANDING MATERIALS -->
+      <section class="doc-card doc-card-wide">
+        <div class="doc-card-header">
+          <span class="doc-num">12</span>
+          <h2>12. Corporate Branding Materials</h2>
+        </div>
+        <p>The proposed corporate identity will extend across:</p>
+        <ul class="clean-bullets two-col-bullets">
+          <li>Official company letterheads and business cards.</li>
+          <li>Corporate envelopes and company folders.</li>
+          <li>Staff identification cards and uniforms.</li>
+          <li>Branded pens, mugs and other merchandise.</li>
+          <li>Office and building signage.</li>
+          <li>Company vehicles.</li>
+          <li>Official website and social media platforms.</li>
+          <li>Corporate presentations and company profiles.</li>
+        </ul>
+        <p class="branding-note">All materials should maintain consistent use of the MISTIKAL GROUP logo, typography and colour palette.</p>
+      </section>
+
+      <!-- 13. FUTURE DEVELOPMENT PLAN -->
+      <section class="doc-section-block" id="development-plan">
+        <div class="doc-section-title-row">
+          <span class="doc-num">13</span>
+          <h2>13. Future Development Plan</h2>
+        </div>
+
+        <div class="phases-grid">
+          <article class="phase-card">
+            <span class="phase-badge">Phase 1</span>
+            <h3>Phase 1 — Corporate Foundation</h3>
+            <ul class="clean-bullets">
+              <li>Finalise the brand identity.</li>
+              <li>Establish the appropriate legal business structure.</li>
+              <li>Check and secure the business name and relevant trademarks.</li>
+              <li>Develop corporate documentation.</li>
+            </ul>
+          </article>
+
+          <article class="phase-card">
+            <span class="phase-badge">Phase 2</span>
+            <h3>Phase 2 — Business Establishment</h3>
+            <ul class="clean-bullets">
+              <li>Identify the first business venture.</li>
+              <li>Develop a business plan and financial projections.</li>
+              <li>Secure appropriate funding and partnerships.</li>
+              <li>Obtain the necessary licences and regulatory approvals.</li>
+            </ul>
+          </article>
+
+          <article class="phase-card">
+            <span class="phase-badge">Phase 3</span>
+            <h3>Phase 3 — Business Expansion</h3>
+            <ul class="clean-bullets">
+              <li>Establish additional business divisions.</li>
+              <li>Recruit qualified professionals.</li>
+              <li>Strengthen management and operational systems.</li>
+              <li>Develop strategic partnerships.</li>
+            </ul>
+          </article>
+
+          <article class="phase-card">
+            <span class="phase-badge">Phase 4</span>
+            <h3>Phase 4 — Regional and International Growth</h3>
+            <ul class="clean-bullets">
+              <li>Expand into additional markets.</li>
+              <li>Develop new investment opportunities.</li>
+              <li>Build an internationally recognised corporate reputation.</li>
+              <li>Establish a sustainable business legacy.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 14. OUR COMMITMENT & CLOSING STATEMENT -->
+      <section class="doc-card doc-commitment-card">
+        <div class="doc-card-header">
+          <span class="doc-num">14</span>
+          <h2>14. Our Commitment</h2>
+        </div>
+        <p>MISTIKAL GROUP is founded on a vision of creating opportunities, building successful enterprises and contributing meaningfully to society.</p>
+        <p>We recognise that building a successful business group requires patience, determination, discipline, strategic planning and responsible leadership.</p>
+        <p>Our ambition is to create a name that will stand for quality, trust, excellence and lasting impact.</p>
+
+        <div class="closing-signature">
+          <div class="closing-rule"></div>
+          <h3>MISTIKAL GROUP</h3>
+          <p class="closing-slogan">BUILDING EXCELLENCE. CREATING LEGACIES.</p>
+          <p class="closing-vision">A vision beyond business. A commitment to excellence. A legacy for generations.</p>
+          <p class="document-status"><strong>Document status:</strong> Foundational corporate vision and proposed brand identity. Business divisions, operations, registrations and regulatory approvals remain subject to future establishment and verification.</p>
+        </div>
+
+        <div class="about-back-wrap">
+          <a href="index.html" class="btn-pill"><i class="fas fa-arrow-left" style="margin-right:8px;"></i>Back to Home</a>
+          <a href="index.html#pillars" class="btn-pill">Explore All Verticals</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+
+      if (mobileBtn && mainNav) {
+        mobileBtn.addEventListener('click', function () {
+          const isOpen = mainNav.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mainNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mainNav.classList.remove('open');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

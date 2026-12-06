@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Mistikal Group — Building Excellence. Creating Legacies.</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="contact-page">
+
+  <!-- Reusable SVG Logo Definition -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <defs>
+      <radialGradient id="globeGradLight" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f8fbff"/>
+        <stop offset="55%" stop-color="#d5e0ec"/>
+        <stop offset="100%" stop-color="#9cb0c9"/>
+      </radialGradient>
+      <linearGradient id="swooshNavy" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#082144"/>
+        <stop offset="50%" stop-color="#19467c"/>
+        <stop offset="100%" stop-color="#7c98b8"/>
+      </linearGradient>
+    </defs>
+
+    <symbol id="mistikal-logo-light" viewBox="0 0 260 155">
+      <circle cx="130" cy="48" r="39" fill="url(#globeGradLight)" stroke="#b3c3d6" stroke-width="1"/>
+      <ellipse cx="130" cy="48" rx="22" ry="39" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <ellipse cx="130" cy="48" rx="39" ry="15" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <line x1="91" y1="48" x2="169" y2="48" stroke="#8ea4be" stroke-width="0.9" opacity="0.55"/>
+      <path d="M108 26 C116 22, 125 26, 122 35 C118 42, 106 43, 102 36 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M140 23 C152 24, 158 34, 153 43 C146 47, 138 42, 136 33 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M124 55 C135 53, 146 58, 144 68 C137 74, 124 72, 121 63 Z" fill="#9eb2c9" opacity="0.6"/>
+      <path d="M72 67 C85 38, 128 18, 186 24 C150 32, 108 52, 82 78 Z" fill="url(#swooshNavy)" opacity="0.92"/>
+      <path d="M77 73 C106 58, 152 38, 191 27 C176 47, 135 72, 84 80 Z" fill="url(#swooshNavy)" opacity="0.6"/>
+      <text x="130" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="52" fill="#0b2c59" stroke="#ffffff" stroke-width="2" paint-order="stroke">M</text>
+      <text x="130" y="106" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="33" fill="#0b2c59" letter-spacing="0.5">Mistikal</text>
+      <line x1="26" y1="121" x2="80" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="700" font-size="11.5" fill="#1e3e68" letter-spacing="5">GROUP</text>
+      <line x1="180" y1="121" x2="234" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="144" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="11.5" fill="#2c4b75">Building Excellence, Creating Legacies.</text>
+    </symbol>
+  </svg>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo" aria-label="Mistikal Group Home">
+        <svg class="header-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="diagnostics.html" class="nav-link">Diagnostics</a>
+        <a href="index.html#quick-links" class="nav-link">Media</a>
+        <a href="contact.html" class="btn-contact is-current">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTACT HERO -->
+  <section class="about-hero contact-hero">
+    <svg class="wave-top-left" viewBox="0 0 460 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="contactRibbonNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#071f40"/>
+          <stop offset="45%" stop-color="#154378"/>
+          <stop offset="100%" stop-color="#6082aa"/>
+        </linearGradient>
+        <linearGradient id="contactRibbonSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#eef3f8"/>
+          <stop offset="50%" stop-color="#b9cae0"/>
+          <stop offset="100%" stop-color="#4e6f99"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L430,0 C310,45 180,65 110,165 C65,228 25,270 0,305 Z" fill="url(#contactRibbonSilver)" opacity="0.88"/>
+      <path d="M0,0 L350,0 C245,32 135,55 82,135 C42,196 18,240 0,275 Z" fill="url(#contactRibbonNavy)" opacity="0.95"/>
+      <path d="M0,0 L240,0 C165,38 110,80 65,155 C35,205 15,245 0,270 Z" fill="#09254c" opacity="0.72"/>
+      <path d="M25,170 C95,90 215,52 385,12 C230,68 115,112 35,215 Z" fill="#ffffff" opacity="0.45"/>
+    </svg>
+
+    <svg class="wave-hero-bottom-right" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="contactRibbonBR" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5d7da3"/>
+          <stop offset="50%" stop-color="#133d70"/>
+          <stop offset="100%" stop-color="#071d3d"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,180 C115,165 235,105 420,18 L420,180 Z" fill="url(#contactRibbonBR)"/>
+      <path d="M55,180 C165,148 275,92 420,42 L420,88 C295,120 190,162 105,180 Z" fill="#b9cae0" opacity="0.5"/>
+      <path d="M120,180 C225,140 325,100 420,76 L420,180 Z" fill="#071c3a" opacity="0.9"/>
+    </svg>
+
+    <div class="about-hero-container">
+      <div class="about-hero-emblem">
+        <svg class="about-hero-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </div>
+
+      <div class="about-hero-text">
+        <span class="about-kicker">MISTIKAL GROUP | GHANA</span>
+        <h1>CONTACT US</h1>
+        <p class="about-subtitle">Connect with Mistikal Group for partnerships, consultations, and corporate inquiries.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT CONTENT -->
+  <main class="about-content">
+    <svg class="wave-pillars-bottom-right" viewBox="0 0 460 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="contactBodyRibbon1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9cb2cc"/>
+          <stop offset="55%" stop-color="#19457a"/>
+          <stop offset="100%" stop-color="#071e3f"/>
+        </linearGradient>
+        <linearGradient id="contactBodyRibbon2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#e3ebf4"/>
+          <stop offset="60%" stop-color="#7592b5"/>
+          <stop offset="100%" stop-color="#0d2f5e"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,220 C125,210 265,130 460,10 L460,220 Z" fill="url(#contactBodyRibbon2)" opacity="0.85"/>
+      <path d="M45,220 C165,195 295,125 460,42 L460,220 Z" fill="url(#contactBodyRibbon1)" opacity="0.95"/>
+      <path d="M120,220 C240,175 345,125 460,82 L460,132 C355,160 250,198 165,220 Z" fill="#ffffff" opacity="0.35"/>
+      <path d="M150,220 C265,190 365,148 460,118 L460,220 Z" fill="#082144"/>
+    </svg>
+
+    <div class="about-container">
+      <section class="doc-grid-two" id="corporate-contact">
+        <!-- 11. Corporate Contact Details (Every detail linked) -->
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num">11</span>
+            <h2>11. Corporate Contact Details</h2>
+          </div>
+
+          <dl class="contact-details-list">
+            <div class="contact-row">
+              <dt><i class="fas fa-building"></i> Company:</dt>
+              <dd><a href="about.html">MISTIKAL GROUP</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt><i class="fas fa-phone-alt"></i> Telephone:</dt>
+              <dd><a href="tel:+233594381777">+233 594 381 777</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt><i class="fas fa-envelope"></i> Email:</dt>
+              <dd><a href="mailto:Mistikalgroup@gmail.com">Mistikalgroup@gmail.com</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt><i class="fas fa-map-marker-alt"></i> Country:</dt>
+              <dd><a href="https://www.google.com/maps/search/?api=1&query=Ghana" target="_blank" rel="noopener noreferrer">Ghana</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt><i class="fas fa-quote-left"></i> Corporate slogan:</dt>
+              <dd><a href="about.html#vision-mission">Building Excellence. Creating Legacies.</a></dd>
+            </div>
+          </dl>
+
+          <div class="contact-quick-actions">
+            <a href="tel:+233594381777" class="contact-action-chip">
+              <i class="fas fa-phone-alt"></i> Call Now
+            </a>
+            <a href="mailto:Mistikalgroup@gmail.com" class="contact-action-chip">
+              <i class="fas fa-envelope"></i> Email Us
+            </a>
+            <a href="https://wa.me/233594381777" target="_blank" rel="noopener noreferrer" class="contact-action-chip">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Ghana" target="_blank" rel="noopener noreferrer" class="contact-action-chip">
+              <i class="fas fa-location-dot"></i> Location
+            </a>
+          </div>
+        </article>
+
+        <!-- Direct Inquiry Form -->
+        <article class="doc-card">
+          <div class="doc-card-header">
+            <span class="doc-num"><i class="fas fa-paper-plane"></i></span>
+            <h2>Send an Inquiry</h2>
+          </div>
+
+          <form class="contact-form" id="contactForm">
+            <div class="form-group">
+              <label for="senderName">Full Name</label>
+              <input type="text" id="senderName" name="name" placeholder="Your full name" required>
+            </div>
+
+            <div class="form-group">
+              <label for="senderEmail">Email Address</label>
+              <input type="email" id="senderEmail" name="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="verticalSelect">Vertical / Subject</label>
+              <select id="verticalSelect" name="subject">
+                <option value="General Inquiry">General Corporate Inquiry</option>
+                <option value="Mistikal Pharmacies">Mistikal Pharmacies</option>
+                <option value="Mistikal Diagnostics">Mistikal Diagnostics</option>
+                <option value="Mistikal Retail">Mistikal Retail</option>
+                <option value="Mistikal Properties">Mistikal Properties</option>
+                <option value="Mistikal Technologies">Mistikal Technologies</option>
+                <option value="Mistikal Enterprises">Mistikal Enterprises</option>
+                <option value="Investor Relations">Investor Relations &amp; Partnerships</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="senderMessage">Message</label>
+              <textarea id="senderMessage" name="message" rows="4" placeholder="How can Mistikal Group assist you?" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-pill btn-submit">
+              <i class="fas fa-envelope" style="margin-right:8px;"></i>Send via Email
+            </button>
+          </form>
+        </article>
+      </section>
+
+      <div class="about-back-wrap">
+        <a href="index.html" class="btn-pill"><i class="fas fa-arrow-left" style="margin-right:8px;"></i>Back to Home</a>
+        <a href="about.html" class="btn-pill">About Mistikal Group</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+
+      if (mobileBtn && mainNav) {
+        mobileBtn.addEventListener('click', function () {
+          const isOpen = mainNav.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mainNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mainNav.classList.remove('open');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = document.getElementById('senderName').value.trim();
+          const email = document.getElementById('senderEmail').value.trim();
+          const subject = document.getElementById('verticalSelect').value;
+          const message = document.getElementById('senderMessage').value.trim();
+
+          const mailSubject = encodeURIComponent('[Mistikal Group] ' + subject + ' - ' + name);
+          const mailBody = encodeURIComponent(
+            'Name: ' + name + '\n' +
+            'Email: ' + email + '\n' +
+            'Topic: ' + subject + '\n\n' +
+            message
+          );
+
+          window.location.href = 'mailto:Mistikalgroup@gmail.com?subject=' + mailSubject + '&body=' + mailBody;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

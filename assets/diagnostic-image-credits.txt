@@ -1,0 +1,42 @@
+Images used in diagnostics.html
+Image files are unchanged; cards crop them for display with the existing CSS.
+
+test-cbc-analyzer.png
+  "Hematology Analyzer" by Frankincense Diala
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://commons.wikimedia.org/wiki/File:Hematology_Analyzer.png
+
+test-diabetes-meter.jpg
+  "Measure Me Blood" by cogdogblog
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/37996646802@N01/6805318882
+
+test-malaria-smear.jpg
+  "Micrograph-thin-blood-smear-with-parasites" by OpenFlexure Project
+  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Micrograph-thin-blood-smear-with-parasites.jpg
+
+test-kidney-anatomy.png
+  "Kidney-numbered" by Henry Vandyke Carter; numbered version by Daedalus
+  Public domain.
+  Source: https://commons.wikimedia.org/wiki/File:Kidney-numbered.png
+
+test-urinalysis-strips.jpg
+  "Amanda Cotton - Urinalysis Test Strips" by Dominic's pics
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/64097751@N00/9183250624
+
+test-blood-group.jpg
+  "Blood typing by gel card method (column agglutination or MTS gel) - type O positive" by SpicyMilkBoy
+  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Blood_typing_by_gel_card_method_(column_agglutination_or_MTS_gel)_-_type_O_positive.jpg
+
+test-pregnancy-positive.jpg
+  "Pregnancy Test Positive" by Joe Goldberg
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://commons.wikimedia.org/wiki/File:Pregnancy_Test_Positive.jpg
+
+test-stool-microscopy.jpg
+  "Larva of Strongyloides in Saline wet mount of stool microscopy" by Ajay Kumar Chaurasiya
+  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Larva_of_Strongyloides_in_Saline_wet_mount_of_stool_microscopy.jpg

@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mistikal Diagnostics | Find. Book. Get Results.</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet Live Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="diagnostics-page">
+
+  <!-- Reusable SVG Logo Definition -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <defs>
+      <radialGradient id="globeGradLight" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f8fbff"/>
+        <stop offset="55%" stop-color="#d5e0ec"/>
+        <stop offset="100%" stop-color="#9cb0c9"/>
+      </radialGradient>
+      <linearGradient id="swooshNavy" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#082144"/>
+        <stop offset="50%" stop-color="#19467c"/>
+        <stop offset="100%" stop-color="#7c98b8"/>
+      </linearGradient>
+    </defs>
+
+    <symbol id="mistikal-logo-light" viewBox="0 0 260 155">
+      <circle cx="130" cy="48" r="39" fill="url(#globeGradLight)" stroke="#b3c3d6" stroke-width="1"/>
+      <ellipse cx="130" cy="48" rx="22" ry="39" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <ellipse cx="130" cy="48" rx="39" ry="15" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <line x1="91" y1="48" x2="169" y2="48" stroke="#8ea4be" stroke-width="0.9" opacity="0.55"/>
+      <path d="M108 26 C116 22, 125 26, 122 35 C118 42, 106 43, 102 36 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M140 23 C152 24, 158 34, 153 43 C146 47, 138 42, 136 33 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M124 55 C135 53, 146 58, 144 68 C137 74, 124 72, 121 63 Z" fill="#9eb2c9" opacity="0.6"/>
+      <path d="M72 67 C85 38, 128 18, 186 24 C150 32, 108 52, 82 78 Z" fill="url(#swooshNavy)" opacity="0.92"/>
+      <path d="M77 73 C106 58, 152 38, 191 27 C176 47, 135 72, 84 80 Z" fill="url(#swooshNavy)" opacity="0.6"/>
+      <text x="130" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="52" fill="#0b2c59" stroke="#ffffff" stroke-width="2" paint-order="stroke">M</text>
+      <text x="130" y="106" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="33" fill="#0b2c59" letter-spacing="0.5">Mistikal</text>
+      <line x1="26" y1="121" x2="80" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="700" font-size="11.5" fill="#1e3e68" letter-spacing="5">GROUP</text>
+      <line x1="180" y1="121" x2="234" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="144" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="11.5" fill="#2c4b75">Building Excellence, Creating Legacies.</text>
+    </symbol>
+  </svg>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo" aria-label="Mistikal Group Home">
+        <svg class="header-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="diagnostics.html" class="nav-link active">Diagnostics</a>
+        <a href="index.html#quick-links" class="nav-link">Media</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO BANNER: FIND. BOOK. GET RESULTS. -->
+  <section class="diag-portal-hero">
+    <div class="diag-hero-photo-layer" aria-hidden="true">
+      <img src="assets/lab-microscope.jpg" alt="">
+    </div>
+    <div class="diag-hero-gradient-mask" aria-hidden="true"></div>
+
+    <div class="diag-portal-hero-inner">
+      <div class="diag-portal-hero-left">
+        <span class="diag-hero-kicker">MISTIKAL DIAGNOSTICS</span>
+        <h1>Find. Book. Get Results.</h1>
+        <p class="diag-hero-tagline">Reliable diagnostic services, accessible when you need them.</p>
+
+        <form class="diag-main-search" id="diagSearchForm">
+          <i class="fas fa-search"></i>
+          <input type="text" id="testSearchInput" placeholder="Search for tests e.g. FBC, Malaria, Liver, Glucose..." aria-label="Search diagnostic tests">
+          <button type="submit" class="btn-hero-search">Search</button>
+        </form>
+
+        <div class="diag-quick-chips" aria-label="Quick test searches">
+          <button type="button" class="quick-chip" data-query="Full Blood Count">Full Blood Count</button>
+          <button type="button" class="quick-chip" data-query="Malaria">Malaria Test</button>
+          <button type="button" class="quick-chip" data-query="Diabetes">Blood Sugar</button>
+          <button type="button" class="quick-chip" data-query="Pregnancy">Pregnancy Test</button>
+        </div>
+      </div>
+
+      <div class="diag-portal-hero-right" aria-hidden="true">
+        <div class="hero-quote-curve">
+          <p>Accurate Results.<br>Better Health.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-TAB ACTION BAR -->
+  <div class="diag-action-tabs-wrap">
+    <div class="diag-action-tabs" role="tablist" aria-label="Diagnostics quick navigation">
+      <a href="#explore-tests" class="action-tab is-active"><i class="fas fa-magnifying-glass"></i> Explore Tests</a>
+      <a href="#appointments" class="action-tab"><i class="fas fa-calendar-check"></i> Book a Test</a>
+      <a href="#health-packages" class="action-tab"><i class="fas fa-box-open"></i> Health Packages</a>
+      <a href="#services-slider" class="action-tab"><i class="fas fa-handshake"></i> Specialist Referrals</a>
+      <a href="#patient-portal" class="action-tab"><i class="fas fa-file-medical"></i> My Results</a>
+    </div>
+  </div>
+
+  <!-- MAIN 2-COLUMN DIAGNOSTIC DASHBOARD -->
+  <section class="diag-dashboard-section" id="explore-tests">
+    <div class="popular-container diag-dashboard-grid">
+      <!-- LEFT MAIN COLUMN -->
+      <div class="diag-main-col">
+        <!-- Laboratory Departments (10 cards) -->
+        <div class="dashboard-block">
+          <div class="block-head-row">
+            <h2><i class="fas fa-flask"></i> Laboratory Departments</h2>
+            <button type="button" class="reset-filter-link" id="resetDeptFilter" hidden>Show All Tests</button>
+          </div>
+
+          <div class="dept-tiles-grid" id="deptTilesGrid">
+            <button type="button" class="dept-tile" data-dept="Haematology">
+              <span class="tile-icon"><i class="fas fa-droplet"></i></span>
+              <span>Haematology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Clinical Chemistry">
+              <span class="tile-icon"><i class="fas fa-flask-vial"></i></span>
+              <span>Clinical Chemistry</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Microbiology">
+              <span class="tile-icon"><i class="fas fa-bacterium"></i></span>
+              <span>Microbiology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Serology">
+              <span class="tile-icon"><i class="fas fa-shield-virus"></i></span>
+              <span>Serology &amp; Immunology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Parasitology">
+              <span class="tile-icon"><i class="fas fa-mosquito"></i></span>
+              <span>Parasitology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Histopathology">
+              <span class="tile-icon"><i class="fas fa-microscope"></i></span>
+              <span>Histopathology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Endocrinology">
+              <span class="tile-icon"><i class="fas fa-atom"></i></span>
+              <span>Endocrinology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Urinalysis">
+              <span class="tile-icon"><i class="fas fa-vial"></i></span>
+              <span>Urinalysis &amp; Pathology</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Blood Banking">
+              <span class="tile-icon"><i class="fas fa-hand-holding-droplet"></i></span>
+              <span>Blood Banking</span>
+            </button>
+            <button type="button" class="dept-tile" data-dept="Molecular">
+              <span class="tile-icon"><i class="fas fa-dna"></i></span>
+              <span>Molecular Diagnostics</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Popular Diagnostic Tests -->
+        <div class="dashboard-block" id="popular-tests">
+          <div class="block-head-row">
+            <h2><i class="fas fa-star"></i> Popular Diagnostic Tests</h2>
+            <span class="tests-count-badge" id="testsCountBadge">9 Tests Available</span>
+          </div>
+
+          <div class="popular-diag-grid" id="popularDiagGrid">
+            <article class="diag-test-item" data-dept="Haematology" data-price="80" data-sample="Blood" data-turnaround="Same Day" data-name="Full Blood Count (FBC)">
+              <div class="test-item-top">
+                <img src="assets/test-cbc-analyzer.png" alt="Hematology analyzer used for a complete blood count">
+                <div>
+                  <h3>Full Blood Count (FBC)</h3>
+                  <strong class="test-price">GHS 80.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> EDTA Blood</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Evaluates red blood cells, white blood cells, haemoglobin, PCV, and platelets for anaemia and infection screening.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Full Blood Count (Haematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Clinical Chemistry" data-price="120" data-sample="Blood" data-turnaround="1-2 Days" data-name="Liver Function Test (LFT)">
+              <div class="test-item-top">
+                <img src="assets/lab-wellness.jpg" alt="Automated chemistry analyzer for Liver Function Test">
+                <div>
+                  <h3>Liver Function Test</h3>
+                  <strong class="test-price">GHS 120.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> Blood</span>
+                    <span><i class="far fa-clock"></i> 1-2 Days</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Measures AST, ALT, ALP, bilirubin, albumin, and total protein to assess liver health and enzyme balance.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Basic Liver Function Tests (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Endocrinology" data-price="150" data-sample="Blood" data-turnaround="1-2 Days" data-name="Diabetes Screening (FBS & HbA1c)">
+              <div class="test-item-top">
+                <img src="assets/test-diabetes-meter.jpg" alt="Blood glucose meter for diabetes screening">
+                <div>
+                  <h3>Diabetes Screening (FBS &amp; HbA1c)</h3>
+                  <strong class="test-price">GHS 150.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> Blood</span>
+                    <span><i class="far fa-clock"></i> 1-2 Days</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Combines Fasting Blood Glucose and 3-month average HbA1c for accurate diabetes detection and monitoring.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="HbA1c / Diabetes Screening">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Parasitology" data-price="45" data-sample="Blood" data-turnaround="Same Day" data-name="Malaria Parasite">
+              <div class="test-item-top">
+                <img src="assets/test-malaria-smear.jpg" alt="Microscopic blood smear showing malaria parasites">
+                <div>
+                  <h3>Malaria Parasite</h3>
+                  <strong class="test-price">GHS 45.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> Blood Film</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Rapid and thick/thin blood film microscopy to confirm malaria parasite presence and parasite density.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Malaria Parasite (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Clinical Chemistry" data-price="110" data-sample="Blood" data-turnaround="1-2 Days" data-name="Basic Kidney Function Tests">
+              <div class="test-item-top">
+                <img src="assets/test-kidney-anatomy.png" alt="Anatomical diagram of the kidney">
+                <div>
+                  <h3>Basic Kidney Function Tests</h3>
+                  <strong class="test-price">GHS 110.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> Blood</span>
+                    <span><i class="far fa-clock"></i> 1-2 Days</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Evaluates urea, creatinine, electrolytes (Na+, K+, Cl-), and eGFR for renal health.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Basic Kidney Function Tests (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Urinalysis" data-price="40" data-sample="Urine" data-turnaround="Same Day" data-name="Routine Urinalysis">
+              <div class="test-item-top">
+                <img src="assets/test-urinalysis-strips.jpg" alt="Urinalysis reagent strips and urine sample">
+                <div>
+                  <h3>Routine Urinalysis</h3>
+                  <strong class="test-price">GHS 40.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-vial"></i> Urine</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Physical, chemical dipstick, and microscopic urine examination for UTI, glucose, and kidney markers.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Routine Urinalysis (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Blood Banking" data-price="50" data-sample="Blood" data-turnaround="Same Day" data-name="Blood Grouping">
+              <div class="test-item-top">
+                <img src="assets/test-blood-group.jpg" alt="Gel-card blood typing test showing O positive">
+                <div>
+                  <h3>Blood Grouping</h3>
+                  <strong class="test-price">GHS 50.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-droplet"></i> Blood</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Determines ABO blood type (A, B, AB, O) and Rhesus (Rh D) factor for medical records and transfusion readiness.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Blood Grouping (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Serology" data-price="35" data-sample="Urine" data-turnaround="Same Day" data-name="Pregnancy Test">
+              <div class="test-item-top">
+                <img src="assets/test-pregnancy-positive.jpg" alt="Positive home pregnancy test">
+                <div>
+                  <h3>Pregnancy Test</h3>
+                  <strong class="test-price">GHS 35.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-vial"></i> Urine / Blood</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="High-sensitivity hCG screening providing fast, confidential pregnancy confirmation.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Pregnancy Test (Hematology)">Book Test</button>
+              </div>
+            </article>
+
+            <article class="diag-test-item" data-dept="Microbiology" data-price="45" data-sample="Stool" data-turnaround="Same Day" data-name="Stool Microscopy">
+              <div class="test-item-top">
+                <img src="assets/test-stool-microscopy.jpg" alt="Strongyloides larva viewed in a stool microscopy wet mount">
+                <div>
+                  <h3>Stool Microscopy</h3>
+                  <strong class="test-price">GHS 45.00</strong>
+                  <div class="test-meta">
+                    <span><i class="fas fa-microscope"></i> Stool</span>
+                    <span><i class="far fa-clock"></i> Same Day</span>
+                  </div>
+                </div>
+              </div>
+              <div class="test-item-actions">
+                <button type="button" class="btn-view-details" data-desc="Microscopic stool evaluation for ova, cysts, parasites, and gastrointestinal screening.">View Details</button>
+                <button type="button" class="btn-book-item" data-appt="Stool Microscopy (Hematology)">Book Test</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="diag-sidebar-col">
+        <!-- Advanced Filters -->
+        <div class="sidebar-card filters-card">
+          <h3><i class="fas fa-filter"></i> Advanced Filters</h3>
+          <form id="advancedFilterForm" class="filters-form">
+            <select id="filterDept" aria-label="Department">
+              <option value="">Department (All)</option>
+              <option value="Haematology">Haematology</option>
+              <option value="Clinical Chemistry">Clinical Chemistry</option>
+              <option value="Microbiology">Microbiology</option>
+              <option value="Serology">Serology &amp; Immunology</option>
+              <option value="Parasitology">Parasitology</option>
+              <option value="Endocrinology">Endocrinology</option>
+              <option value="Urinalysis">Urinalysis &amp; Pathology</option>
+              <option value="Blood Banking">Blood Banking</option>
+            </select>
+
+            <select id="filterPrice" aria-label="Price Range (GHS)">
+              <option value="">Price Range (GHS)</option>
+              <option value="0-50">Under GHS 50</option>
+              <option value="51-100">GHS 51 – 100</option>
+              <option value="101-200">GHS 101 – 200</option>
+            </select>
+
+            <select id="filterSample" aria-label="Sample Type">
+              <option value="">Sample Type (All)</option>
+              <option value="Blood">Blood</option>
+              <option value="Urine">Urine</option>
+              <option value="Stool">Stool</option>
+            </select>
+
+            <select id="filterTurnaround" aria-label="Turnaround Time">
+              <option value="">Turnaround Time (All)</option>
+              <option value="Same Day">Same Day</option>
+              <option value="1-2 Days">1-2 Days</option>
+            </select>
+
+            <select id="filterBranch" aria-label="Branch">
+              <option value="">Branch (All Ghana)</option>
+              <option value="Accra">Accra – Main Laboratory</option>
+              <option value="Kumasi">Kumasi – Ashanti Branch</option>
+              <option value="Tema">Tema – Harbour Diagnostics</option>
+              <option value="Takoradi">Takoradi – Western Branch</option>
+              <option value="Tamale">Tamale – Northern Branch</option>
+            </select>
+
+            <button type="submit" class="btn-sidebar-primary">Apply Filters</button>
+          </form>
+        </div>
+
+        <!-- Book Home Sample Collection -->
+        <div class="sidebar-card home-collection-banner">
+          <div class="banner-icon-row">
+            <i class="fas fa-house-medical"></i>
+            <div>
+              <h3>Book Home Sample Collection</h3>
+              <p>We come to you!</p>
+            </div>
+          </div>
+          <button type="button" class="btn-banner-white btn-book-trigger" data-test="Free Home Sample Collection" data-price="Free Collection">Book Now &rarr;</button>
+        </div>
+
+        <!-- Check Your Results -->
+        <div class="sidebar-card results-portal-banner">
+          <div class="banner-icon-row">
+            <i class="fas fa-file-shield"></i>
+            <div>
+              <h3>Check Your Results</h3>
+              <p>Access your laboratory reports securely.</p>
+            </div>
+          </div>
+          <a href="#patient-portal" class="btn-sidebar-primary" style="text-align:center;text-decoration:none;display:block;">Go to Results Portal &rarr;</a>
+        </div>
+
+        <!-- Health Screening Packages -->
+        <div class="sidebar-card packages-card" id="health-packages">
+          <h3><i class="fas fa-heart-circle-check"></i> Health Screening Packages</h3>
+          <ul class="packages-checklist">
+            <li><i class="fas fa-check-circle"></i> Basic Health Check</li>
+            <li><i class="fas fa-check-circle"></i> Kidney Health</li>
+            <li><i class="fas fa-check-circle"></i> Liver Health</li>
+            <li><i class="fas fa-check-circle"></i> Diabetes Screening</li>
+            <li><i class="fas fa-check-circle"></i> Men's Health</li>
+            <li><i class="fas fa-check-circle"></i> Women's Health</li>
+          </ul>
+          <a href="#appointments" class="btn-sidebar-primary" style="text-align:center;text-decoration:none;display:block;">Explore Packages &rarr;</a>
+        </div>
+
+        <!-- Frequently Asked Questions -->
+        <div class="sidebar-card faq-sidebar-card" id="resources">
+          <h3><i class="fas fa-circle-question"></i> Frequently Asked Questions</h3>
+          <div class="sidebar-faq-list">
+            <details class="sidebar-faq">
+              <summary>Do I need a doctor's request?</summary>
+              <p>Most routine screening tests can be booked directly without a referral. Specialised tests may include a quick consultation.</p>
+            </details>
+            <details class="sidebar-faq">
+              <summary>How long do results take?</summary>
+              <p>Routine tests are ready the same day (4–24 hours); specialised panels take 1–2 working days.</p>
+            </details>
+            <details class="sidebar-faq">
+              <summary>Can I collect samples from home?</summary>
+              <p>Yes! Select Home Sample Collection when booking or click Book Home Sample Collection above.</p>
+            </details>
+            <details class="sidebar-faq">
+              <summary>Can I book multiple tests?</summary>
+              <p>Yes, mention additional tests in your booking or call +233 594 381 777 for bundled packages.</p>
+            </details>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Utility Strip -->
+    <div class="popular-container">
+      <div class="diag-utility-strip">
+        <a href="#patient-portal" class="utility-item"><i class="fas fa-truck-medical"></i> Track Your Sample</a>
+        <a href="#patient-portal" class="utility-item"><i class="fas fa-bell"></i> Get Result Notifications</a>
+        <a href="#appointments" class="utility-item"><i class="fas fa-calendar-days"></i> Manage Your Booking</a>
+        <span class="utility-item"><i class="fas fa-shield-halved"></i> Secure &amp; Confidential</span>
+        <a href="tel:+233594381777" class="utility-item"><i class="fas fa-headset"></i> 24/7 Support</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABORATORY DIAGNOSTICS SLIDING CAROUSEL (FIXED + 4 UNIQUE IMAGES) -->
+  <section class="diag-services-section" id="services-slider">
+    <div class="popular-container">
+      <div class="diag-services-header">
+        <span class="diag-eyebrow">OUR SERVICES</span>
+        <h2>Laboratory Diagnostics</h2>
+      </div>
+
+      <div class="services-slider-shell">
+        <button type="button" class="services-arrow services-prev" id="servicesPrev" aria-label="Previous service">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <div class="services-viewport">
+          <div class="services-track" id="servicesTrack">
+            <article class="service-slide-card">
+              <div class="service-slide-img">
+                <img src="assets/lab-imaging.jpg" alt="Diagnostic Imaging Suite">
+              </div>
+              <div class="service-slide-body">
+                <h3>Imaging</h3>
+                <p>At Mistikal Diagnostics, we offer reliable Diagnostic Imaging Services without stress.</p>
+              </div>
+            </article>
+
+            <article class="service-slide-card">
+              <div class="service-slide-img">
+                <img src="assets/lab-sample.jpg" alt="Pathology Testing Services">
+              </div>
+              <div class="service-slide-body">
+                <h3>Pathology</h3>
+                <p>The expert authorities you can trust with comprehensive Pathology testing in Ghana.</p>
+              </div>
+            </article>
+
+            <article class="service-slide-card">
+              <div class="service-slide-img">
+                <img src="assets/lab-dna.jpg" alt="Molecular DNA Testing Laboratory">
+              </div>
+              <div class="service-slide-body">
+                <h3>DNA Testing</h3>
+                <p>Accurate, confidential DNA and molecular diagnostic testing across Ghana.</p>
+              </div>
+            </article>
+
+            <article class="service-slide-card">
+              <div class="service-slide-img">
+                <img src="assets/lab-wellness.jpg" alt="Clinical Chemistry & Automated Blood Analyzer">
+              </div>
+              <div class="service-slide-body">
+                <h3>Clinical Chemistry</h3>
+                <p>Automated biochemistry analyzers delivering fast, precision wellness and organ panels.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <button type="button" class="services-arrow services-next" id="servicesNext" aria-label="Next service">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="services-dots" id="servicesDots">
+        <button type="button" class="service-dot is-active" data-slide="0" aria-label="Slide 1"></button>
+        <button type="button" class="service-dot" data-slide="1" aria-label="Slide 2"></button>
+        <button type="button" class="service-dot" data-slide="2" aria-label="Slide 3"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPOINTMENTS: 6-STEP BOOKING PROCESS + INTERACTIVE BOOKING FORM -->
+  <section class="diag-booking-section" id="appointments">
+    <div class="popular-container diag-booking-grid">
+      <div class="booking-steps-card">
+        <span class="diag-eyebrow">APPOINTMENTS</span>
+        <h2>Booking Process</h2>
+        <p class="booking-steps-intro">Book a laboratory test online or via telephone (<a href="tel:+233594381777">+233 594 381 777</a>) without needing to visit the laboratory first.</p>
+
+        <ol class="booking-steps-list">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <h3>Select a test</h3>
+              <p>Patient searches for and selects the laboratory test.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <h3>Choose a laboratory</h3>
+              <p>Patient selects an available MISTIKAL Diagnostics branch.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <h3>Select date and time</h3>
+              <p>Patient chooses an available appointment slot.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>
+              <h3>Enter personal information</h3>
+              <p>Name, telephone number and email address.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">5</span>
+            <div>
+              <h3>Review and submit</h3>
+              <p>Patient checks the booking details and submits.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">6</span>
+            <div>
+              <h3>Receive confirmation</h3>
+              <p>The system generates a booking reference and sends confirmation.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="appointment-card" id="appointmentFormCard">
+        <div class="appointment-card-head">
+          <span class="appointment-brand">MISTIKAL Diagnostics</span>
+          <h3>Appointment Booking</h3>
+          <p>Select your test, preferred Ghana branch, and time slot to generate an instant booking reference.</p>
+        </div>
+
+        <form id="appointmentBookingForm" class="contact-form">
+          <div class="form-group">
+            <label for="apptTest">Choose laboratory test</label>
+            <select id="apptTest" required>
+              <optgroup label="Hematology">
+                <option value="Full Blood Count (Haematology)">Full Blood Count</option>
+                <option value="Haemoglobin and PCV (Hematology)">Haemoglobin and PCV</option>
+                <option value="ESR (Hematology)">ESR</option>
+                <option value="Blood Film (Hematology)">Blood Film</option>
+                <option value="Malaria Parasite (Hematology)">Malaria Parasite</option>
+                <option value="Routine Urinalysis (Hematology)">Routine Urinalysis</option>
+                <option value="Blood Grouping (Hematology)">Blood Grouping</option>
+                <option value="Blood Glucose (Hematology)">Blood Glucose</option>
+                <option value="Basic Liver Function Tests (Hematology)">Basic Liver Function Tests</option>
+                <option value="Basic Kidney Function Tests (Hematology)">Basic Kidney Function Tests</option>
+                <option value="Pregnancy Test (Hematology)">Pregnancy Test</option>
+                <option value="Stool Microscopy (Hematology)">Stool Microscopy</option>
+              </optgroup>
+              <optgroup label="Other Diagnostic Panels">
+                <option value="Comprehensive Metabolic Panel (Clinical Chemistry)">Comprehensive Metabolic Panel</option>
+                <option value="Liver Function Test (LFT)">Liver Function Test (LFT)</option>
+                <option value="Kidney Function Panel">Kidney Function Panel</option>
+                <option value="HbA1c / Diabetes Screening">HbA1c / Diabetes Screening</option>
+                <option value="Culture &amp; Sensitivity (Microbiology)">Culture &amp; Sensitivity (Microbiology)</option>
+                <option value="Biopsy &amp; Tissue Analysis (Histopathology)">Biopsy &amp; Tissue Analysis (Histopathology)</option>
+                <option value="Immune &amp; Viral Panel (Immunology &amp; Serology)">Immune &amp; Viral Panel (Immunology &amp; Serology)</option>
+                <option value="Executive Wellness Check (Diagnostic Screening)">Executive Wellness Check (Diagnostic Screening)</option>
+                <option value="DNA Testing">DNA Testing</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="apptBranch">Choose laboratory branch</label>
+            <select id="apptBranch" required>
+              <option value="Accra – Main Laboratory (proposed)">Accra – Main Laboratory (proposed)</option>
+              <option value="Kumasi – Ashanti Branch (proposed)">Kumasi – Ashanti Branch (proposed)</option>
+              <option value="Tema – Harbour Diagnostics (proposed)">Tema – Harbour Diagnostics (proposed)</option>
+              <option value="Takoradi – Western Branch (proposed)">Takoradi – Western Branch (proposed)</option>
+              <option value="Tamale – Northern Branch (proposed)">Tamale – Northern Branch (proposed)</option>
+              <option value="Home Sample Collection (Ghana)">Home Sample Collection (Ghana)</option>
+            </select>
+          </div>
+
+          <div class="appt-two-col">
+            <div class="form-group">
+              <label for="apptDate">Preferred appointment date</label>
+              <input type="date" id="apptDate" required>
+            </div>
+            <div class="form-group">
+              <label for="apptTime">Preferred time slot</label>
+              <select id="apptTime" required>
+                <option value="08:00 AM – 10:00 AM">08:00 AM – 10:00 AM</option>
+                <option value="10:00 AM – 12:00 PM">10:00 AM – 12:00 PM</option>
+                <option value="12:00 PM – 02:00 PM">12:00 PM – 02:00 PM</option>
+                <option value="02:00 PM – 04:00 PM">02:00 PM – 04:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="appt-two-col">
+            <div class="form-group">
+              <label for="apptName">Full name</label>
+              <input type="text" id="apptName" placeholder="Patient full name" required>
+            </div>
+            <div class="form-group">
+              <label for="apptPhone">Telephone number</label>
+              <input type="tel" id="apptPhone" placeholder="+233 XX XXX XXXX" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="apptEmail">Email address</label>
+            <input type="email" id="apptEmail" placeholder="patient@example.com" required>
+          </div>
+
+          <button type="submit" class="btn-book-now appt-submit-btn">Generate Booking Summary &amp; Reference</button>
+        </form>
+
+        <div class="booking-confirmation-box" id="bookingConfirmationBox" hidden>
+          <div class="confirm-badge"><i class="fas fa-circle-check"></i> Booking Reference Generated</div>
+          <p class="confirm-ref">Reference: <strong id="confirmRefCode"></strong></p>
+          <p class="confirm-summary" id="confirmSummaryText"></p>
+          <div class="confirm-actions">
+            <a href="#" id="confirmEmailLink" class="btn-book-now" style="text-decoration:none;">Send Confirmation Email</a>
+            <button type="button" id="resetBookingBtn" class="map-locate-btn">New Booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENT PORTAL & LIVE INTERACTIVE GHANA MAP -->
+  <section class="diag-portal-section" id="patient-portal">
+    <div class="popular-container diag-portal-grid">
+      <div class="portal-card">
+        <span class="diag-eyebrow">PATIENT PORTAL</span>
+        <h2>Reports &amp; Test History</h2>
+        <p>Access your booking confirmation, review past test history, or download diagnostic reports using your reference number.</p>
+
+        <div class="portal-links-list">
+          <div class="portal-item">
+            <i class="fas fa-right-to-bracket"></i>
+            <div>
+              <strong>Patient Login</strong>
+              <span>Sign in with your Patient ID or booking reference</span>
+            </div>
+          </div>
+          <div class="portal-item">
+            <i class="fas fa-clock-rotate-left"></i>
+            <div>
+              <strong>Test History</strong>
+              <span>Track completed panels and scheduled appointments</span>
+            </div>
+          </div>
+          <div class="portal-item">
+            <i class="fas fa-file-arrow-down"></i>
+            <div>
+              <strong>Download Reports</strong>
+              <span>Verified PDF laboratory reports delivered digitally</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="portal-lookup-form" id="portalLookupForm">
+          <input type="text" id="portalRefInput" placeholder="Enter Booking Ref (e.g. MDG-2026-4821)" required>
+          <button type="submit" class="btn-book-now">Check Status</button>
+        </form>
+        <p class="portal-lookup-result" id="portalLookupResult" hidden></p>
+      </div>
+
+      <!-- Live Interactive Ghana Map -->
+      <div class="diag-map-card">
+        <div class="diag-map-header">
+          <div class="map-header-title">
+            <i class="fas fa-location-dot"></i>
+            <div>
+              <strong>Mistikal Diagnostics — Live Map (Ghana)</strong>
+              <span>Home sampling &amp; partner clinics nationwide</span>
+            </div>
+          </div>
+          <div class="map-header-actions">
+            <button type="button" class="map-locate-btn" id="locateMeBtn" title="Center map on your live GPS location">
+              <i class="fas fa-crosshairs"></i> My Location
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Accra,Ghana" target="_blank" rel="noopener noreferrer" class="map-gmaps-link" id="openGmapsLink">
+              <i class="fas fa-arrow-up-right-from-square"></i> Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="map-city-bar" id="mapCityBar" role="tablist" aria-label="Select Ghana Hub">
+          <button type="button" class="map-city-pill is-active" data-city="Accra">Accra</button>
+          <button type="button" class="map-city-pill" data-city="Kumasi">Kumasi</button>
+          <button type="button" class="map-city-pill" data-city="Tema">Tema</button>
+          <button type="button" class="map-city-pill" data-city="Takoradi">Takoradi</button>
+          <button type="button" class="map-city-pill" data-city="Tamale">Tamale</button>
+        </div>
+
+        <div id="liveDiagnosticsMap" class="live-map-canvas" aria-label="Interactive live map of Mistikal Diagnostics locations in Ghana"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Support Chat Bubble -->
+  <div class="diag-chat-widget">
+    <div class="diag-chat-popup" id="chatPopup" hidden>
+      <div class="chat-popup-header">
+        <span>Mistikal Diagnostics Support</span>
+        <button type="button" id="closeChatPopup" aria-label="Close chat"><i class="fas fa-times"></i></button>
+      </div>
+      <p>Welcome to our site! Need help booking a lab test or home sampling? Reach us directly:</p>
+      <div class="chat-popup-actions">
+        <a href="tel:+233594381777"><i class="fas fa-phone-alt"></i> +233 594 381 777</a>
+        <a href="https://wa.me/233594381777" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+        <a href="mailto:Mistikalgroup@gmail.com"><i class="fas fa-envelope"></i> Mistikalgroup@gmail.com</a>
+      </div>
+    </div>
+    <button type="button" class="diag-chat-fab" id="chatFab" aria-label="Open patient support chat">
+      <i class="fas fa-comment-dots"></i>
+    </button>
+  </div>
+
+  <!-- Test Details / Quick Booking Modal -->
+  <div class="booking-modal-backdrop" id="bookingModal" hidden>
+    <div class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+      <button type="button" class="modal-close-btn" id="closeBookingModal" aria-label="Close booking modal">
+        <i class="fas fa-times"></i>
+      </button>
+      <span class="modal-kicker">MISTIKAL DIAGNOSTICS • TEST DETAILS &amp; HOME COLLECTION</span>
+      <h2 id="bookingModalTitle">Book Lab Test</h2>
+      <p class="modal-selected-test" id="modalSelectedTest"></p>
+
+      <form id="homeBookingForm" class="contact-form">
+        <div class="form-group">
+          <label for="patientName">Patient Name</label>
+          <input type="text" id="patientName" required placeholder="Enter full name">
+        </div>
+        <div class="form-group">
+          <label for="patientPhone">Phone Number</label>
+          <input type="tel" id="patientPhone" required placeholder="+233 XX XXX XXXX">
+        </div>
+        <div class="form-group">
+          <label for="patientCity">City / Address</label>
+          <input type="text" id="patientCity" required placeholder="Accra, Ghana">
+        </div>
+        <button type="submit" class="btn-book-now" style="width:100%; padding:12px;">Confirm Home Collection Request</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Mobile nav toggle
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+      if (mobileBtn && mainNav) {
+        mobileBtn.addEventListener('click', function () {
+          const isOpen = mainNav.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+      }
+
+      // 1. Live Test Search, Quick Chips, Department Tiles & Advanced Filters
+      const testItems = Array.from(document.querySelectorAll('#popularDiagGrid .diag-test-item'));
+      const countBadge = document.getElementById('testsCountBadge');
+      const resetDeptBtn = document.getElementById('resetDeptFilter');
+      const searchInput = document.getElementById('testSearchInput');
+      const deptTiles = Array.from(document.querySelectorAll('#deptTilesGrid .dept-tile'));
+
+      const filterDept = document.getElementById('filterDept');
+      const filterPrice = document.getElementById('filterPrice');
+      const filterSample = document.getElementById('filterSample');
+      const filterTurnaround = document.getElementById('filterTurnaround');
+
+      let activeSearchQuery = '';
+
+      function applyAllFilters() {
+        const deptVal = filterDept.value;
+        const priceVal = filterPrice.value;
+        const sampleVal = filterSample.value;
+        const turnaroundVal = filterTurnaround.value;
+        const q = activeSearchQuery.toLowerCase();
+
+        let visibleCount = 0;
+        testItems.forEach(function (item) {
+          const name = (item.dataset.name || '').toLowerCase();
+          const dept = item.dataset.dept || '';
+          const price = Number(item.dataset.price || 0);
+          const sample = item.dataset.sample || '';
+          const turnaround = item.dataset.turnaround || '';
+
+          let match = true;
+          if (q && !name.includes(q) && !dept.toLowerCase().includes(q)) match = false;
+          if (deptVal && dept !== deptVal) match = false;
+          if (sampleVal && sample !== sampleVal) match = false;
+          if (turnaroundVal && turnaround !== turnaroundVal) match = false;
+          if (priceVal) {
+            const parts = priceVal.split('-').map(Number);
+            if (price < parts[0] || price > parts[1]) match = false;
+          }
+
+          item.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+
+        countBadge.textContent = visibleCount + (visibleCount === 1 ? ' Test Available' : ' Tests Available');
+        resetDeptBtn.hidden = !(q || deptVal || priceVal || sampleVal || turnaroundVal);
+      }
+
+      document.getElementById('diagSearchForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        activeSearchQuery = searchInput.value.trim();
+        applyAllFilters();
+        document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.querySelectorAll('.quick-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const q = chip.dataset.query || '';
+          searchInput.value = q;
+          activeSearchQuery = q;
+          applyAllFilters();
+          document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      deptTiles.forEach(function (tile) {
+        tile.addEventListener('click', function () {
+          const dept = tile.dataset.dept;
+          deptTiles.forEach(function (t) { t.classList.remove('is-selected'); });
+          tile.classList.add('is-selected');
+          filterDept.value = dept;
+          applyAllFilters();
+          document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('advancedFilterForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        applyAllFilters();
+        document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      resetDeptBtn.addEventListener('click', function () {
+        activeSearchQuery = '';
+        searchInput.value = '';
+        filterDept.value = '';
+        filterPrice.value = '';
+        filterSample.value = '';
+        filterTurnaround.value = '';
+        deptTiles.forEach(function (t) { t.classList.remove('is-selected'); });
+        applyAllFilters();
+      });
+
+      // 2. Book Test & View Details Buttons
+      const apptTestSelect = document.getElementById('apptTest');
+      const apptFormCard = document.getElementById('appointmentFormCard');
+      const bookingModal = document.getElementById('bookingModal');
+      const modalSelectedTest = document.getElementById('modalSelectedTest');
+      const modalTitle = document.getElementById('bookingModalTitle');
+      let selectedTestName = '';
+
+      document.querySelectorAll('.btn-book-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const apptVal = btn.dataset.appt;
+          if (apptTestSelect && apptVal) apptTestSelect.value = apptVal;
+          if (apptFormCard) apptFormCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      document.querySelectorAll('.btn-view-details').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const card = btn.closest('.diag-test-item');
+          const name = card.dataset.name;
+          const price = 'GHS ' + Number(card.dataset.price).toFixed(2);
+          selectedTestName = name + ' (' + price + ')';
+          modalTitle.textContent = name;
+          modalSelectedTest.textContent = price + ' — ' + btn.dataset.desc;
+          bookingModal.hidden = false;
+        });
+      });
+
+      document.querySelectorAll('.btn-book-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedTestName = btn.dataset.test + ' (' + btn.dataset.price + ')';
+          modalTitle.textContent = 'Book Home Collection';
+          modalSelectedTest.textContent = 'Selected Package: ' + selectedTestName;
+          bookingModal.hidden = false;
+        });
+      });
+
+      document.getElementById('closeBookingModal').addEventListener('click', function () {
+        bookingModal.hidden = true;
+      });
+      bookingModal.addEventListener('click', function (e) {
+        if (e.target === bookingModal) bookingModal.hidden = true;
+      });
+
+      document.getElementById('homeBookingForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('patientName').value.trim();
+        const phone = document.getElementById('patientPhone').value.trim();
+        const city = document.getElementById('patientCity').value.trim();
+        const subject = encodeURIComponent('[Mistikal Diagnostics] Home Lab Test Booking: ' + selectedTestName);
+        const body = encodeURIComponent(
+          'Test Package: ' + selectedTestName + '\n' +
+          'Patient Name: ' + name + '\n' +
+          'Phone: ' + phone + '\n' +
+          'Address / City: ' + city
+        );
+        bookingModal.hidden = true;
+        window.location.href = 'mailto:Mistikalgroup@gmail.com?subject=' + subject + '&body=' + body;
+      });
+
+      // 3. Fixed Laboratory Diagnostics Services Slider (4 unique cards)
+      const servicesTrack = document.getElementById('servicesTrack');
+      const serviceCards = Array.from(document.querySelectorAll('#servicesTrack .service-slide-card'));
+      const serviceDots = Array.from(document.querySelectorAll('#servicesDots .service-dot'));
+      let serviceIndex = 0;
+
+      function getServiceVisibleCount() {
+        return window.innerWidth <= 768 ? 1 : 2;
+      }
+
+      function updateServicesSlider(idx) {
+        const total = serviceCards.length;
+        const visible = getServiceVisibleCount();
+        const maxSteps = Math.max(0, total - visible);
+        if (idx > maxSteps) serviceIndex = 0;
+        else if (idx < 0) serviceIndex = maxSteps;
+        else serviceIndex = idx;
+
+        const gap = parseFloat(window.getComputedStyle(servicesTrack).columnGap || window.getComputedStyle(servicesTrack).gap || '24');
+        const cardW = serviceCards[0].getBoundingClientRect().width;
+        servicesTrack.style.transform = 'translateX(-' + (serviceIndex * (cardW + gap)) + 'px)';
+
+        serviceDots.forEach(function (dot, i) {
+          dot.classList.toggle('is-active', i === serviceIndex);
+        });
+      }
+
+      document.getElementById('servicesNext').addEventListener('click', function () {
+        updateServicesSlider(serviceIndex + 1);
+      });
+      document.getElementById('servicesPrev').addEventListener('click', function () {
+        updateServicesSlider(serviceIndex - 1);
+      });
+      serviceDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          updateServicesSlider(Number(dot.dataset.slide));
+        });
+      });
+      window.addEventListener('resize', function () {
+        updateServicesSlider(serviceIndex);
+      });
+
+      // 4. Appointment Booking Form
+      const apptDate = document.getElementById('apptDate');
+      if (apptDate) {
+        const today = new Date().toISOString().split('T')[0];
+        apptDate.setAttribute('min', today);
+        apptDate.value = today;
+      }
+
+      const bookingForm = document.getElementById('appointmentBookingForm');
+      const confirmBox = document.getElementById('bookingConfirmationBox');
+      const confirmRefCode = document.getElementById('confirmRefCode');
+      const confirmSummaryText = document.getElementById('confirmSummaryText');
+      const confirmEmailLink = document.getElementById('confirmEmailLink');
+      const resetBookingBtn = document.getElementById('resetBookingBtn');
+
+      if (bookingForm && confirmBox) {
+        bookingForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const test = document.getElementById('apptTest').value;
+          const branch = document.getElementById('apptBranch').value;
+          const date = document.getElementById('apptDate').value;
+          const time = document.getElementById('apptTime').value;
+          const name = document.getElementById('apptName').value.trim();
+          const phone = document.getElementById('apptPhone').value.trim();
+          const email = document.getElementById('apptEmail').value.trim();
+
+          const refCode = 'MDG-2026-' + Math.floor(1000 + Math.random() * 9000);
+          confirmRefCode.textContent = refCode;
+          confirmSummaryText.textContent =
+            name + ' • ' + test + ' at ' + branch + ' on ' + date + ' (' + time + '). Phone: ' + phone + '.';
+
+          const mailSubj = encodeURIComponent('[Mistikal Diagnostics] Booking ' + refCode + ' - ' + test);
+          const mailBody = encodeURIComponent(
+            'Booking Reference: ' + refCode + '\n' +
+            'Test: ' + test + '\n' +
+            'Branch: ' + branch + '\n' +
+            'Date: ' + date + '\n' +
+            'Time Slot: ' + time + '\n' +
+            'Patient Name: ' + name + '\n' +
+            'Telephone: ' + phone + '\n' +
+            'Email: ' + email
+          );
+          confirmEmailLink.href = 'mailto:Mistikalgroup@gmail.com?subject=' + mailSubj + '&body=' + mailBody;
+
+          bookingForm.hidden = true;
+          confirmBox.hidden = false;
+        });
+
+        resetBookingBtn.addEventListener('click', function () {
+          bookingForm.reset();
+          if (apptDate) apptDate.value = new Date().toISOString().split('T')[0];
+          confirmBox.hidden = true;
+          bookingForm.hidden = false;
+        });
+      }
+
+      // 5. Patient Portal Lookup
+      const portalForm = document.getElementById('portalLookupForm');
+      const portalResult = document.getElementById('portalLookupResult');
+      if (portalForm && portalResult) {
+        portalForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const ref = document.getElementById('portalRefInput').value.trim().toUpperCase();
+          portalResult.hidden = false;
+          portalResult.textContent =
+            'Reference ' + ref + ': Status verified. For report download or rescheduling, call +233 594 381 777 or email Mistikalgroup@gmail.com.';
+        });
+      }
+
+      // 6. Floating Support Chat Bubble
+      const chatFab = document.getElementById('chatFab');
+      const chatPopup = document.getElementById('chatPopup');
+      const closeChatPopup = document.getElementById('closeChatPopup');
+      chatFab.addEventListener('click', function () {
+        chatPopup.hidden = !chatPopup.hidden;
+      });
+      closeChatPopup.addEventListener('click', function () {
+        chatPopup.hidden = true;
+      });
+    })();
+  </script>
+
+  <!-- Leaflet Live Map Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (function () {
+      const mapEl = document.getElementById('liveDiagnosticsMap');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      const hubs = {
+        Accra:    { coords: [5.6037, -0.1870], title: 'Mistikal Diagnostics — Accra Central', desc: 'Home sampling & clinical hub • Greater Accra' },
+        Kumasi:   { coords: [6.6885, -1.6244], title: 'Mistikal Diagnostics — Kumasi Hub', desc: 'Ashanti Region collection & pathology centre' },
+        Tema:     { coords: [5.6698, -0.0166], title: 'Mistikal Diagnostics — Tema Centre', desc: 'Harbour & industrial wellness diagnostics' },
+        Takoradi: { coords: [4.8986, -1.7554], title: 'Mistikal Diagnostics — Takoradi', desc: 'Western Region partner lab & home sampling' },
+        Tamale:   { coords: [9.4034, -0.8424], title: 'Mistikal Diagnostics — Tamale', desc: 'Northern Region diagnostic collection point' }
+      };
+
+      const map = L.map('liveDiagnosticsMap', {
+        center: hubs.Accra.coords,
+        zoom: 12,
+        scrollWheelZoom: true
+      });
+
+      const primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors'
+      }).addTo(map);
+
+      let fallbackApplied = false;
+      primaryTiles.on('tileerror', function () {
+        if (fallbackApplied) return;
+        fallbackApplied = true;
+        map.removeLayer(primaryTiles);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }).addTo(map);
+      });
+
+      const refreshMapSize = function () {
+        window.requestAnimationFrame(function () {
+          map.invalidateSize({ pan: false });
+        });
+      };
+      refreshMapSize();
+      window.addEventListener('load', refreshMapSize, { once: true });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(refreshMapSize).observe(mapEl);
+      }
+
+      const markers = {};
+      Object.keys(hubs).forEach(function (city) {
+        const hub = hubs[city];
+        const pinIcon = L.divIcon({
+          className: 'mistikal-map-pin',
+          html: '<span class="pin-pulse"></span><span class="pin-core"><i class="fas fa-microscope"></i></span>',
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const marker = L.marker(hub.coords, { icon: pinIcon }).addTo(map);
+        marker.bindPopup(
+          '<div style="font-family:Montserrat,sans-serif;min-width:190px;">' +
+            '<strong style="color:#0b2c59;font-size:13px;">' + hub.title + '</strong>' +
+            '<p style="margin:4px 0 8px;font-size:12px;color:#475569;">' + hub.desc + '</p>' +
+            '<a href="tel:+233594381777" style="color:#0b2c59;font-weight:700;font-size:12px;text-decoration:none;">Call +233 594 381 777</a>' +
+          '</div>'
+        );
+        markers[city] = marker;
+      });
+
+      markers.Accra.openPopup();
+
+      const cityPills = document.querySelectorAll('#mapCityBar .map-city-pill');
+      const gmapsLink = document.getElementById('openGmapsLink');
+
+      cityPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const city = pill.dataset.city;
+          const hub = hubs[city];
+          if (!hub) return;
+
+          cityPills.forEach(function (p) { p.classList.remove('is-active'); });
+          pill.classList.add('is-active');
+
+          map.flyTo(hub.coords, 12, { duration: 1.1 });
+          markers[city].openPopup();
+          if (gmapsLink) {
+            gmapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(city + ', Ghana');
+          }
+        });
+      });
+
+      let userMarker = null;
+      const locateBtn = document.getElementById('locateMeBtn');
+      if (locateBtn) {
+        locateBtn.addEventListener('click', function () {
+          if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+          }
+          locateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Locating...';
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              const coords = [pos.coords.latitude, pos.coords.longitude];
+              if (userMarker) map.removeLayer(userMarker);
+              const userIcon = L.divIcon({
+                className: 'user-gps-pin',
+                html: '<span class="gps-ring"></span><span class="gps-dot"></span>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+              });
+              userMarker = L.marker(coords, { icon: userIcon }).addTo(map);
+              userMarker.bindPopup('<strong>Your Live Location</strong><br><span style="font-size:12px;color:#475569;">Free home sampling available</span>').openPopup();
+              map.flyTo(coords, 14, { duration: 1.2 });
+              locateBtn.innerHTML = '<i class="fas fa-crosshairs"></i> My Location';
+            },
+            function () {
+              locateBtn.innerHTML = '<i class="fas fa-crosshairs"></i> My Location';
+              alert('Unable to access your live location. Please allow location permissions or select a city above.');
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
