@@ -3039,10 +3039,27 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 12px 14px;
   background: #f8fbff;
   border: 1px solid #e2eaf4;
   border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.portal-item:hover {
+  background: #f0f6ff;
+  border-color: #b7cbe5;
+}
+
+.portal-item:focus-visible {
+  outline: 3px solid #7ba7dc;
+  outline-offset: 2px;
 }
 
 .portal-item i {
@@ -3056,6 +3073,39 @@ body {
   display: block;
   font-size: 14px;
   color: #0f172a;
+}
+
+.portal-item-copy {
+  display: block;
+  min-width: 0;
+}
+
+.portal-request-result {
+  margin: -4px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #d5e3f5;
+  border-radius: 10px;
+  background: #f1f6fd;
+  color: #334e70;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.portal-request-result p {
+  margin-bottom: 10px;
+}
+
+.portal-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.portal-request-actions a {
+  color: #0b2c59;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .portal-item span {

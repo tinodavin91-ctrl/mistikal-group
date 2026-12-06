@@ -708,37 +708,45 @@
       <div class="portal-card">
         <span class="diag-eyebrow">PATIENT PORTAL</span>
         <h2>Reports &amp; Test History</h2>
-        <p>Access your booking confirmation, review past test history, or download diagnostic reports using your reference number.</p>
+        <p>Need a booking update, test history, or a copy of your report? Contact our team below. Secure online patient records are not available yet.</p>
 
         <div class="portal-links-list">
-          <div class="portal-item">
-            <i class="fas fa-right-to-bracket"></i>
-            <div>
+          <button type="button" class="portal-item" data-portal-request="login" aria-controls="portalRequestResult" aria-expanded="false">
+            <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
+            <span class="portal-item-copy">
               <strong>Patient Login</strong>
-              <span>Sign in with your Patient ID or booking reference</span>
-            </div>
-          </div>
-          <div class="portal-item">
-            <i class="fas fa-clock-rotate-left"></i>
-            <div>
+              <span>Ask our team about secure portal access.</span>
+            </span>
+          </button>
+          <button type="button" class="portal-item" data-portal-request="history" aria-controls="portalRequestResult" aria-expanded="false">
+            <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+            <span class="portal-item-copy">
               <strong>Test History</strong>
-              <span>Track completed panels and scheduled appointments</span>
-            </div>
-          </div>
-          <div class="portal-item">
-            <i class="fas fa-file-arrow-down"></i>
-            <div>
+              <span>Contact us for your appointment and test history.</span>
+            </span>
+          </button>
+          <button type="button" class="portal-item" data-portal-request="report" aria-controls="portalRequestResult" aria-expanded="false">
+            <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+            <span class="portal-item-copy">
               <strong>Download Reports</strong>
-              <span>Verified PDF laboratory reports delivered digitally</span>
-            </div>
+              <span>Ask our team about delivery of your verified report.</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="portal-request-result" id="portalRequestResult" role="status" aria-live="polite" hidden>
+          <p id="portalRequestMessage"></p>
+          <div class="portal-request-actions">
+            <a href="tel:+233594381777">Call +233 594 381 777</a>
+            <a id="portalRequestEmail" href="mailto:Mistikalgroup@gmail.com">Email support</a>
           </div>
         </div>
 
         <form class="portal-lookup-form" id="portalLookupForm">
-          <input type="text" id="portalRefInput" placeholder="Enter Booking Ref (e.g. MDG-2026-4821)" required>
+          <input type="text" id="portalRefInput" aria-label="Booking reference" placeholder="Enter Booking Ref (e.g. MDG-2026-4821)" pattern="MDG-[0-9]{4}-[0-9]{4}" maxlength="13" title="Use the format MDG-2026-4821" required>
           <button type="submit" class="btn-book-now">Check Status</button>
         </form>
-        <p class="portal-lookup-result" id="portalLookupResult" hidden></p>
+        <p class="portal-lookup-result" id="portalLookupResult" role="status" aria-live="polite" hidden></p>
       </div>
 
       <!-- Live Interactive Ghana Map -->
@@ -1083,16 +1091,60 @@
         });
       }
 
-      // 5. Patient Portal Lookup
+      // 5. Patient Portal Actions & Lookup
+      const portalRequestResult = document.getElementById('portalRequestResult');
+      const portalRequestMessage = document.getElementById('portalRequestMessage');
+      const portalRequestEmail = document.getElementById('portalRequestEmail');
+      const portalRequestDetails = {
+        login: {
+          message: 'Online patient login is not available yet. Contact our team to request secure access.',
+          subject: 'Patient Portal Access'
+        },
+        history: {
+          message: 'Online test history is not available yet. Contact our team to request your appointment history.',
+          subject: 'Test History Request'
+        },
+        report: {
+          message: 'Online report downloads are not available yet. Contact our team to request a verified report.',
+          subject: 'Diagnostic Report Request'
+        }
+      };
+      const portalRequestButtons = Array.from(document.querySelectorAll('[data-portal-request]'));
+      portalRequestButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          const request = portalRequestDetails[button.dataset.portalRequest];
+          portalRequestMessage.textContent = request.message;
+          portalRequestEmail.href = 'mailto:Mistikalgroup@gmail.com?subject=' + encodeURIComponent(request.subject);
+          portalRequestResult.hidden = false;
+          portalRequestButtons.forEach(function (requestButton) {
+            requestButton.setAttribute('aria-expanded', String(requestButton === button));
+          });
+        });
+      });
+
       const portalForm = document.getElementById('portalLookupForm');
       const portalResult = document.getElementById('portalLookupResult');
-      if (portalForm && portalResult) {
+      const portalRefInput = document.getElementById('portalRefInput');
+      if (portalForm && portalResult && portalRefInput) {
+        portalRefInput.addEventListener('input', function () {
+          portalRefInput.value = portalRefInput.value.toUpperCase();
+          portalRefInput.setCustomValidity('');
+          portalResult.hidden = true;
+        });
+
         portalForm.addEventListener('submit', function (e) {
           e.preventDefault();
-          const ref = document.getElementById('portalRefInput').value.trim().toUpperCase();
+          const ref = portalRefInput.value.trim().toUpperCase();
+          if (!/^MDG-\d{4}-\d{4}$/.test(ref)) {
+            portalRefInput.setCustomValidity('Enter a booking reference like MDG-2026-4821.');
+            portalRefInput.reportValidity();
+            return;
+          }
+
+          portalRefInput.setCustomValidity('');
           portalResult.hidden = false;
           portalResult.textContent =
-            'Reference ' + ref + ': Status verified. For report download or rescheduling, call +233 594 381 777 or email Mistikalgroup@gmail.com.';
+            'Online status verification is not available yet. Contact us with reference ' + ref + ' to confirm your booking or request a report: +233 594 381 777 or Mistikalgroup@gmail.com.';
         });
       }
 
