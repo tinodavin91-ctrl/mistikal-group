@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Upload your prescription online with Mistikal Pharmacy for pharmacist verification, home delivery, or convenient in-store pickup.">
+  <title>Prescription Services | Mistikal Pharmacy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .rx-hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      min-height: 290px;
+      padding: 28px max(36px, calc((100% - 1200px) / 2));
+      overflow: hidden;
+      background: linear-gradient(116deg, #062244 0%, #09325e 56%, #134e84 56.2%, #0c3562 100%);
+      color: #ffffff;
+    }
+
+    .rx-hero::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+      pointer-events: none;
+      background: linear-gradient(116deg, rgba(6, 34, 68, 0.98) 0%, rgba(9, 50, 94, 0.92) 52%, rgba(9, 50, 94, 0.25) 64%, rgba(9, 50, 94, 0) 76%);
+      z-index: 1;
+    }
+
+    .rx-hero-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+    }
+
+    .rx-hero-copy h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .rx-hero-copy p {
+      margin: 0 0 20px;
+      max-width: 540px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #d9e8f7;
+    }
+
+    .rx-hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rx-btn-primary,
+    .rx-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 230px;
+      padding: 10px 20px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rx-btn-primary {
+      background: #aed6f4;
+      color: #07264a;
+      border: 1px solid #aed6f4;
+    }
+
+    .rx-btn-primary:hover {
+      background: #c7e5fb;
+      transform: translateY(-1px);
+    }
+
+    .rx-btn-secondary {
+      background: rgba(6, 31, 61, 0.65);
+      color: #ffffff;
+      border: 1px solid rgba(206, 230, 250, 0.72);
+    }
+
+    .rx-btn-secondary:hover {
+      background: rgba(16, 62, 112, 0.85);
+      border-color: #ffffff;
+    }
+
+    .rx-hero-visual {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 52%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .rx-hero-visual img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .rx-steps-band {
+      padding: 26px max(28px, calc((100% - 1220px) / 2)) 32px;
+      background: linear-gradient(180deg, #b8d7f4 0%, #d4e8fa 100%);
+      text-align: center;
+    }
+
+    .rx-steps-band h2 {
+      margin: 0 0 4px;
+      font-size: clamp(22px, 2.3vw, 28px);
+      font-weight: 800;
+      color: #092443;
+    }
+
+    .rx-steps-subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f446b;
+    }
+
+    .rx-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+
+    .rx-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 18px 20px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(8, 39, 72, 0.08);
+    }
+
+    .rx-step-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background: #cbe1f7;
+      color: #0b2d56;
+      font-size: 23px;
+    }
+
+    .rx-step-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #092443;
+    }
+
+    .rx-step-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #364e68;
+    }
+
+    .rx-workspace {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: start;
+      padding: 28px max(28px, calc((100% - 1220px) / 2)) 38px;
+      background: #f5f8fc;
+    }
+
+    .rx-upload-col h2 {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 2.2vw, 27px);
+      font-weight: 800;
+      color: #092443;
+    }
+
+    .rx-upload-card {
+      padding: 16px 18px;
+      border: 1px solid #d5e4f3;
+      border-radius: 12px;
+      background: #e5eff9;
+      box-shadow: 0 8px 20px rgba(8, 39, 72, 0.07);
+    }
+
+    .rx-dropzone {
+      padding: 18px 14px;
+      margin-bottom: 10px;
+      border: 1.5px dashed #7ba3ca;
+      border-radius: 8px;
+      background: #edf4fc;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rx-dropzone.is-dragover,
+    .rx-dropzone:hover {
+      border-color: #0b3a6e;
+      background: #e2eefb;
+    }
+
+    .rx-dropzone strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0a2746;
+    }
+
+    .rx-dropzone span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #3e5b7a;
+    }
+
+    .rx-file-status {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0b4a80;
+    }
+
+    .rx-file-status.is-error {
+      color: #b42318;
+    }
+
+    .rx-btn-navy,
+    .rx-btn-sky {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .rx-btn-navy {
+      background: #07294f;
+      color: #ffffff;
+    }
+
+    .rx-btn-navy:hover {
+      background: #0d3b6e;
+    }
+
+    .rx-btn-sky {
+      background: #7ab7ea;
+      color: #ffffff;
+    }
+
+    .rx-btn-sky:hover {
+      background: #5ea5e0;
+    }
+
+    .rx-browse-btn {
+      margin-bottom: 12px;
+    }
+
+    .rx-field {
+      margin-bottom: 10px;
+    }
+
+    .rx-field label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0b2b4d;
+    }
+
+    .rx-field input,
+    .rx-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      border: 1px solid #d0deec;
+      border-radius: 6px;
+      background: #f8fbff;
+      color: #0a2746;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+
+    .rx-field input:focus,
+    .rx-field textarea:focus {
+      outline: 2px solid #2c83c2;
+      outline-offset: 1px;
+      background: #ffffff;
+    }
+
+    .rx-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #163759;
+      cursor: pointer;
+    }
+
+    .rx-checkbox input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #07294f;
+    }
+
+    .rx-form-feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      background: #dff0ff;
+      border: 1px solid #96c5ed;
+      color: #082b52;
+    }
+
+    .rx-form-feedback.is-error {
+      background: #fdecec;
+      border-color: #f3b5b5;
+      color: #8f1d1d;
+    }
+
+    .rx-form-feedback a {
+      color: #07294f;
+      font-weight: 700;
+    }
+
+    .rx-security-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 10px 0 0;
+      font-size: 11px;
+      color: #365270;
+    }
+
+    .rx-security-note i {
+      color: #2c83c2;
+      font-size: 13px;
+    }
+
+    .rx-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .rx-side-card {
+      padding: 16px 18px;
+      border: 1px solid #d5e4f3;
+      border-radius: 12px;
+      background: #d8e9fa;
+      box-shadow: 0 6px 18px rgba(8, 39, 72, 0.06);
+    }
+
+    .rx-side-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #092443;
+    }
+
+    .rx-side-card p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #234366;
+    }
+
+    .rx-contact-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      border: 1px solid #d6e4f2;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #092443;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .rx-contact-pill:hover {
+      border-color: #65a8d7;
+      background: #f5faff;
+    }
+
+    .rx-contact-pill i {
+      color: #0a3463;
+      font-size: 16px;
+    }
+
+    .rx-trust-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 14px;
+      border: 1px solid #cfe1f4;
+      border-radius: 12px;
+      background: #d0e4f8;
+      box-shadow: 0 6px 18px rgba(8, 39, 72, 0.05);
+    }
+
+    .rx-trust-bar span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0a2a4f;
+      text-align: center;
+    }
+
+    .rx-trust-bar i {
+      color: #0a3463;
+    }
+
+    .store-cart-link {
+      text-decoration: none;
+    }
+
+    @media (max-width: 960px) {
+      .rx-hero {
+        grid-template-columns: 1fr;
+        padding: 26px 22px;
+      }
+
+      .rx-hero::after {
+        background: linear-gradient(90deg, rgba(6, 34, 68, 0.94) 0%, rgba(9, 50, 94, 0.84) 68%, rgba(9, 50, 94, 0.55) 100%);
+      }
+
+      .rx-hero-visual {
+        width: 100%;
+      }
+
+      .rx-steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rx-workspace {
+        grid-template-columns: 1fr;
+        padding: 24px 18px 32px;
+      }
+
+      .rx-side-col {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .rx-hero-actions {
+        width: 100%;
+      }
+
+      .rx-btn-primary,
+      .rx-btn-secondary {
+        width: 100%;
+      }
+
+      .rx-trust-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="retail-store-page">
+  <div class="store-topbar">
+    <div class="store-topbar-inner">
+      <div class="store-contact-links">
+        <a href="tel:+233594381777"><i class="fas fa-phone"></i> +233 594 381 777</a>
+        <a href="mailto:Mistikalgroup@gmail.com"><i class="fas fa-envelope"></i> Mistikalgroup@gmail.com</a>
+      </div>
+      <span class="store-topbar-slogan">Your Health. Our Priority.</span>
+      <div class="store-help-links">
+        <a href="contact.html#corporate-contact">Track Order</a>
+        <a href="contact.html#corporate-contact">Help</a>
+        <a href="contact.html#corporate-contact"><i class="fas fa-user"></i> Contact Us</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="store-header">
+    <a class="store-brand" href="pharmacy.html" aria-label="Mistikal Pharmacy home">
+      <span class="store-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 56 42">
+          <path d="M4 35 14 8l14 16L42 8l10 27" fill="none" stroke="#0b3158" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+          <path d="m10 33 7-16 11 13 11-13 7 16" fill="none" stroke="#65a8d7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+        </svg>
+      </span>
+      <span class="store-brand-name"><strong>MISTIKAL</strong><span>PHARMACY</span></span>
+    </a>
+    <button class="store-menu-toggle" id="storeMenuToggle" type="button" aria-label="Toggle pharmacy navigation" aria-expanded="false">
+      <i class="fas fa-bars"></i>
+    </button>
+    <nav class="store-nav" aria-label="Pharmacy navigation">
+      <a href="pharmacy.html"><i class="fas fa-house"></i> Home</a>
+      <a href="retail-pharmacy.html">Retail Pharmacy</a>
+      <a href="pharmacy.html#wholesale">Wholesale</a>
+      <a href="retail-pharmacy.html#shop-categories">Health Products</a>
+      <a href="prescription-pharmacy.html" class="is-current" aria-current="page">Prescription Services</a>
+      <a href="contact.html#corporate-contact">Our Branches</a>
+      <a href="contact.html#corporate-contact">Contact Us</a>
+    </nav>
+    <a class="store-cart-button store-cart-link" href="retail-pharmacy.html#popular-products" aria-label="Go to retail pharmacy basket">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <span class="store-cart-count">0</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="rx-hero" aria-labelledby="rxHeroTitle">
+      <div class="rx-hero-copy">
+        <h1 id="rxHeroTitle">Prescription Services - Upload Your Prescription, We Handle The Rest.</h1>
+        <p>Get your prescribed medicines filled safely and conveniently. Our licensed pharmacists review, verify, and prepare your prescription for home delivery or in-store pickup.</p>
+        <div class="rx-hero-actions">
+          <a href="#upload-prescription" class="rx-btn-primary">Upload Prescription Now <span aria-hidden="true">→</span></a>
+          <a href="#how-it-works" class="rx-btn-secondary">Learn How It Works</a>
+        </div>
+      </div>
+      <div class="rx-hero-visual">
+        <img src="assets/pharmacist-retail.jpg" alt="Licensed pharmacist reviewing a prescription" loading="lazy" width="900" height="1260">
+      </div>
+    </section>
+
+    <section class="rx-steps-band" id="how-it-works" aria-labelledby="rxStepsTitle">
+      <h2 id="rxStepsTitle">How Prescription Services Work</h2>
+      <p class="rx-steps-subtitle">Simple, safe, and secure in just 3 easy steps</p>
+      <div class="rx-steps-grid">
+        <article class="rx-step-card">
+          <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-download"></i></span>
+          <div>
+            <h3>1. Upload Prescription</h3>
+            <p>Easily upload your prescription photo or PDF through our secure form. We accept all valid medical prescriptions.</p>
+          </div>
+        </article>
+        <article class="rx-step-card">
+          <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-file-medical"></i></span>
+          <div>
+            <h3>2. Pharmacist Review</h3>
+            <p>Our licensed pharmacist reviews your prescription for accuracy, dosage, and safety. We may contact you for clarification if needed.</p>
+          </div>
+        </article>
+        <article class="rx-step-card">
+          <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-location-dot"></i></span>
+          <div>
+            <h3>3. Delivery or Pickup</h3>
+            <p>Once approved, we prepare your order for fast home delivery or ready for convenient pickup at your chosen branch.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rx-workspace" id="upload-prescription" aria-labelledby="rxUploadTitle">
+      <div class="rx-upload-col">
+        <h2 id="rxUploadTitle">Upload Your Prescription</h2>
+        <div class="rx-upload-card">
+          <form id="prescriptionForm" novalidate>
+            <div class="rx-dropzone" id="rxDropzone" role="button" tabindex="0" aria-label="Select or drag and drop your prescription file">
+              <strong>Drag &amp; drop your prescription file here</strong>
+              <span>or click to browse • PDF, JPG, PNG up to 10MB</span>
+              <p class="rx-file-status" id="rxFileStatus" aria-live="polite"></p>
+            </div>
+            <input type="file" id="rxFileInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
+            <button type="button" class="rx-btn-navy rx-browse-btn" id="rxBrowseBtn">Browse Files</button>
+
+            <div class="rx-field">
+              <label for="rxPatientName">Patient Full Name</label>
+              <input type="text" id="rxPatientName" name="patientName" placeholder="Enter patient's full name" required>
+            </div>
+
+            <div class="rx-field">
+              <label for="rxPhone">Phone Number</label>
+              <input type="tel" id="rxPhone" name="phone" placeholder="+233 ..." required>
+            </div>
+
+            <div class="rx-field">
+              <label for="rxNotes">Notes / Special Instructions</label>
+              <textarea id="rxNotes" name="notes" rows="2" placeholder="Add any notes such as dosage, preferred branch, allergies, etc."></textarea>
+            </div>
+
+            <label class="rx-checkbox">
+              <input type="checkbox" id="rxConfirm" required>
+              <span>I confirm this is a valid prescription from a licensed healthcare provider.</span>
+            </label>
+
+            <button type="submit" class="rx-btn-navy">Submit Prescription <span aria-hidden="true">→</span></button>
+
+            <div class="rx-form-feedback" id="rxFormFeedback" role="status" aria-live="polite" hidden></div>
+
+            <p class="rx-security-note">
+              <i class="fas fa-shield-halved" aria-hidden="true"></i>
+              <span>Your prescription is handled securely and confidentially. We comply with data protection regulations.</span>
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <aside class="rx-side-col" aria-label="Pharmacist support and quick actions">
+        <div class="rx-side-card">
+          <h3>Refill Prescription</h3>
+          <a class="rx-btn-navy" href="mailto:Mistikalgroup@gmail.com?subject=Prescription%20Refill%20Request">Request Refill <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="rx-side-card">
+          <h3>Talk to a Pharmacist</h3>
+          <p>Have questions about your medication or prescription? Our pharmacists are available 24/7.</p>
+          <a class="rx-contact-pill" href="tel:+233594381777"><i class="fas fa-headset" aria-hidden="true"></i> Call Us: +233 59 438 1777</a>
+          <a class="rx-contact-pill" href="https://wa.me/233594381777" target="_blank" rel="noopener noreferrer"><i class="fas fa-comments" aria-hidden="true"></i> Live Chat Available — 24/7 Support</a>
+          <a class="rx-btn-sky" href="contact.html#corporate-contact">Start Chat Now</a>
+        </div>
+
+        <div class="rx-trust-bar" aria-label="Service guarantees">
+          <span><i class="fas fa-shield-halved" aria-hidden="true"></i> Secure &amp; Confidential</span>
+          <span><i class="far fa-clock" aria-hidden="true"></i> 24-Hour Processing</span>
+          <span><i class="fas fa-certificate" aria-hidden="true"></i> Licensed Pharmacists</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-footer-benefits">
+      <div><i class="fas fa-shield-heart"></i><span>Genuine &amp; Safe<br>Medicines</span></div>
+      <div><i class="fas fa-award"></i><span>Affordable Prices</span></div>
+      <div><i class="fas fa-truck-fast"></i><span>Fast &amp; Reliable<br>Delivery</span></div>
+      <div><i class="fas fa-headset"></i><span>24/7 Support</span></div>
+    </div>
+    <a href="pharmacy.html" class="store-footer-brand">MISTIKAL <em>Pharmacy</em><small>Health for a Brighter Tomorrow</small></a>
+  </footer>
+
+  <script>
+    (function () {
+      const storeMenuToggle = document.getElementById('storeMenuToggle');
+      const storeNav = document.querySelector('.store-nav');
+
+      storeMenuToggle.addEventListener('click', function () {
+        const isOpen = storeNav.classList.toggle('is-open');
+        storeMenuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      storeNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          storeNav.classList.remove('is-open');
+          storeMenuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          storeNav.classList.remove('is-open');
+          storeMenuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      const dropzone = document.getElementById('rxDropzone');
+      const fileInput = document.getElementById('rxFileInput');
+      const browseBtn = document.getElementById('rxBrowseBtn');
+      const fileStatus = document.getElementById('rxFileStatus');
+      const form = document.getElementById('prescriptionForm');
+      const feedback = document.getElementById('rxFormFeedback');
+      let selectedFile = null;
+
+      function setFileStatus(message, isError) {
+        fileStatus.textContent = message;
+        fileStatus.classList.toggle('is-error', Boolean(isError));
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const maxBytes = 10 * 1024 * 1024;
+        const validExt = /\.(pdf|jpe?g|png)$/i.test(file.name);
+        if (!validExt) {
+          selectedFile = null;
+          setFileStatus('Please choose a PDF, JPG, or PNG file.', true);
+          return;
+        }
+        if (file.size > maxBytes) {
+          selectedFile = null;
+          setFileStatus('File exceeds the 10MB limit. Please choose a smaller file.', true);
+          return;
+        }
+        selectedFile = file;
+        const sizeLabel = file.size >= 1024 * 1024
+          ? (file.size / (1024 * 1024)).toFixed(2) + ' MB'
+          : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+        setFileStatus('Selected: ' + file.name + ' (' + sizeLabel + ')', false);
+      }
+
+      browseBtn.addEventListener('click', function () { fileInput.click(); });
+      dropzone.addEventListener('click', function () { fileInput.click(); });
+      dropzone.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener('change', function () {
+        handleFile(fileInput.files && fileInput.files[0]);
+      });
+
+      dropzone.addEventListener('dragover', function (event) {
+        event.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', function (event) {
+        event.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const files = event.dataTransfer && event.dataTransfer.files;
+        handleFile(files && files[0]);
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const name = document.getElementById('rxPatientName').value.trim();
+        const phone = document.getElementById('rxPhone').value.trim();
+        const notes = document.getElementById('rxNotes').value.trim();
+        const confirmed = document.getElementById('rxConfirm').checked;
+
+        if (!selectedFile) {
+          feedback.hidden = false;
+          feedback.classList.add('is-error');
+          feedback.textContent = 'Please attach your prescription file (PDF, JPG, or PNG) before submitting.';
+          return;
+        }
+        if (!name || !phone) {
+          feedback.hidden = false;
+          feedback.classList.add('is-error');
+          feedback.textContent = 'Please enter the patient full name and phone number.';
+          return;
+        }
+        if (!confirmed) {
+          feedback.hidden = false;
+          feedback.classList.add('is-error');
+          feedback.textContent = 'Please confirm that this is a valid prescription from a licensed healthcare provider.';
+          return;
+        }
+
+        const subject = encodeURIComponent('Prescription Submission — ' + name);
+        const body = encodeURIComponent(
+          'Patient Full Name: ' + name + '\n' +
+          'Phone Number: ' + phone + '\n' +
+          'Selected File: ' + selectedFile.name + '\n' +
+          'Notes / Special Instructions: ' + (notes || 'None') + '\n\n' +
+          'Please remember to attach your prescription file before sending this email.'
+        );
+        const mailtoHref = 'mailto:Mistikalgroup@gmail.com?subject=' + subject + '&body=' + body;
+
+        feedback.hidden = false;
+        feedback.classList.remove('is-error');
+        feedback.innerHTML =
+          'Prescription details ready for <strong>' + name.replace(/[<>&"]/g, '') + '</strong> (' + selectedFile.name.replace(/[<>&"]/g, '') + '). ' +
+          'Please <a href="' + mailtoHref + '">send via email</a> and attach the file, or call <a href="tel:+233594381777">+233 59 438 1777</a>.';
+      });
+    })();
+  </script>
+</body>
+</html>
