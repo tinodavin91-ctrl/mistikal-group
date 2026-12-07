@@ -64,10 +64,42 @@ body {
   flex-shrink: 0;
 }
 
-.header-logo-svg {
+.header-logo-image {
   width: 124px;
   height: auto;
   display: block;
+}
+
+.page-back-row {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 32px;
+}
+
+.page-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #c9d7e5;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b2c59;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.page-back-button:hover {
+  border-color: #9ab6d1;
+  background: #f1f6fb;
+}
+
+.page-back-button:focus-visible {
+  outline: 3px solid rgba(36, 92, 141, 0.35);
+  outline-offset: 2px;
 }
 
 .main-nav {
@@ -232,7 +264,7 @@ body {
   flex-shrink: 0;
 }
 
-.hero-logo-svg {
+.hero-logo-image {
   width: 215px;
   height: auto;
   filter: drop-shadow(0 6px 16px rgba(11, 44, 89, 0.1));
@@ -676,7 +708,11 @@ body {
     padding: 38px 18px 46px;
   }
 
-  .hero-logo-svg {
+  .page-back-row {
+    padding: 8px 18px;
+  }
+
+  .hero-logo-image {
     width: 175px;
   }
 
@@ -771,7 +807,7 @@ body {
   flex-shrink: 0;
 }
 
-.about-hero-logo-svg {
+.about-hero-logo-image {
   width: 220px;
   height: auto;
   filter: drop-shadow(0 8px 20px rgba(11, 44, 89, 0.12));
@@ -3874,26 +3910,12 @@ body {
   place-items: center;
 }
 
-.about-page .about-hero-logo-svg {
+.about-page .about-hero-logo-image {
   width: 250px;
   filter: none;
 }
 
-.about-page .about-hero-emblem::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 310px;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff 0%, #e8eef5 100%);
-  border: 1px solid rgba(226, 234, 244, 0.75);
-  box-shadow: 0 24px 60px rgba(2, 15, 34, 0.25);
-}
-
-.about-page .about-hero-logo-svg {
+.about-page .about-hero-logo-image {
   position: relative;
   z-index: 1;
 }
@@ -4172,10 +4194,6 @@ body {
     text-align: left;
   }
 
-  .about-page .about-hero-emblem::before {
-    width: 260px;
-  }
-
   .about-page .brand-identity-grid {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -4207,11 +4225,7 @@ body {
     min-height: 230px;
   }
 
-  .about-page .about-hero-emblem::before {
-    width: 220px;
-  }
-
-  .about-page .about-hero-logo-svg {
+  .about-page .about-hero-logo-image {
     width: 190px;
   }
 
@@ -4571,58 +4585,6 @@ body {
   color: #0a2746;
 }
 
-.store-topbar {
-  min-height: 30px;
-  background: #062449;
-  color: #eaf3ff;
-}
-
-.store-topbar-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  max-width: 1280px;
-  min-height: 30px;
-  margin: 0 auto;
-  padding: 0 30px;
-  font-size: 10px;
-}
-
-.store-contact-links,
-.store-help-links {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.store-contact-links a,
-.store-help-links a {
-  color: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.store-contact-links a + a,
-.store-help-links a + a {
-  padding-left: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.34);
-}
-
-.store-contact-links i {
-  margin-right: 4px;
-  color: #a9d8ff;
-}
-
-.store-topbar-slogan {
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 700;
-}
-
-.store-help-links {
-  justify-content: flex-end;
-}
-
 .store-header {
   position: relative;
   z-index: 20;
@@ -4640,42 +4602,13 @@ body {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  color: #0a2746;
   text-decoration: none;
 }
 
-.store-brand-mark {
-  display: grid;
-  width: 56px;
-  height: 40px;
-  place-items: center;
-}
-
-.store-brand-mark svg {
+.store-brand-logo {
   display: block;
-  width: 100%;
+  width: 108px;
   height: auto;
-}
-
-.store-brand-name {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.store-brand-name strong {
-  font-size: 20px;
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.store-brand-name span {
-  margin-top: 3px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 2px;
 }
 
 .store-nav {
@@ -5331,23 +5264,15 @@ body {
 }
 
 .store-footer-brand {
-  color: #a9cce9;
-  font-size: 15px;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.store-footer-brand em {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 19px;
-}
-
-.store-footer-brand small {
   display: block;
-  font-size: 9px;
-  font-weight: 500;
-  text-align: center;
+  flex: 0 0 125px;
+  text-decoration: none;
+}
+
+.store-footer-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .store-cart-overlay {
@@ -5462,19 +5387,6 @@ body {
 }
 
 @media (max-width: 860px) {
-  .store-topbar-inner {
-    grid-template-columns: 1fr auto;
-    padding: 0 16px;
-  }
-
-  .store-topbar-slogan {
-    display: none;
-  }
-
-  .store-help-links {
-    gap: 8px;
-  }
-
   .store-header {
     min-height: 58px;
   }
@@ -5550,34 +5462,8 @@ body {
 }
 
 @media (max-width: 600px) {
-  .store-topbar-inner {
-    padding: 0 10px;
-    font-size: 9px;
-  }
-
-  .store-contact-links {
-    gap: 7px;
-  }
-
-  .store-contact-links a + a {
-    padding-left: 7px;
-  }
-
-  .store-help-links a:first-child,
-  .store-help-links a:nth-child(2) {
-    display: none;
-  }
-
-  .store-brand-mark {
-    width: 42px;
-  }
-
-  .store-brand-name strong {
-    font-size: 17px;
-  }
-
-  .store-brand-name span {
-    font-size: 12px;
+  .store-brand-logo {
+    width: 92px;
   }
 
   .store-hero {
@@ -5754,10 +5640,6 @@ body {
 }
 
 @media (max-width: 360px) {
-  .store-help-links a {
-    font-size: 8px;
-  }
-
   .store-search button {
     flex-basis: 68px;
   }
