@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Wholesale medicines, medical supplies, and hospital equipment from Mistikal Pharmacy. Request bulk pricing and supply information.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Wholesale Pharmacy Supplies | Mistikal Pharmacy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="wholesale.css">
+  <script src="back-button.js" defer></script>
+</head>
+<body class="retail-store-page wholesale-page">
+  <div class="wholesale-utility-bar">
+    <div class="wholesale-utility-contact">
+      <a href="tel:+233594381777"><i class="fas fa-phone" aria-hidden="true"></i> +233 594 381 777</a>
+      <a href="mailto:Mistikalgroup@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> Mistikalgroup@gmail.com</a>
+    </div>
+    <strong>Your Health. Our Priority.</strong>
+    <a class="wholesale-utility-help" href="contact.html#corporate-contact">Need help? Contact us</a>
+  </div>
+
+  <header class="store-header">
+    <a class="store-brand" href="pharmacy.html">
+      <img class="store-brand-logo" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+    </a>
+    <button class="store-menu-toggle" id="storeMenuToggle" type="button" aria-label="Toggle pharmacy navigation" aria-expanded="false">
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    <nav class="store-nav" aria-label="Pharmacy navigation">
+      <a href="pharmacy.html"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+      <a href="retail-pharmacy.html">Retail Pharmacy</a>
+      <a href="wholesale.html" class="is-current" aria-current="page">Wholesale</a>
+      <a href="retail-pharmacy.html#shop-categories">Health Products</a>
+      <a href="prescription-pharmacy.html">Prescription Services</a>
+      <a href="contact.html#corporate-contact">Our Branches</a>
+      <a href="contact.html#corporate-contact">Contact Us</a>
+    </nav>
+    <a class="wholesale-header-contact" href="#wholesale-quote" aria-label="Request a wholesale quote">
+      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+    </a>
+  </header>
+
+  <div class="page-back-row wholesale-back-row">
+    <a class="page-back-button" href="pharmacy.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+  </div>
+
+  <main>
+    <section class="wholesale-hero" aria-labelledby="wholesaleHeroTitle">
+      <div class="wholesale-hero-copy">
+        <h1 id="wholesaleHeroTitle">Wholesale - Supply Your Pharmacy, Clinic or Hospital With Confidence.</h1>
+        <p>Partner with Mistikal Pharmacy for trusted bulk supplies, wholesale pricing, and reliable nationwide delivery.</p>
+        <ul class="wholesale-hero-benefits" aria-label="Wholesale benefits">
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Competitive Prices</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Bulk Orders</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Reliable Supply</li>
+        </ul>
+        <div class="wholesale-hero-actions">
+          <a class="wholesale-button wholesale-button-primary" href="#wholesale-quote">Request a Wholesale Quote <span aria-hidden="true">→</span></a>
+          <button class="wholesale-button wholesale-button-outline" id="downloadCatalogue" type="button">Download Wholesale Catalogue</button>
+        </div>
+      </div>
+      <div class="wholesale-hero-art">
+        <img src="assets/wholesale-warehouse.svg" alt="Illustration of bulk medical supplies stored in a warehouse">
+      </div>
+    </section>
+
+    <section class="wholesale-categories" aria-labelledby="wholesaleCategoriesTitle">
+      <h2 id="wholesaleCategoriesTitle">Wholesale Product Categories</h2>
+      <div class="wholesale-category-grid">
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+          <div>
+            <h3>Bulk Medicines</h3>
+            <p>Wide range of branded and generic medicines available in bulk quantities for pharmacies and clinics.</p>
+            <span class="wholesale-category-tag">100+ Products Available</span>
+          </div>
+        </article>
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-kit-medical"></i></span>
+          <div>
+            <h3>Medical Supplies</h3>
+            <p>Syringes, PPE, diagnostic kits, bandages, and essential medical consumables supplied in bulk.</p>
+            <span class="wholesale-category-tag">Ready for Bulk Order</span>
+          </div>
+        </article>
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-bed-pulse"></i></span>
+          <div>
+            <h3>Hospital Equipment</h3>
+            <p>Hospital-grade equipment including BP monitors, thermometers, IV stands, and sterilization supplies.</p>
+            <span class="wholesale-category-tag">On-Demand Supplies</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wholesale-pricing-area" aria-label="Wholesale pricing and quote request">
+      <div class="wholesale-pricing-panel">
+        <div class="wholesale-section-heading">
+          <h2>Bulk Pricing Overview</h2>
+          <p>Example pricing only. Contact us to confirm current availability and wholesale rates.</p>
+        </div>
+        <div class="wholesale-table-wrap">
+          <table class="wholesale-pricing-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Minimum Order Qty (MOQ)</th>
+                <th scope="col">Wholesale Price</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-wholesale-product>
+                <td>Paracetamol 500mg (500 Tablets Box)</td>
+                <td>Carton</td>
+                <td>10 Cartons</td>
+                <td>GHS 8.50 / unit</td>
+                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+              </tr>
+              <tr data-wholesale-product>
+                <td>Amoxicillin 500mg (1000 Capsules Box)</td>
+                <td>Carton</td>
+                <td>5 Cartons</td>
+                <td>GHS 15.00 / unit</td>
+                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+              </tr>
+              <tr data-wholesale-product>
+                <td>Disposable Face Masks (50pcs Box)</td>
+                <td>Carton</td>
+                <td>20 Cartons</td>
+                <td>GHS 2.20 / unit</td>
+                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+              </tr>
+              <tr data-wholesale-product>
+                <td>ORS Powder (100 Sachets Box)</td>
+                <td>Carton</td>
+                <td>15 Cartons</td>
+                <td>GHS 5.50 / unit</td>
+                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <section class="wholesale-quote-card" id="wholesale-quote" aria-labelledby="wholesaleQuoteTitle">
+        <h2 id="wholesaleQuoteTitle">Partner With Us / Request a Quote</h2>
+        <p>Fill out the form and our wholesale team will contact you within 24 hours.</p>
+        <form id="wholesaleQuoteForm">
+          <label for="wholesaleName">Full Name</label>
+          <input id="wholesaleName" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
+
+          <label for="wholesaleOrganization">Pharmacy / Clinic / Hospital</label>
+          <input id="wholesaleOrganization" name="organization" type="text" placeholder="Enter organization name" autocomplete="organization" required>
+
+          <label for="wholesaleEmail">Email Address</label>
+          <input id="wholesaleEmail" name="email" type="email" placeholder="your.email@example.com" autocomplete="email" required>
+
+          <label for="wholesalePhone">Phone Number</label>
+          <input id="wholesalePhone" name="phone" type="tel" placeholder="+233..." autocomplete="tel" required>
+
+          <label for="wholesaleMessage">Message / Requirements</label>
+          <textarea id="wholesaleMessage" name="message" rows="2" placeholder="Tell us about your bulk needs, quantities, and products..." required></textarea>
+
+          <button class="wholesale-submit-button" type="submit">Submit Request <span aria-hidden="true">→</span></button>
+          <p class="wholesale-form-status" id="wholesaleFormStatus" role="status" aria-live="polite"></p>
+        </form>
+        <p class="wholesale-privacy-note">We typically respond within 1 business day. All inquiries are confidential.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="store-footer wholesale-footer">
+    <div class="store-footer-benefits">
+      <div><i class="fas fa-shield-heart" aria-hidden="true"></i><span>Genuine &amp; Safe<br>Medicines</span></div>
+      <div><i class="fas fa-award" aria-hidden="true"></i><span>Affordable Prices</span></div>
+      <div><i class="fas fa-truck-fast" aria-hidden="true"></i><span>Fast &amp; Reliable<br>Delivery</span></div>
+      <div><i class="fas fa-headset" aria-hidden="true"></i><span>24/7 Support</span></div>
+    </div>
+    <a href="pharmacy.html" class="store-footer-brand">
+      <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
+  </footer>
+
+  <script>
+    (function () {
+      const menuToggle = document.getElementById('storeMenuToggle');
+      const storeNav = document.querySelector('.store-nav');
+
+      menuToggle.addEventListener('click', function () {
+        const isOpen = storeNav.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      storeNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          storeNav.classList.remove('is-open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.getElementById('downloadCatalogue').addEventListener('click', function () {
+        const rows = Array.from(document.querySelectorAll('[data-wholesale-product]')).map(function (row) {
+          return Array.from(row.querySelectorAll('td')).slice(0, 4).map(function (cell) {
+            return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+          }).join(',');
+        });
+        const csv = [
+          '"Sample catalogue only — confirm current product availability and pricing"',
+          '"Product","Unit","Minimum Order Quantity","Wholesale Price"',
+          ...rows
+        ].join('\r\n');
+        const file = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        const downloadUrl = URL.createObjectURL(file);
+        const downloadLink = document.createElement('a');
+        downloadLink.href = downloadUrl;
+        downloadLink.download = 'mistikal-wholesale-catalogue.csv';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 1000);
+      });
+
+      document.querySelectorAll('.wholesale-row-quote').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const row = button.closest('[data-wholesale-product]');
+          const product = row.cells[0].textContent.trim();
+          const minimumOrder = row.cells[2].textContent.trim();
+          const message = document.getElementById('wholesaleMessage');
+          const request = 'Please quote ' + product + ' (minimum order: ' + minimumOrder + ').';
+          if (!message.value.includes(product)) {
+            message.value = message.value.trim()
+              ? message.value.trim() + '\n' + request
+              : request;
+          }
+          document.getElementById('wholesale-quote').scrollIntoView({ behavior: 'smooth' });
+          window.setTimeout(function () { message.focus(); }, 350);
+        });
+      });
+
+      document.getElementById('wholesaleQuoteForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const subject = 'Wholesale quote request - ' + formData.get('organization');
+        const body = [
+          'Wholesale quote request',
+          '',
+          'Full Name: ' + formData.get('name'),
+          'Organization: ' + formData.get('organization'),
+          'Email: ' + formData.get('email'),
+          'Phone: ' + formData.get('phone'),
+          '',
+          'Message / Requirements:',
+          formData.get('message')
+        ].join('\n');
+        const mailto = 'mailto:Mistikalgroup@gmail.com?subject='
+          + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        const status = document.getElementById('wholesaleFormStatus');
+        status.innerHTML = 'Your email app should open to send this request. If it doesn\'t, <a href="' + mailto + '">email the wholesale team</a>.';
+        window.location.href = mailto;
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          storeNav.classList.remove('is-open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
