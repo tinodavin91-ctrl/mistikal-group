@@ -199,8 +199,9 @@
             </div>
 
             <button type="submit" class="btn-pill btn-submit">
-              <i class="fas fa-envelope" style="margin-right:8px;"></i>Send via Email
+              <i class="fas fa-envelope" style="margin-right:8px;"></i>Prepare Email
             </button>
+            <p class="contact-form-status" id="contactFormStatus" role="status" aria-live="polite" hidden></p>
           </form>
         </article>
       </section>
@@ -248,7 +249,18 @@
             message
           );
 
-          window.location.href = 'mailto:Mistikalgroup@gmail.com?subject=' + mailSubject + '&body=' + mailBody;
+          const mailto = 'mailto:Mistikalgroup@gmail.com?subject=' + mailSubject + '&body=' + mailBody;
+          const status = document.getElementById('contactFormStatus');
+          const fallbackLink = document.createElement('a');
+          fallbackLink.href = mailto;
+          fallbackLink.textContent = 'open the email draft manually';
+          status.replaceChildren(
+            document.createTextNode('Your email app should open a draft. It is not sent until you press Send. If it does not open, '),
+            fallbackLink,
+            document.createTextNode('.')
+          );
+          status.hidden = false;
+          window.location.href = mailto;
         });
       }
     })();

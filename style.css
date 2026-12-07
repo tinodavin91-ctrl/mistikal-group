@@ -1468,6 +1468,18 @@ body {
   margin-top: 4px;
 }
 
+.contact-form-status {
+  margin: 0;
+  color: #365270;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.contact-form-status a {
+  color: var(--navy-primary);
+  font-weight: 700;
+}
+
 
 /* ==========================================================================
    DIAGNOSTICS PAGE (LAB TESTS AT HOME)
@@ -2991,27 +3003,21 @@ body {
   margin-top: 6px;
 }
 
-.booking-confirmation-box {
+.appointment-request-box {
   background: var(--white);
-  border: 1px solid #bbf7d0;
+  border: 1px solid #b8d2e8;
   border-radius: 12px;
   padding: 20px;
 }
 
-.confirm-badge {
+.request-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #15803d;
+  color: var(--navy-mid);
   font-weight: 700;
   font-size: 14px;
   margin-bottom: 10px;
-}
-
-.confirm-ref {
-  font-size: 15px;
-  color: #0f172a;
-  margin-bottom: 8px;
 }
 
 .confirm-summary {
@@ -3019,6 +3025,22 @@ body {
   color: #475569;
   line-height: 1.55;
   margin-bottom: 16px;
+}
+
+.appointment-request-note,
+.home-booking-email-status {
+  color: #365270;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.appointment-request-note {
+  margin-bottom: 14px;
+}
+
+.home-booking-email-status a {
+  color: var(--navy-primary);
+  font-weight: 700;
 }
 
 .confirm-actions {
