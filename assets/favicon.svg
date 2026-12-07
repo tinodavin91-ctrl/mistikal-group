@@ -11,7 +11,7 @@
       <stop offset="100%" stop-color="#65a8d7"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#0b2c59"/>
+  <rect width="64" height="64" rx="14" fill="#ffffff"/>
   <circle cx="32" cy="32" r="24" fill="url(#globeGrad)" stroke="#b3c3d6" stroke-width="1"/>
   <ellipse cx="32" cy="32" rx="13" ry="24" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.65"/>
   <ellipse cx="32" cy="32" rx="24" ry="9.5" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.65"/>

@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <script src="back-button.js" defer></script>
   <style>
     .rx-hero {
       position: relative;
@@ -503,30 +504,9 @@
   </style>
 </head>
 <body class="retail-store-page">
-  <div class="store-topbar">
-    <div class="store-topbar-inner">
-      <div class="store-contact-links">
-        <a href="tel:+233594381777"><i class="fas fa-phone"></i> +233 594 381 777</a>
-        <a href="mailto:Mistikalgroup@gmail.com"><i class="fas fa-envelope"></i> Mistikalgroup@gmail.com</a>
-      </div>
-      <span class="store-topbar-slogan">Your Health. Our Priority.</span>
-      <div class="store-help-links">
-        <a href="contact.html#corporate-contact">Track Order</a>
-        <a href="contact.html#corporate-contact">Help</a>
-        <a href="contact.html#corporate-contact"><i class="fas fa-user"></i> Contact Us</a>
-      </div>
-    </div>
-  </div>
-
   <header class="store-header">
-    <a class="store-brand" href="pharmacy.html" aria-label="Mistikal Pharmacy home">
-      <span class="store-brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 56 42">
-          <path d="M4 35 14 8l14 16L42 8l10 27" fill="none" stroke="#0b3158" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
-          <path d="m10 33 7-16 11 13 11-13 7 16" fill="none" stroke="#65a8d7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-        </svg>
-      </span>
-      <span class="store-brand-name"><strong>MISTIKAL</strong><span>PHARMACY</span></span>
+    <a class="store-brand" href="pharmacy.html">
+      <img class="store-brand-logo" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
     </a>
     <button class="store-menu-toggle" id="storeMenuToggle" type="button" aria-label="Toggle pharmacy navigation" aria-expanded="false">
       <i class="fas fa-bars"></i>
@@ -545,6 +525,10 @@
       <span class="store-cart-count">0</span>
     </a>
   </header>
+
+  <div class="page-back-row">
+    <a class="page-back-button" href="pharmacy.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+  </div>
 
   <main>
     <section class="rx-hero" aria-labelledby="rxHeroTitle">
@@ -664,7 +648,9 @@
       <div><i class="fas fa-truck-fast"></i><span>Fast &amp; Reliable<br>Delivery</span></div>
       <div><i class="fas fa-headset"></i><span>24/7 Support</span></div>
     </div>
-    <a href="pharmacy.html" class="store-footer-brand">MISTIKAL <em>Pharmacy</em><small>Health for a Brighter Tomorrow</small></a>
+    <a href="pharmacy.html" class="store-footer-brand">
+      <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
   </footer>
 
   <script>

@@ -20,56 +20,11 @@
 </head>
 <body>
 
-  <!-- Reusable SVG Logo Definition -->
-  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
-    <defs>
-      <radialGradient id="globeGradLight" cx="40%" cy="35%" r="65%">
-        <stop offset="0%" stop-color="#f8fbff"/>
-        <stop offset="55%" stop-color="#d5e0ec"/>
-        <stop offset="100%" stop-color="#9cb0c9"/>
-      </radialGradient>
-      <linearGradient id="swooshNavy" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#082144"/>
-        <stop offset="50%" stop-color="#19467c"/>
-        <stop offset="100%" stop-color="#7c98b8"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Light Background Brand Mark -->
-    <symbol id="mistikal-logo-light" viewBox="0 0 260 155">
-      <!-- Globe Sphere -->
-      <circle cx="130" cy="48" r="39" fill="url(#globeGradLight)" stroke="#b3c3d6" stroke-width="1"/>
-      <!-- Latitude / Longitude Grid -->
-      <ellipse cx="130" cy="48" rx="22" ry="39" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
-      <ellipse cx="130" cy="48" rx="39" ry="15" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
-      <line x1="91" y1="48" x2="169" y2="48" stroke="#8ea4be" stroke-width="0.9" opacity="0.55"/>
-      <!-- Subtle Continent Shapes -->
-      <path d="M108 26 C116 22, 125 26, 122 35 C118 42, 106 43, 102 36 Z" fill="#9eb2c9" opacity="0.65"/>
-      <path d="M140 23 C152 24, 158 34, 153 43 C146 47, 138 42, 136 33 Z" fill="#9eb2c9" opacity="0.65"/>
-      <path d="M124 55 C135 53, 146 58, 144 68 C137 74, 124 72, 121 63 Z" fill="#9eb2c9" opacity="0.6"/>
-      <!-- Dynamic Orbit Swoosh -->
-      <path d="M72 67 C85 38, 128 18, 186 24 C150 32, 108 52, 82 78 Z" fill="url(#swooshNavy)" opacity="0.92"/>
-      <path d="M77 73 C106 58, 152 38, 191 27 C176 47, 135 72, 84 80 Z" fill="url(#swooshNavy)" opacity="0.6"/>
-      <!-- Stylized M -->
-      <text x="130" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="52" fill="#0b2c59" stroke="#ffffff" stroke-width="2" paint-order="stroke">M</text>
-      <!-- Mistikal Wordmark -->
-      <text x="130" y="106" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="33" fill="#0b2c59" letter-spacing="0.5">Mistikal</text>
-      <!-- GROUP with flanking lines -->
-      <line x1="26" y1="121" x2="80" y2="121" stroke="#31517a" stroke-width="1.4"/>
-      <text x="130" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="700" font-size="11.5" fill="#1e3e68" letter-spacing="5">GROUP</text>
-      <line x1="180" y1="121" x2="234" y2="121" stroke="#31517a" stroke-width="1.4"/>
-      <!-- Tagline -->
-      <text x="130" y="144" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="11.5" fill="#2c4b75">Building Excellence, Creating Legacies.</text>
-    </symbol>
-  </svg>
-
   <!-- HEADER -->
   <header class="site-header">
     <div class="header-container">
-      <a href="#top" class="brand-logo" aria-label="Mistikal Group Home">
-        <svg class="header-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
-          <use href="#mistikal-logo-light"></use>
-        </svg>
+      <a href="#top" class="brand-logo">
+        <img class="header-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
       </a>
 
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
@@ -141,9 +96,7 @@
       <!-- Left: Large Brand Logo + Headline + CTA -->
       <div class="hero-left" id="about">
         <div class="hero-brand-mark">
-          <svg class="hero-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group Emblem">
-            <use href="#mistikal-logo-light"></use>
-          </svg>
+          <img class="hero-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
         </div>
 
         <div class="hero-copy">
