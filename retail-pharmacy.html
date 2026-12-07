@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore retail pharmacy products and services from Mistikal Pharmacy.">
+  <title>Retail Pharmacy | Mistikal Pharmacy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="retail-store-page">
+  <div class="store-topbar">
+    <div class="store-topbar-inner">
+      <div class="store-contact-links">
+        <a href="tel:+233594381777"><i class="fas fa-phone"></i> +233 594 381 777</a>
+        <a href="mailto:Mistikalgroup@gmail.com"><i class="fas fa-envelope"></i> Mistikalgroup@gmail.com</a>
+      </div>
+      <span class="store-topbar-slogan">Your Health. Our Priority.</span>
+      <div class="store-help-links">
+        <a href="contact.html#corporate-contact">Track Order</a>
+        <a href="contact.html#corporate-contact">Help</a>
+        <a href="contact.html#corporate-contact"><i class="fas fa-user"></i> Contact Us</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="store-header">
+    <a class="store-brand" href="pharmacy.html" aria-label="Mistikal Pharmacy home">
+      <span class="store-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 56 42">
+          <path d="M4 35 14 8l14 16L42 8l10 27" fill="none" stroke="#0b3158" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+          <path d="m10 33 7-16 11 13 11-13 7 16" fill="none" stroke="#65a8d7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+        </svg>
+      </span>
+      <span class="store-brand-name"><strong>MISTIKAL</strong><span>PHARMACY</span></span>
+    </a>
+    <button class="store-menu-toggle" id="storeMenuToggle" type="button" aria-label="Toggle pharmacy navigation" aria-expanded="false">
+      <i class="fas fa-bars"></i>
+    </button>
+    <nav class="store-nav" aria-label="Pharmacy navigation">
+      <a href="pharmacy.html"><i class="fas fa-house"></i> Home</a>
+      <a href="retail-pharmacy.html" class="is-current" aria-current="page">Retail Pharmacy</a>
+      <a href="pharmacy.html#wholesale">Wholesale</a>
+      <a href="#shop-categories">Health Products</a>
+      <a href="pharmacy.html#prescription-services">Prescription Services</a>
+      <a href="contact.html#corporate-contact">Our Branches</a>
+      <a href="contact.html#corporate-contact">Contact Us</a>
+    </nav>
+    <button class="store-cart-button" id="openCart" type="button" aria-label="Open shopping basket">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <span class="store-cart-count" id="cartCount" aria-live="polite">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="store-hero" aria-labelledby="storeHeroTitle">
+      <div class="store-hero-copy">
+        <p class="store-eyebrow">MISTIKAL PHARMACY</p>
+        <h1 id="storeHeroTitle">Shop Medicines Online -<br>Retail Pharmacy</h1>
+        <h2>Quality Medicines. Better Health. Always.</h2>
+        <p class="store-hero-description">Your trusted pharmacy for genuine medicines, health products and professional care—now available to shop online conveniently.</p>
+        <form class="store-search" id="productSearchForm" role="search">
+          <label class="sr-only" for="productSearch">Search medicines and health products</label>
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="productSearch" type="search" placeholder="Search for medicines or health products..." autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <ul class="store-trust-points" aria-label="Pharmacy commitments">
+          <li><i class="fas fa-circle-check"></i> Genuine Products</li>
+          <li><i class="fas fa-circle-check"></i> Affordable Prices</li>
+          <li><i class="fas fa-circle-check"></i> Expert Advice</li>
+        </ul>
+      </div>
+      <div class="store-hero-visual">
+        <img class="store-hero-photo" src="assets/pharmacist-retail.jpg" alt="Pharmacist holding medicine packages">
+        <div class="store-hero-tagline">Shop Smart.<br>Stay Healthy.<span></span></div>
+      </div>
+    </section>
+
+    <nav class="store-shortcuts" aria-label="Quick pharmacy services">
+      <a href="#popular-products"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-file-prescription"></i><span>Upload Prescription</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-truck-fast"></i><span>Home Delivery</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
+    </nav>
+
+    <section class="store-content" id="shop-categories">
+      <div class="store-section-heading">
+        <div>
+          <h2>Shop by Category</h2>
+          <p>Browse our most popular health categories</p>
+        </div>
+        <button class="store-reset-filter" id="resetCategory" type="button" hidden>Show all products</button>
+      </div>
+      <div class="store-categories" aria-label="Product categories">
+        <button type="button" class="store-category" data-category="Pain Relief"><i class="fas fa-capsules"></i><span>Pain Relief</span></button>
+        <button type="button" class="store-category" data-category="Antibiotics"><i class="fas fa-capsule"></i><span>Antibiotics</span></button>
+        <button type="button" class="store-category" data-category="Vitamins"><i class="fas fa-prescription-bottle"></i><span>Vitamins</span></button>
+        <button type="button" class="store-category" data-category="Baby Care"><i class="fas fa-baby"></i><span>Baby Care</span></button>
+        <button type="button" class="store-category" data-category="Personal Care"><i class="fas fa-pump-soap"></i><span>Personal Care</span></button>
+      </div>
+
+      <div class="store-section-heading store-products-heading" id="popular-products">
+        <div>
+          <h2>Popular Products</h2>
+          <p class="store-catalogue-note">Illustrative catalogue and prices—please confirm current availability with our pharmacy team.</p>
+        </div>
+        <a href="#popular-products" id="viewAllProducts">View All Products <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="store-results-message" id="productResults" role="status" aria-live="polite"></p>
+
+      <div class="store-products">
+        <article class="store-product" data-category="Pain Relief" data-search="paracetamol pain relief tablets">
+          <div class="store-product-pack pack-blister" aria-hidden="true"><span></span><i></i></div>
+          <div class="store-product-info"><h3>Paracetamol 500mg</h3><p>(20 Tablets)</p><strong>GHS 12.00</strong></div>
+          <button type="button" class="store-add-button" data-product="Paracetamol 500mg (20 Tablets)">Add to Cart</button>
+        </article>
+        <article class="store-product" data-category="Antibiotics" data-search="amoxicillin antibiotics capsules">
+          <div class="store-product-pack pack-capsules" aria-hidden="true"><span></span><i></i><b></b></div>
+          <div class="store-product-info"><h3>Amoxicillin 500mg</h3><p>(Capsules)</p><strong>GHS 25.00</strong></div>
+          <button type="button" class="store-add-button" data-product="Amoxicillin 500mg (Capsules)">Add to Cart</button>
+        </article>
+        <article class="store-product" data-category="Vitamins" data-search="vitamin c vitamins tablets">
+          <div class="store-product-pack pack-bottle pack-amber" aria-hidden="true"><span></span><i></i><b></b></div>
+          <div class="store-product-info"><h3>Vitamin C 1000mg</h3><p>(Tablets)</p><strong>GHS 18.00</strong></div>
+          <button type="button" class="store-add-button" data-product="Vitamin C 1000mg (Tablets)">Add to Cart</button>
+        </article>
+        <article class="store-product" data-category="Pain Relief" data-search="cough syrup medicine">
+          <div class="store-product-pack pack-bottle pack-blue" aria-hidden="true"><span></span><i></i><b></b></div>
+          <div class="store-product-info"><h3>Cough Syrup</h3><p>(100ml)</p><strong>GHS 22.00</strong></div>
+          <button type="button" class="store-add-button" data-product="Cough Syrup (100ml)">Add to Cart</button>
+        </article>
+        <article class="store-product" data-category="Personal Care" data-search="antiseptic cream personal care">
+          <div class="store-product-pack pack-tube" aria-hidden="true"><span></span><i></i><b></b></div>
+          <div class="store-product-info"><h3>Antiseptic Cream</h3><p>(15g)</p><strong>GHS 15.00</strong></div>
+          <button type="button" class="store-add-button" data-product="Antiseptic Cream (15g)">Add to Cart</button>
+        </article>
+        <article class="store-product" data-category="Baby Care" data-search="ors powder oral rehydration baby care">
+          <div class="store-product-pack pack-sachet" aria-hidden="true"><span>ORS</span><i></i><b></b></div>
+          <div class="store-product-info"><h3>ORS Powder</h3><p>(20 Sachets)</p><strong>GHS 10.00</strong></div>
+          <button type="button" class="store-add-button" data-product="ORS Powder (20 Sachets)">Add to Cart</button>
+        </article>
+      </div>
+      <p class="store-prescription-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Prescription-only medicines require a valid prescription. Product images and prices shown are illustrative; confirm details with the pharmacy before purchase.</p>
+    </section>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-footer-benefits">
+      <div><i class="fas fa-shield-heart"></i><span>Genuine &amp; Safe<br>Medicines</span></div>
+      <div><i class="fas fa-award"></i><span>Affordable Prices</span></div>
+      <div><i class="fas fa-truck-fast"></i><span>Fast &amp; Reliable<br>Delivery</span></div>
+      <div><i class="fas fa-headset"></i><span>24/7 Support</span></div>
+    </div>
+    <a href="pharmacy.html" class="store-footer-brand">MISTIKAL <em>Pharmacy</em><small>Health for a Brighter Tomorrow</small></a>
+  </footer>
+
+  <div class="store-cart-overlay" id="cartOverlay" hidden>
+    <section class="store-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <button class="store-cart-close" id="closeCart" type="button" aria-label="Close basket"><i class="fas fa-xmark"></i></button>
+      <h2 id="cartTitle">Your Basket</h2>
+      <p id="cartItems">Your basket is empty.</p>
+      <a id="requestItems" class="store-request-button" href="contact.html#corporate-contact">Request these items</a>
+      <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const storeMenuToggle = document.getElementById('storeMenuToggle');
+      const storeNav = document.querySelector('.store-nav');
+
+      storeMenuToggle.addEventListener('click', function () {
+        const isOpen = storeNav.classList.toggle('is-open');
+        storeMenuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      storeNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          storeNav.classList.remove('is-open');
+          storeMenuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      const products = Array.from(document.querySelectorAll('.store-product'));
+      const categoryButtons = Array.from(document.querySelectorAll('.store-category'));
+      const searchForm = document.getElementById('productSearchForm');
+      const searchInput = document.getElementById('productSearch');
+      const resultsMessage = document.getElementById('productResults');
+      const resetCategory = document.getElementById('resetCategory');
+      let selectedCategory = '';
+      let basket = [];
+
+      function updateProducts() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        products.forEach(function (product) {
+          const matchesCategory = !selectedCategory || product.dataset.category === selectedCategory;
+          const matchesQuery = !query || (product.textContent + ' ' + product.dataset.search).toLowerCase().includes(query);
+          product.hidden = !matchesCategory || !matchesQuery;
+          if (!product.hidden) visibleCount += 1;
+        });
+        resultsMessage.textContent = query || selectedCategory
+          ? visibleCount + (visibleCount === 1 ? ' product found.' : ' products found.')
+          : '';
+        resetCategory.hidden = !selectedCategory;
+      }
+
+      categoryButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          const category = button.dataset.category;
+          selectedCategory = selectedCategory === category ? '' : category;
+          categoryButtons.forEach(function (item) {
+            item.classList.toggle('is-selected', item.dataset.category === selectedCategory);
+            item.setAttribute('aria-pressed', String(item.dataset.category === selectedCategory));
+          });
+          updateProducts();
+        });
+      });
+
+      searchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        updateProducts();
+      });
+      searchInput.addEventListener('input', updateProducts);
+      resetCategory.addEventListener('click', function () {
+        selectedCategory = '';
+        categoryButtons.forEach(function (button) {
+          button.classList.remove('is-selected');
+          button.setAttribute('aria-pressed', 'false');
+        });
+        updateProducts();
+      });
+
+      const cartCount = document.getElementById('cartCount');
+      const cartOverlay = document.getElementById('cartOverlay');
+      const cartItems = document.getElementById('cartItems');
+      const requestItems = document.getElementById('requestItems');
+
+      function renderBasket() {
+        const count = basket.reduce(function (total, item) { return total + item.quantity; }, 0);
+        cartCount.textContent = count;
+        cartItems.textContent = count
+          ? basket.map(function (item) { return item.name + ' × ' + item.quantity; }).join(', ')
+          : 'Your basket is empty.';
+        const body = basket.map(function (item) { return item.name + ' x ' + item.quantity; }).join('\n');
+        requestItems.href = basket.length
+          ? 'mailto:Mistikalgroup@gmail.com?subject=' + encodeURIComponent('Retail pharmacy product enquiry') + '&body=' + encodeURIComponent('Hello, I would like to enquire about:\n\n' + body + '\n\nPlease confirm current availability and prices.')
+          : 'contact.html#corporate-contact';
+      }
+
+      document.querySelectorAll('.store-add-button').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const name = button.dataset.product;
+          const item = basket.find(function (entry) { return entry.name === name; });
+          if (item) item.quantity += 1;
+          else basket.push({ name: name, quantity: 1 });
+          renderBasket();
+          button.textContent = 'Added to Cart';
+          window.setTimeout(function () { button.textContent = 'Add to Cart'; }, 1000);
+        });
+      });
+
+      document.getElementById('openCart').addEventListener('click', function () {
+        cartOverlay.hidden = false;
+        document.getElementById('closeCart').focus();
+      });
+      document.getElementById('closeCart').addEventListener('click', function () {
+        cartOverlay.hidden = true;
+        document.getElementById('openCart').focus();
+      });
+      cartOverlay.addEventListener('click', function (event) {
+        if (event.target === cartOverlay) cartOverlay.hidden = true;
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          cartOverlay.hidden = true;
+          storeNav.classList.remove('is-open');
+          storeMenuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('viewAllProducts').addEventListener('click', function () {
+        selectedCategory = '';
+        searchInput.value = '';
+        categoryButtons.forEach(function (button) {
+          button.classList.remove('is-selected');
+          button.setAttribute('aria-pressed', 'false');
+        });
+        updateProducts();
+      });
+
+      categoryButtons.forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+      renderBasket();
+    })();
+  </script>
+</body>
+</html>

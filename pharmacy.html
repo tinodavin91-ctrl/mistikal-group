@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find medicines, healthcare products, and pharmacy services from Mistikal Pharmacies.">
+  <title>Mistikal Pharmacies | Your Trusted Pharmacy Partner</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="pharmacy-page">
+  <svg xmlns="http://www.w3.org/2000/svg" class="pharmacy-logo-definitions" aria-hidden="true">
+    <defs>
+      <radialGradient id="globeGradLight" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f8fbff"/>
+        <stop offset="55%" stop-color="#d5e0ec"/>
+        <stop offset="100%" stop-color="#9cb0c9"/>
+      </radialGradient>
+      <linearGradient id="swooshNavy" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#082144"/>
+        <stop offset="50%" stop-color="#19467c"/>
+        <stop offset="100%" stop-color="#7c98b8"/>
+      </linearGradient>
+    </defs>
+    <symbol id="mistikal-logo-light" viewBox="0 0 260 155">
+      <circle cx="130" cy="48" r="39" fill="url(#globeGradLight)" stroke="#b3c3d6" stroke-width="1"/>
+      <ellipse cx="130" cy="48" rx="22" ry="39" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <ellipse cx="130" cy="48" rx="39" ry="15" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.6"/>
+      <line x1="91" y1="48" x2="169" y2="48" stroke="#8ea4be" stroke-width="0.9" opacity="0.55"/>
+      <path d="M108 26 C116 22, 125 26, 122 35 C118 42, 106 43, 102 36 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M140 23 C152 24, 158 34, 153 43 C146 47, 138 42, 136 33 Z" fill="#9eb2c9" opacity="0.65"/>
+      <path d="M124 55 C135 53, 146 58, 144 68 C137 74, 124 72, 121 63 Z" fill="#9eb2c9" opacity="0.6"/>
+      <path d="M72 67 C85 38, 128 18, 186 24 C150 32, 108 52, 82 78 Z" fill="url(#swooshNavy)" opacity="0.92"/>
+      <path d="M77 73 C106 58, 152 38, 191 27 C176 47, 135 72, 84 80 Z" fill="url(#swooshNavy)" opacity="0.6"/>
+      <text x="130" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="52" fill="#0b2c59" stroke="#ffffff" stroke-width="2" paint-order="stroke">M</text>
+      <text x="130" y="106" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="33" fill="#0b2c59" letter-spacing="0.5">Mistikal</text>
+      <line x1="26" y1="121" x2="80" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-weight="700" font-size="11.5" fill="#1e3e68" letter-spacing="5">GROUP</text>
+      <line x1="180" y1="121" x2="234" y2="121" stroke="#31517a" stroke-width="1.4"/>
+      <text x="130" y="144" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="11.5" fill="#2c4b75">Building Excellence, Creating Legacies.</text>
+    </symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo" aria-label="Mistikal Group Home">
+        <svg class="header-logo-svg" viewBox="0 0 260 155" role="img" aria-label="Mistikal Group">
+          <use href="#mistikal-logo-light"></use>
+        </svg>
+      </a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="diagnostics.html" class="nav-link">Diagnostics</a>
+        <a href="pharmacy.html" class="nav-link active" aria-current="page">Pharmacy</a>
+        <a href="retail-pharmacy.html" class="nav-link">Retail Pharmacy</a>
+        <a href="index.html#quick-links" class="nav-link">Media</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pharmacy-hero">
+    <div class="pharmacy-hero-content">
+      <h1>Your Trusted Pharmacy Partner</h1>
+      <p class="pharmacy-intro">Find medicines, healthcare products, and pharmacy services for you and your<br class="pharmacy-desktop-break"> business — fast, reliable, and trusted.</p>
+
+      <form class="pharmacy-search" id="pharmacySearchForm" role="search">
+        <label class="sr-only" for="pharmacySearchInput">Search pharmacy services</label>
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input id="pharmacySearchInput" type="search" placeholder="Search for medicines, health products, or prescriptions..." autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+
+      <p class="pharmacy-search-status" id="pharmacySearchStatus" role="status" aria-live="polite"></p>
+
+      <section class="pharmacy-services" aria-label="Pharmacy services">
+        <article class="pharmacy-service-card" data-search-terms="retail pharmacy over the counter prescribed medicines outlets nationwide healthcare products">
+          <span class="pharmacy-service-icon pharmacy-bag-icon" aria-hidden="true"><i class="fas fa-bag-shopping"></i><i class="fas fa-prescription-bottle-medical"></i></span>
+          <h2>Retail Pharmacy</h2>
+          <p>Over-the-counter &amp; prescribed medicines available at our retail outlets nationwide.</p>
+          <a href="retail-pharmacy.html">Explore Retail <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="pharmacy-service-card" id="wholesale" data-search-terms="wholesale bulk medicine healthcare supply solutions clinics hospitals partners">
+          <span class="pharmacy-service-icon" aria-hidden="true"><i class="fas fa-prescription-bottle-medical"></i><i class="fas fa-leaf pharmacy-leaf"></i></span>
+          <h2>Wholesale</h2>
+          <p>Bulk medicine and healthcare supply solutions for clinics, hospitals, and partners.</p>
+          <a href="contact.html#corporate-contact">Learn More <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="pharmacy-service-card" id="prescription-services" data-search-terms="prescription services upload prescription delivery in-store pickup">
+          <span class="pharmacy-service-icon" aria-hidden="true"><i class="fas fa-laptop"></i><i class="fas fa-gear pharmacy-gear"></i></span>
+          <h2>Prescription Services</h2>
+          <p>Upload your prescription and get it filled quickly with delivery or in-store pickup.</p>
+          <a href="contact.html#corporate-contact">Upload Prescription <span aria-hidden="true">→</span></a>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+
+      if (mobileBtn && mainNav) {
+        mobileBtn.addEventListener('click', function () {
+          const isOpen = mainNav.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mainNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mainNav.classList.remove('open');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const searchForm = document.getElementById('pharmacySearchForm');
+      const searchInput = document.getElementById('pharmacySearchInput');
+      const searchStatus = document.getElementById('pharmacySearchStatus');
+      const serviceCards = Array.from(document.querySelectorAll('.pharmacy-service-card'));
+
+      searchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        serviceCards.forEach(function (card) {
+          const matches = !query || (card.textContent + ' ' + card.dataset.searchTerms).toLowerCase().includes(query);
+          card.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        searchStatus.textContent = query && visibleCount === 0
+          ? 'No matching services found. Try “retail”, “wholesale”, or “prescription”.'
+          : query
+            ? visibleCount + (visibleCount === 1 ? ' service found.' : ' services found.')
+            : '';
+      });
+    })();
+  </script>
+</body>
+</html>

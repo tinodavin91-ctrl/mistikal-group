@@ -78,6 +78,7 @@
         <a href="index.html" class="nav-link active">Home</a>
         <a href="about.html" class="nav-link">About Us</a>
         <a href="diagnostics.html" class="nav-link">Diagnostics</a>
+        <a href="pharmacy.html" class="nav-link">Pharmacy</a>
         <a href="#quick-links" class="nav-link">Media</a>
         <a href="contact.html" class="btn-contact">Contact Us</a>
       </nav>
@@ -198,10 +199,10 @@
           </svg>
 
           <!-- Positioned Segment Icons + Labels -->
-          <button type="button" class="hub-item hub-top" data-pillar="pharmacies">
+          <a href="pharmacy.html" class="hub-item hub-top" data-pillar="pharmacies" aria-label="Explore Mistikal Pharmacies">
             <span class="hub-icon"><i class="fas fa-plus"></i><i class="fas fa-leaf hub-leaf"></i></span>
             <span class="hub-label">MISTIKAL<br>PHARMACIES</span>
-          </button>
+          </a>
 
           <button type="button" class="hub-item hub-top-right" data-pillar="retail">
             <span class="hub-icon"><i class="fas fa-shopping-cart"></i></span>
@@ -271,14 +272,14 @@
           <p>Advanced diagnostic laboratories and precision medical testing solutions.</p>
         </a>
 
-        <article class="pillar-card" data-pillar="pharmacies">
+        <a href="pharmacy.html" class="pillar-card pillar-card-link" data-pillar="pharmacies">
           <div class="pillar-icon pillar-icon-pharmacy">
             <i class="fas fa-plus"></i>
             <i class="fas fa-leaf pillar-leaf"></i>
           </div>
           <h3>MISTIKAL<br>PHARMACIES</h3>
           <p>Trusted pharmaceutical care, wellness products, and healthcare retail.</p>
-        </article>
+        </a>
 
         <article class="pillar-card" data-pillar="retail">
           <div class="pillar-icon"><i class="fas fa-shopping-cart"></i></div>
@@ -363,6 +364,7 @@
         item.addEventListener('mouseenter', function () { setHighlight(key); });
         item.addEventListener('mouseleave', clearHighlight);
         item.addEventListener('click', function () {
+          if (item.tagName === 'A') return;
           const targetCard = document.querySelector('.pillar-card[data-pillar="' + key + '"]');
           if (targetCard) {
             targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
