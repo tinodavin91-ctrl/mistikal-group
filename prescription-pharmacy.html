@@ -361,17 +361,20 @@
       font-weight: 700;
     }
 
-    .rx-security-note {
+    .rx-data-disclaimer {
       display: flex;
-      align-items: center;
-      gap: 7px;
+      align-items: flex-start;
+      gap: 8px;
       margin: 10px 0 0;
       font-size: 11px;
-      color: #365270;
+      color: #713b00;
+      line-height: 1.45;
     }
 
-    .rx-security-note i {
-      color: #2c83c2;
+    .rx-data-disclaimer i {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: #b05b00;
       font-size: 13px;
     }
 
@@ -533,10 +536,10 @@
   <main>
     <section class="rx-hero" aria-labelledby="rxHeroTitle">
       <div class="rx-hero-copy">
-        <h1 id="rxHeroTitle">Prescription Services - Upload Your Prescription, We Handle The Rest.</h1>
-        <p>Get your prescribed medicines filled safely and conveniently. Our licensed pharmacists review, verify, and prepare your prescription for home delivery or in-store pickup.</p>
+        <h1 id="rxHeroTitle">Prescription Services - Prepare Your Request for Review.</h1>
+        <p>This front-end demo prepares an email draft; it does not securely upload your file. The draft includes the details you enter and the selected file name, but you must attach the prescription yourself. Do not enter or send real patient or prescription information until secure submission is available.</p>
         <div class="rx-hero-actions">
-          <a href="#upload-prescription" class="rx-btn-primary">Upload Prescription Now <span aria-hidden="true">→</span></a>
+          <a href="#upload-prescription" class="rx-btn-primary">Prepare Email Request <span aria-hidden="true">→</span></a>
           <a href="#how-it-works" class="rx-btn-secondary">Learn How It Works</a>
         </div>
       </div>
@@ -546,28 +549,28 @@
     </section>
 
     <section class="rx-steps-band" id="how-it-works" aria-labelledby="rxStepsTitle">
-      <h2 id="rxStepsTitle">How Prescription Services Work</h2>
-      <p class="rx-steps-subtitle">Simple, safe, and secure in just 3 easy steps</p>
+      <h2 id="rxStepsTitle">How to Prepare a Prescription Request</h2>
+      <p class="rx-steps-subtitle">Prepare an email request in 3 steps</p>
       <div class="rx-steps-grid">
         <article class="rx-step-card">
           <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-download"></i></span>
           <div>
-            <h3>1. Upload Prescription</h3>
-            <p>Easily upload your prescription photo or PDF through our secure form. We accept all valid medical prescriptions.</p>
+            <h3>1. Select Your File</h3>
+            <p>Choose a PDF, JPG, or PNG file so its name can be added to your email request. The file stays on your device.</p>
           </div>
         </article>
         <article class="rx-step-card">
           <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-file-medical"></i></span>
           <div>
-            <h3>2. Pharmacist Review</h3>
-            <p>Our licensed pharmacist reviews your prescription for accuracy, dosage, and safety. We may contact you for clarification if needed.</p>
+            <h3>2. Send Your Request</h3>
+            <p>Open the prepared email, attach your file yourself, and press Send. This website does not send the request.</p>
           </div>
         </article>
         <article class="rx-step-card">
           <span class="rx-step-icon" aria-hidden="true"><i class="fas fa-location-dot"></i></span>
           <div>
-            <h3>3. Delivery or Pickup</h3>
-            <p>Once approved, we prepare your order for fast home delivery or ready for convenient pickup at your chosen branch.</p>
+            <h3>3. Wait for a Reply</h3>
+            <p>The pharmacy team can follow up with you about review, availability, and delivery or pickup options.</p>
           </div>
         </article>
       </div>
@@ -575,12 +578,12 @@
 
     <section class="rx-workspace" id="upload-prescription" aria-labelledby="rxUploadTitle">
       <div class="rx-upload-col">
-        <h2 id="rxUploadTitle">Upload Your Prescription</h2>
+        <h2 id="rxUploadTitle">Prepare a Prescription Request</h2>
         <div class="rx-upload-card">
           <form id="prescriptionForm" novalidate>
             <div class="rx-dropzone" id="rxDropzone" role="button" tabindex="0" aria-label="Select or drag and drop your prescription file">
-              <strong>Drag &amp; drop your prescription file here</strong>
-              <span>or click to browse • PDF, JPG, PNG up to 10MB</span>
+              <strong>Select a prescription file for your email request</strong>
+              <span>Click or drag a file here • PDF, JPG, PNG up to 10MB • Not uploaded</span>
               <p class="rx-file-status" id="rxFileStatus" aria-live="polite"></p>
             </div>
             <input type="file" id="rxFileInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
@@ -598,7 +601,7 @@
 
             <div class="rx-field">
               <label for="rxNotes">Notes / Special Instructions</label>
-              <textarea id="rxNotes" name="notes" rows="2" placeholder="Add any notes such as dosage, preferred branch, allergies, etc."></textarea>
+              <textarea id="rxNotes" name="notes" rows="2" placeholder="Preferred branch or pickup/delivery preference only; no medical details"></textarea>
             </div>
 
             <label class="rx-checkbox">
@@ -606,13 +609,13 @@
               <span>I confirm this is a valid prescription from a licensed healthcare provider.</span>
             </label>
 
-            <button type="submit" class="rx-btn-navy">Submit Prescription <span aria-hidden="true">→</span></button>
+            <button type="submit" class="rx-btn-navy">Prepare Email Request <span aria-hidden="true">→</span></button>
 
             <div class="rx-form-feedback" id="rxFormFeedback" role="status" aria-live="polite" hidden></div>
 
-            <p class="rx-security-note">
-              <i class="fas fa-shield-halved" aria-hidden="true"></i>
-              <span>Your prescription is handled securely and confidentially. We comply with data protection regulations.</span>
+            <p class="rx-data-disclaimer">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+              <span>This page does not upload your file. The email draft includes the details you enter and the selected file name; attach the file yourself. Do not enter or send real patient or prescription information until secure online submission is available.</span>
             </p>
           </form>
         </div>
@@ -777,8 +780,8 @@
         feedback.hidden = false;
         feedback.classList.remove('is-error');
         feedback.innerHTML =
-          'Prescription details ready for <strong>' + name.replace(/[<>&"]/g, '') + '</strong> (' + selectedFile.name.replace(/[<>&"]/g, '') + '). ' +
-          'Please <a href="' + mailtoHref + '">send via email</a> and attach the file, or call <a href="tel:+233594381777">+233 59 438 1777</a>.';
+          'Email request prepared for <strong>' + name.replace(/[<>&"]/g, '') + '</strong>. The selected file is not attached automatically. ' +
+          'Open <a href="' + mailtoHref + '">the email draft</a>, attach the file yourself, and press Send, or call <a href="tel:+233594381777">+233 59 438 1777</a>.';
       });
     })();
   </script>
