@@ -70,7 +70,7 @@
     <nav class="store-shortcuts" aria-label="Quick pharmacy services">
       <a href="#popular-products"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
       <a href="prescription-pharmacy.html"><i class="fas fa-file-prescription"></i><span>Upload Prescription</span></a>
-      <a href="contact.html#corporate-contact"><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
+      <a href="#delivery-dialog" id="deliveryShortcut"><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
       <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
     </nav>
 
@@ -152,8 +152,44 @@
       <button class="store-cart-close" id="closeCart" type="button" aria-label="Close basket"><i class="fas fa-xmark"></i></button>
       <h2 id="cartTitle">Your Basket</h2>
       <p id="cartItems">Your basket is empty.</p>
+      <section class="retail-delivery-summary" aria-labelledby="deliverySummaryTitle">
+        <h3 id="deliverySummaryTitle">Delivery details</h3>
+        <p id="deliverySummaryText">No delivery details saved.</p>
+        <p id="deliveryStorageStatus" role="status" aria-live="polite"></p>
+        <button id="editDeliveryDetails" type="button">Add delivery details</button>
+      </section>
       <a id="requestItems" class="store-request-button" href="contact.html#corporate-contact">Request these items</a>
       <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+    </section>
+  </div>
+
+  <div class="store-cart-overlay retail-delivery-overlay" id="deliveryOverlay" hidden>
+    <section class="store-cart-panel retail-delivery-dialog" role="dialog" aria-modal="true" aria-labelledby="deliveryDialogTitle" tabindex="-1">
+      <h2 id="deliveryDialogTitle">Where should we deliver?</h2>
+      <form id="deliveryForm">
+        <label for="deliveryFullName">Full name</label>
+        <input id="deliveryFullName" name="fullName" type="text" autocomplete="name" required>
+
+        <label for="deliveryPhone">Phone number</label>
+        <input id="deliveryPhone" name="phone" type="tel" autocomplete="tel" required>
+
+        <label for="deliveryAreaTown">Area / town</label>
+        <input id="deliveryAreaTown" name="areaTown" type="text" autocomplete="address-level2" required>
+
+        <label for="deliveryStreet">Street or landmark</label>
+        <input id="deliveryStreet" name="street" type="text" autocomplete="street-address" required>
+
+        <label for="deliveryNote">Delivery note (optional)</label>
+        <textarea id="deliveryNote" name="note" rows="2"></textarea>
+
+        <button id="useCurrentLocation" type="button">Use my current location</button>
+        <p id="deliveryLocationStatus" role="status" aria-live="polite"></p>
+
+        <div class="retail-dialog-actions">
+          <button type="submit">Save</button>
+          <button id="cancelDelivery" type="button">Cancel</button>
+        </div>
+      </form>
     </section>
   </div>
 
@@ -228,6 +264,170 @@
       const cartOverlay = document.getElementById('cartOverlay');
       const cartItems = document.getElementById('cartItems');
       const requestItems = document.getElementById('requestItems');
+      const deliveryShortcut = document.getElementById('deliveryShortcut');
+      const deliveryOverlay = document.getElementById('deliveryOverlay');
+      const deliveryDialog = document.querySelector('.retail-delivery-dialog');
+      const deliveryForm = document.getElementById('deliveryForm');
+      const deliveryLocationStatus = document.getElementById('deliveryLocationStatus');
+      const deliverySummaryText = document.getElementById('deliverySummaryText');
+      const deliveryStorageStatus = document.getElementById('deliveryStorageStatus');
+      const editDeliveryDetails = document.getElementById('editDeliveryDetails');
+      const deliveryKey = 'mistikal_delivery';
+      let savedDeliveryDetails = null;
+      let deliveryCoordinates = null;
+      let deliveryReturnFocus = null;
+
+      function loadDeliveryDetails() {
+        try {
+          const stored = window.localStorage.getItem(deliveryKey);
+          if (!stored) return null;
+          const details = JSON.parse(stored);
+          const requiredFields = ['fullName', 'phone', 'areaTown', 'street'];
+          if (!details || requiredFields.some(function (field) {
+            return typeof details[field] !== 'string' || !details[field].trim();
+          }) || typeof details.note !== 'string') {
+            deliveryStorageStatus.textContent = 'Saved delivery details could not be read. Please enter them again.';
+            window.localStorage.removeItem(deliveryKey);
+            return null;
+          }
+          return details;
+        } catch (error) {
+          try {
+            window.localStorage.removeItem(deliveryKey);
+          } catch (removeError) {
+            // Storage may be unavailable; the delivery form still works for this visit.
+          }
+          deliveryStorageStatus.textContent = 'Saved delivery details could not be loaded. Please enter them again.';
+          return null;
+        }
+      }
+
+      function saveDeliveryDetails() {
+        try {
+          window.localStorage.setItem(deliveryKey, JSON.stringify(savedDeliveryDetails));
+          deliveryStorageStatus.textContent = 'Delivery details saved.';
+          return true;
+        } catch (error) {
+          deliveryStorageStatus.textContent = 'Details are saved for this visit, but could not be stored for next time.';
+          return false;
+        }
+      }
+
+      function renderDeliverySummary() {
+        if (!savedDeliveryDetails) {
+          deliverySummaryText.textContent = 'No delivery details saved.';
+          editDeliveryDetails.textContent = 'Add delivery details';
+          return;
+        }
+
+        const summary = [
+          savedDeliveryDetails.fullName,
+          savedDeliveryDetails.phone,
+          savedDeliveryDetails.areaTown,
+          savedDeliveryDetails.street,
+          savedDeliveryDetails.note,
+          savedDeliveryDetails.location
+            ? 'Coordinates: ' + savedDeliveryDetails.location.latitude + ', ' + savedDeliveryDetails.location.longitude
+            : ''
+        ].filter(Boolean);
+        deliverySummaryText.textContent = summary.join('\n');
+        editDeliveryDetails.textContent = 'Edit delivery details';
+      }
+
+      function openDeliveryDialog(returnFocus) {
+        deliveryReturnFocus = returnFocus || document.activeElement;
+        const details = savedDeliveryDetails || {};
+        document.getElementById('deliveryFullName').value = details.fullName || '';
+        document.getElementById('deliveryPhone').value = details.phone || '';
+        document.getElementById('deliveryAreaTown').value = details.areaTown || '';
+        document.getElementById('deliveryStreet').value = details.street || '';
+        document.getElementById('deliveryNote').value = details.note || '';
+        deliveryCoordinates = details.location || null;
+        deliveryLocationStatus.textContent = '';
+        deliveryOverlay.hidden = false;
+        document.body.classList.add('retail-modal-open');
+        document.getElementById('deliveryFullName').focus();
+      }
+
+      function closeDeliveryDialog(restoreFocus) {
+        deliveryOverlay.hidden = true;
+        if (cartOverlay.hidden) document.body.classList.remove('retail-modal-open');
+        if (restoreFocus && deliveryReturnFocus) deliveryReturnFocus.focus();
+      }
+
+      function focusFirstOrLast(dialog, event) {
+        const focusable = Array.from(dialog.querySelectorAll(
+          'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled)'
+        ));
+        if (focusable.length === 0) return;
+        if (event.shiftKey && document.activeElement === focusable[0]) {
+          event.preventDefault();
+          focusable[focusable.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) {
+          event.preventDefault();
+          focusable[0].focus();
+        }
+      }
+
+      savedDeliveryDetails = loadDeliveryDetails();
+      renderDeliverySummary();
+
+      deliveryShortcut.addEventListener('click', function (event) {
+        event.preventDefault();
+        openDeliveryDialog(deliveryShortcut);
+      });
+
+      editDeliveryDetails.addEventListener('click', function () {
+        openDeliveryDialog(editDeliveryDetails);
+      });
+
+      document.getElementById('useCurrentLocation').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+          deliveryLocationStatus.textContent = 'Location is unavailable in this browser. Please enter your delivery details manually.';
+          return;
+        }
+
+        deliveryLocationStatus.textContent = 'Finding your location...';
+        try {
+          navigator.geolocation.getCurrentPosition(function (position) {
+            deliveryCoordinates = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            };
+            deliveryLocationStatus.textContent = 'Location found. Please enter your area or town and street or landmark.';
+          }, function (error) {
+            deliveryLocationStatus.textContent = error.code === error.PERMISSION_DENIED
+              ? 'Location access was denied. Please enter your delivery details manually.'
+              : 'We could not get your location. Please enter your delivery details manually.';
+          }, { timeout: 10000 });
+        } catch (error) {
+          deliveryLocationStatus.textContent = 'We could not get your location. Please enter your delivery details manually.';
+        }
+      });
+
+      deliveryForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const values = new FormData(deliveryForm);
+        savedDeliveryDetails = {
+          fullName: values.get('fullName').trim(),
+          phone: values.get('phone').trim(),
+          areaTown: values.get('areaTown').trim(),
+          street: values.get('street').trim(),
+          note: values.get('note').trim(),
+          location: deliveryCoordinates
+        };
+        saveDeliveryDetails();
+        renderDeliverySummary();
+        closeDeliveryDialog(true);
+      });
+
+      document.getElementById('cancelDelivery').addEventListener('click', function () {
+        closeDeliveryDialog(true);
+      });
+
+      deliveryOverlay.addEventListener('click', function (event) {
+        if (event.target === deliveryOverlay) closeDeliveryDialog(true);
+      });
 
       function renderBasket() {
         const count = basket.reduce(function (total, item) { return total + item.quantity; }, 0);
@@ -253,23 +453,37 @@
         });
       });
 
-      document.getElementById('openCart').addEventListener('click', function () {
+      function openBasket() {
         cartOverlay.hidden = false;
+        document.body.classList.add('retail-modal-open');
         document.getElementById('closeCart').focus();
-      });
-      document.getElementById('closeCart').addEventListener('click', function () {
+      }
+
+      function closeBasket(restoreFocus) {
         cartOverlay.hidden = true;
-        document.getElementById('openCart').focus();
+        if (deliveryOverlay.hidden) document.body.classList.remove('retail-modal-open');
+        if (restoreFocus) document.getElementById('openCart').focus();
+      }
+
+      document.getElementById('openCart').addEventListener('click', openBasket);
+      document.getElementById('closeCart').addEventListener('click', function () {
+        closeBasket(true);
       });
       cartOverlay.addEventListener('click', function (event) {
-        if (event.target === cartOverlay) cartOverlay.hidden = true;
+        if (event.target === cartOverlay) closeBasket(true);
       });
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-          cartOverlay.hidden = true;
+          if (!deliveryOverlay.hidden) closeDeliveryDialog(true);
+          else if (!cartOverlay.hidden) closeBasket(true);
           storeNav.classList.remove('is-open');
           storeMenuToggle.setAttribute('aria-expanded', 'false');
+          return;
         }
+
+        if (event.key !== 'Tab') return;
+        if (!deliveryOverlay.hidden) focusFirstOrLast(deliveryDialog, event);
+        else if (!cartOverlay.hidden) focusFirstOrLast(document.querySelector('.store-cart-panel'), event);
       });
 
       document.getElementById('viewAllProducts').addEventListener('click', function () {
