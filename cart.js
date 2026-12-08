@@ -32,6 +32,7 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'mistikalCartTitle');
+    panel.tabIndex = -1;
 
     const closeButton = document.createElement('button');
     closeButton.className = 'mistikal-cart-close';
@@ -199,6 +200,12 @@
       }));
     }
 
+    function focusQuantityInput(itemId) {
+      const input = Array.from(list.querySelectorAll('.mistikal-cart-quantity-input'))
+        .find(function (entry) { return entry.dataset.itemId === itemId; });
+      if (input) input.focus();
+    }
+
     function saveCart() {
       try {
         global.localStorage.setItem(config.storageKey, JSON.stringify({
@@ -309,6 +316,7 @@
 
     function restoreRemovedItem() {
       if (!undoRecord) return;
+      const itemId = undoRecord.item.id;
       const currentItem = items.find(function (item) { return item.id === undoRecord.item.id; });
       if (currentItem) {
         currentItem.quantity = boundedQuantity(currentItem, currentItem.quantity + undoRecord.item.quantity);
@@ -320,6 +328,7 @@
       status.textContent = 'Item restored to cart.';
       render();
       saveCart();
+      focusQuantityInput(itemId);
     }
 
     function showUndo(item, index) {
@@ -414,6 +423,35 @@
       if (event.target === overlay) close(true);
     });
 
+    document.addEventListener('keydown', function (event) {
+      if (overlay.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = Array.from(panel.querySelectorAll(
+        'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      )).filter(function (element) { return !element.closest('[hidden]'); });
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
     list.addEventListener('click', function (event) {
       const button = event.target.closest('button[data-cart-action]');
       if (!button) return;
@@ -426,10 +464,16 @@
         item.quantity = boundedQuantity(item, item.quantity + 1);
         render();
         saveCart();
+        const nextButton = Array.from(list.querySelectorAll('button[data-cart-action="increase"]'))
+          .find(function (entry) { return entry.dataset.itemId === item.id; });
+        if (nextButton) nextButton.focus();
       } else if (button.dataset.cartAction === 'decrease') {
         item.quantity = boundedQuantity(item, item.quantity - 1);
         render();
         saveCart();
+        const nextButton = Array.from(list.querySelectorAll('button[data-cart-action="decrease"]'))
+          .find(function (entry) { return entry.dataset.itemId === item.id; });
+        if (nextButton) nextButton.focus();
       } else if (button.dataset.cartAction === 'remove') {
         items.splice(itemIndex, 1);
         render();
@@ -443,9 +487,11 @@
       if (!input) return;
       const item = items.find(function (entry) { return entry.id === input.dataset.itemId; });
       if (!item) return;
+      const itemId = item.id;
       item.quantity = boundedQuantity(item, input.value);
       render();
       saveCart();
+      focusQuantityInput(itemId);
     });
 
     clearButton.addEventListener('click', function () {

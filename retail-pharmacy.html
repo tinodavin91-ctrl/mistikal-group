@@ -556,7 +556,6 @@
         if (event.key !== 'Tab') return;
         if (!orderOverlay.hidden) focusFirstOrLast(orderDialog, event);
         else if (!deliveryOverlay.hidden) focusFirstOrLast(deliveryDialog, event);
-        else if (!cartOverlay.hidden) focusFirstOrLast(document.querySelector('.mistikal-cart-panel'), event);
       });
 
       document.getElementById('viewAllProducts').addEventListener('click', function () {

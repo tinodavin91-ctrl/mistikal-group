@@ -61,6 +61,14 @@
   opacity: 0.55;
 }
 
+.mistikal-cart-panel :focus-visible,
+.store-cart-button:focus-visible,
+.store-add-button:focus-visible,
+.wholesale-add-to-cart:focus-visible {
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
+}
+
 .mistikal-cart-panel .store-request-button {
   border: 0;
   background: #082c53;
