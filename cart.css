@@ -80,6 +80,7 @@
 
 .mistikal-cart-empty,
 .mistikal-cart-status,
+.mistikal-cart-storage-status,
 .mistikal-cart-total {
   color: #334c64;
   font-size: 14px;
@@ -173,6 +174,12 @@
 .mistikal-cart-status {
   min-height: 1.4em;
   margin: 8px 0;
+}
+
+.mistikal-cart-storage-status {
+  min-height: 1.4em;
+  margin: 8px 0;
+  font-size: 13px;
 }
 
 .mistikal-cart-status .mistikal-cart-undo {

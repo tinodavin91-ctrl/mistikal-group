@@ -57,6 +57,11 @@
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
 
+    const storageStatus = document.createElement('p');
+    storageStatus.className = 'mistikal-cart-storage-status';
+    storageStatus.setAttribute('role', 'status');
+    storageStatus.setAttribute('aria-live', 'polite');
+
     const total = document.createElement('p');
     total.className = 'mistikal-cart-total';
     total.textContent = 'Cart total: GHS 0.00';
@@ -74,11 +79,12 @@
       extra.appendChild(config.extraContent.content.cloneNode(true));
     }
 
-    panel.append(closeButton, title, emptyMessage, list, status, total, clearButton, extra);
+    panel.append(closeButton, title, emptyMessage, list, status, storageStatus, total, clearButton, extra);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
 
     const openButtons = Array.from(document.querySelectorAll('[data-mistikal-cart-open]'));
+    const countBadges = Array.from(document.querySelectorAll('[data-mistikal-cart-count]'));
     let lastTrigger = openButtons[0] || null;
 
     function minimumFor(item) {
@@ -103,6 +109,15 @@
       list.hidden = items.length === 0;
       clearButton.disabled = items.length === 0;
       list.replaceChildren();
+
+      const count = getCount();
+      countBadges.forEach(function (badge) {
+        badge.textContent = String(count);
+        badge.setAttribute('aria-label', String(count) + (count === 1 ? ' item' : ' items'));
+      });
+      openButtons.forEach(function (button) {
+        button.setAttribute('aria-label', 'Open ' + config.storeName + ' cart, ' + count + (count === 1 ? ' item' : ' items'));
+      });
 
       items.forEach(function (item) {
         const row = document.createElement('li');
@@ -177,6 +192,107 @@
         : 'Cart total: ' + formatMoney(knownTotal);
     }
 
+    function saveCart() {
+      try {
+        global.localStorage.setItem(config.storageKey, JSON.stringify({
+          version: 1,
+          items: items.map(function (item) {
+            return {
+              id: item.id,
+              name: item.name,
+              unitPrice: item.unitPrice,
+              quantity: item.quantity,
+              moq: item.moq
+            };
+          })
+        }));
+        storageStatus.textContent = '';
+        return true;
+      } catch (error) {
+        storageStatus.textContent = 'Cart changes could not be saved in this browser.';
+        return false;
+      }
+    }
+
+    function readCart() {
+      let serialized;
+      try {
+        serialized = global.localStorage.getItem(config.storageKey);
+      } catch (error) {
+        storageStatus.textContent = 'Cart storage is unavailable. Changes will stay in this tab.';
+        return [];
+      }
+
+      if (!serialized) {
+        storageStatus.textContent = '';
+        return [];
+      }
+
+      let stored;
+      try {
+        stored = JSON.parse(serialized);
+      } catch (error) {
+        storageStatus.textContent = 'Saved cart data was damaged. Starting with an empty cart.';
+        try {
+          global.localStorage.removeItem(config.storageKey);
+        } catch (removeError) {
+          storageStatus.textContent = 'Saved cart data was damaged and could not be cleared.';
+        }
+        return [];
+      }
+
+      if (!stored || !Array.isArray(stored.items)) {
+        storageStatus.textContent = 'Saved cart data was invalid. Starting with an empty cart.';
+        try {
+          global.localStorage.removeItem(config.storageKey);
+        } catch (removeError) {
+          storageStatus.textContent = 'Saved cart data was invalid and could not be cleared.';
+        }
+        return [];
+      }
+
+      let skippedItems = 0;
+      const restored = [];
+      stored.items.forEach(function (savedItem) {
+        if (!savedItem || typeof savedItem.id !== 'string' || !savedItem.id ||
+            typeof savedItem.name !== 'string' || !savedItem.name ||
+            !Number.isSafeInteger(savedItem.quantity) || savedItem.quantity < 1) {
+          skippedItems += 1;
+          return;
+        }
+
+        const unitPrice = savedItem.unitPrice === null || savedItem.unitPrice === undefined
+          ? null
+          : Number(savedItem.unitPrice);
+        const moq = Number.isSafeInteger(savedItem.moq) && savedItem.moq > 0 && savedItem.moq <= 999
+          ? savedItem.moq
+          : null;
+        if ((unitPrice !== null && (!Number.isFinite(unitPrice) || unitPrice < 0)) ||
+            (config.storeName === 'wholesale' && moq === null)) {
+          skippedItems += 1;
+          return;
+        }
+
+        const item = {
+          id: savedItem.id,
+          name: savedItem.name,
+          unitPrice: unitPrice,
+          moq: moq
+        };
+        item.quantity = boundedQuantity(item, savedItem.quantity);
+        const existing = restored.find(function (entry) { return entry.id === item.id; });
+        if (existing) existing.quantity = boundedQuantity(existing, existing.quantity + item.quantity);
+        else restored.push(item);
+      });
+
+      if (skippedItems > 0) {
+        storageStatus.textContent = 'Some saved cart items were invalid and were skipped.';
+      } else {
+        storageStatus.textContent = '';
+      }
+      return restored;
+    }
+
     function clearUndoTimeout() {
       if (undoTimeout !== null) {
         global.clearTimeout(undoTimeout);
@@ -196,6 +312,7 @@
       clearUndoTimeout();
       status.textContent = 'Item restored to cart.';
       render();
+      saveCart();
     }
 
     function showUndo(item, index) {
@@ -250,6 +367,7 @@
 
       status.textContent = 'Added to cart.';
       render();
+      saveCart();
       return true;
     }
 
@@ -300,13 +418,16 @@
       if (button.dataset.cartAction === 'increase') {
         item.quantity = boundedQuantity(item, item.quantity + 1);
         render();
+        saveCart();
       } else if (button.dataset.cartAction === 'decrease') {
         item.quantity = boundedQuantity(item, item.quantity - 1);
         render();
+        saveCart();
       } else if (button.dataset.cartAction === 'remove') {
         items.splice(itemIndex, 1);
         render();
         showUndo(item, itemIndex);
+        saveCart();
       }
     });
 
@@ -317,6 +438,7 @@
       if (!item) return;
       item.quantity = boundedQuantity(item, input.value);
       render();
+      saveCart();
     });
 
     clearButton.addEventListener('click', function () {
@@ -325,6 +447,7 @@
       clearUndoTimeout();
       status.textContent = '';
       render();
+      saveCart();
     });
 
     document.addEventListener('click', function (event) {
@@ -354,6 +477,16 @@
       }
     });
 
+    global.addEventListener('storage', function (event) {
+      if (event.key !== config.storageKey && event.key !== null) return;
+      items.splice(0, items.length, ...readCart());
+      undoRecord = null;
+      clearUndoTimeout();
+      status.textContent = 'Cart updated from another open tab.';
+      render();
+    });
+
+    items.push(...readCart());
     render();
 
     return {
