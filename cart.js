@@ -194,6 +194,9 @@
       total.textContent = items.some(function (item) { return item.unitPrice === null; })
         ? 'Cart total: Price on request'
         : 'Cart total: ' + formatMoney(knownTotal);
+      global.dispatchEvent(new global.CustomEvent('mistikal-cart-change', {
+        detail: { storeName: config.storeName, items: getItems(), total: getTotal() }
+      }));
     }
 
     function saveCart() {

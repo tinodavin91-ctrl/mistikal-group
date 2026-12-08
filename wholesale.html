@@ -153,8 +153,8 @@
       </div>
 
       <section class="wholesale-quote-card" id="wholesale-quote" aria-labelledby="wholesaleQuoteTitle">
-        <h2 id="wholesaleQuoteTitle">Partner With Us / Request a Quote</h2>
-        <p>Fill out the form and our wholesale team will contact you within 24 hours.</p>
+        <h2 id="wholesaleQuoteTitle">Place Order Request</h2>
+        <p>Review your sample wholesale cart and provide your business contact details. Nothing is sent from this demo.</p>
         <form id="wholesaleQuoteForm">
           <label for="wholesaleName">Full Name</label>
           <input id="wholesaleName" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
@@ -169,7 +169,7 @@
           <input id="wholesalePhone" name="phone" type="tel" placeholder="+233..." autocomplete="tel" required>
 
           <label for="wholesaleMessage">Message / Requirements</label>
-          <textarea id="wholesaleMessage" name="message" rows="2" placeholder="Tell us about your bulk needs, quantities, and products..." required></textarea>
+          <textarea id="wholesaleMessage" name="message" rows="4" placeholder="Add products to your cart to see the order summary here." readonly required></textarea>
 
           <div class="wholesale-picture-field">
             <label for="wholesaleOrderListPicture">Picture of your order list (optional)</label>
@@ -177,13 +177,13 @@
             <p class="wholesale-picture-help" id="wholesalePictureHelp">JPG, JPEG, PNG, or PDF. Maximum file size: 5 MB.</p>
             <p class="wholesale-picture-name" id="wholesalePictureName" aria-live="polite"></p>
             <p class="wholesale-picture-error" id="wholesalePictureError" role="alert"></p>
-            <p class="wholesale-picture-note" id="wholesalePictureNote">Your email app cannot attach files automatically. Please attach the picture yourself before sending.</p>
+            <p class="wholesale-picture-note" id="wholesalePictureNote">This demo does not upload files. The selected file name is shown for reference; no file is sent.</p>
           </div>
 
-          <button class="wholesale-submit-button" type="submit">Submit Request <span aria-hidden="true">→</span></button>
+          <button class="wholesale-submit-button" type="submit">Place Order Request <span aria-hidden="true">→</span></button>
           <p class="wholesale-form-status" id="wholesaleFormStatus" role="status" aria-live="polite"></p>
         </form>
-        <p class="wholesale-privacy-note">We typically respond within 1 business day. All inquiries are confidential.</p>
+        <p class="wholesale-privacy-note">This demo does not send or store order requests. Sample prices and product availability must be confirmed by our wholesale team.</p>
       </section>
     </section>
   </main>
@@ -211,11 +211,29 @@
         minimumQuantity: function (product) { return Number(product.moq); },
         currency: 'GHS'
       });
+      const wholesaleMessage = document.getElementById('wholesaleMessage');
       const pictureInput = document.getElementById('wholesaleOrderListPicture');
       const pictureName = document.getElementById('wholesalePictureName');
       const pictureError = document.getElementById('wholesalePictureError');
       const maxPictureSize = 5 * 1024 * 1024;
       const allowedPictureExtension = /\.(jpg|jpeg|png|pdf)$/i;
+
+      function updateCartSummary(items, total) {
+        if (items.length === 0) {
+          wholesaleMessage.value = 'Add wholesale products to your cart to prepare an order request.';
+          return;
+        }
+        wholesaleMessage.value = items.map(function (item) {
+          return item.name + ' × ' + item.quantity;
+        }).join('\n') + '\n\nExample total: ' + wholesaleCart.formatMoney(total);
+      }
+
+      window.addEventListener('mistikal-cart-change', function (event) {
+        if (event.detail.storeName === 'wholesale') {
+          updateCartSummary(event.detail.items, event.detail.total);
+        }
+      });
+      updateCartSummary(wholesaleCart.getItems(), wholesaleCart.getTotal());
 
       function validatePicture() {
         const file = pictureInput.files[0];
@@ -283,28 +301,28 @@
         const form = event.currentTarget;
         const formData = new FormData(form);
         const selectedPicture = pictureInput.files[0];
-        const subject = 'Wholesale quote request - ' + formData.get('organization');
-        const body = [
-          'Wholesale quote request',
-          '',
-          'Full Name: ' + formData.get('name'),
-          'Organization: ' + formData.get('organization'),
-          'Email: ' + formData.get('email'),
-          'Phone: ' + formData.get('phone'),
-          '',
-          'Message / Requirements:',
-          formData.get('message'),
-          '',
-          'Picture of order list: ' + (selectedPicture ? selectedPicture.name : 'Not provided'),
-          '',
-          'Your email app cannot attach files automatically. Please attach the picture yourself before sending.'
-        ].join('\n');
-        const mailto = 'mailto:Mistikalgroup@gmail.com?subject='
-          + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-        const status = document.getElementById('wholesaleFormStatus');
-        status.innerHTML = 'Your email app should open to send this request. If it doesn\'t, <a href="' + mailto + '">email the wholesale team</a>.';
-        window.location.href = mailto;
+        submitOrder({
+          items: wholesaleCart.getItems(),
+          total: wholesaleCart.getTotal(),
+          customer: {
+            name: formData.get('name'),
+            organization: formData.get('organization'),
+            email: formData.get('email'),
+            phone: formData.get('phone')
+          },
+          message: formData.get('message'),
+          pictureName: selectedPicture ? selectedPicture.name : null
+        });
       });
+
+      function submitOrder(order) {
+        const status = document.getElementById('wholesaleFormStatus');
+        if (order.items.length === 0) {
+          status.textContent = 'Add products to your cart before preparing an order request.';
+          return;
+        }
+        status.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+      }
 
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
