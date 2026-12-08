@@ -55,11 +55,11 @@ body.audience-gateway::after {
   position: relative;
   z-index: 1;
   display: flex;
-  width: min(1320px, 100%);
+  width: min(1080px, 100%);
   min-height: 100vh;
   flex-direction: column;
   margin: 0 auto;
-  padding: 26px clamp(22px, 6vw, 82px) 20px;
+  padding: 24px clamp(22px, 5vw, 58px) 20px;
 }
 
 .gateway-header,
@@ -102,14 +102,14 @@ body.audience-gateway::after {
 .gateway-main {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(380px, 0.92fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: clamp(42px, 8vw, 118px);
-  padding: 54px 0;
+  gap: clamp(28px, 4vw, 54px);
+  padding: 36px 0;
 }
 
 .gateway-intro {
-  max-width: 560px;
+  max-width: 460px;
 }
 
 .gateway-eyebrow {
@@ -121,28 +121,29 @@ body.audience-gateway::after {
 }
 
 .gateway-intro h1 {
-  max-width: 590px;
+  max-width: 500px;
   margin: 0;
   color: var(--gateway-navy);
-  font-size: clamp(38px, 5.2vw, 68px);
+  font-size: clamp(36px, 4.5vw, 58px);
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 1.06;
 }
 
 .gateway-intro-copy {
-  max-width: 500px;
-  margin: 24px 0 0;
+  max-width: 400px;
+  margin: 16px 0 0;
   color: #4d667e;
-  font-size: clamp(15px, 1.4vw, 18px);
-  line-height: 1.75;
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.6;
 }
 
 .gateway-card {
   width: 100%;
-  padding: clamp(24px, 3.2vw, 42px);
+  max-width: 520px;
+  padding: clamp(20px, 2.6vw, 32px);
   border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 24px;
+  border-radius: 20px;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 24px 70px rgba(17, 54, 86, 0.14), 0 4px 14px rgba(17, 54, 86, 0.05);
   backdrop-filter: blur(12px);
@@ -151,8 +152,8 @@ body.audience-gateway::after {
 .gateway-card-heading {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 26px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .gateway-card-icon {
@@ -183,15 +184,15 @@ body.audience-gateway::after {
 
 .gateway-options {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
 .gateway-option {
   display: flex;
-  min-height: 112px;
+  min-height: 88px;
   align-items: center;
-  gap: 16px;
-  padding: 21px;
+  gap: 14px;
+  padding: 16px;
   border: 2px solid transparent;
   border-radius: 17px;
   color: inherit;
@@ -272,10 +273,10 @@ body.audience-gateway::after {
 }
 
 .gateway-note {
-  margin: 20px 2px 0;
+  margin: 14px 2px 0;
   color: #62778b;
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .gateway-footer {
@@ -297,9 +298,9 @@ body.audience-gateway::after {
 @media (max-width: 860px) {
   .gateway-main {
     grid-template-columns: 1fr;
-    gap: 34px;
+    gap: 24px;
     justify-items: center;
-    padding: 42px 0;
+    padding: 28px 0;
   }
 
   .gateway-intro {
@@ -339,8 +340,8 @@ body.audience-gateway::after {
   }
 
   .gateway-main {
-    gap: 25px;
-    padding: 34px 0;
+    gap: 20px;
+    padding: 24px 0;
   }
 
   .gateway-eyebrow {
@@ -348,22 +349,22 @@ body.audience-gateway::after {
   }
 
   .gateway-intro h1 {
-    font-size: clamp(37px, 11vw, 52px);
+    font-size: clamp(34px, 10vw, 46px);
   }
 
   .gateway-intro-copy {
-    margin-top: 15px;
-    font-size: 14px;
+    margin-top: 12px;
+    font-size: 13px;
   }
 
   .gateway-card {
-    padding: 21px 17px;
-    border-radius: 19px;
+    padding: 18px 15px;
+    border-radius: 17px;
   }
 
   .gateway-card-heading {
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 16px;
   }
 
   .gateway-card-icon {
@@ -377,9 +378,9 @@ body.audience-gateway::after {
   }
 
   .gateway-option {
-    min-height: 100px;
-    gap: 12px;
-    padding: 16px 13px;
+    min-height: 78px;
+    gap: 10px;
+    padding: 12px 10px;
   }
 
   .gateway-option-icon {
