@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
   <link rel="stylesheet" href="wholesale.css">
   <script src="back-button.js" defer></script>
 </head>
@@ -33,9 +34,10 @@
       <a href="contact.html#corporate-contact">Our Branches</a>
       <a href="contact.html#corporate-contact">Contact Us</a>
     </nav>
-    <a class="wholesale-header-contact" href="#wholesale-quote" aria-label="Request a wholesale quote">
-      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
-    </a>
+    <button class="store-cart-button" type="button" data-mistikal-cart-open aria-label="Open wholesale cart">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <span class="store-cart-count" data-mistikal-cart-count aria-live="polite">0</span>
+    </button>
   </header>
 
   <div class="page-back-row wholesale-back-row">
@@ -103,7 +105,7 @@
       <div class="wholesale-pricing-panel" id="wholesale-pricing">
         <div class="wholesale-section-heading">
           <h2>Bulk Pricing Overview</h2>
-          <p>Example pricing only. Contact us to confirm current availability and wholesale rates.</p>
+          <p>Prices are examples. Our wholesale team will confirm availability and final prices.</p>
         </div>
         <div class="wholesale-table-wrap">
           <table class="wholesale-pricing-table">
@@ -117,33 +119,33 @@
               </tr>
             </thead>
             <tbody>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="paracetamol-500mg-500-tablets" data-name="Paracetamol 500mg (500 Tablets Box)" data-moq="10" data-price="8.50">
                 <td>Paracetamol 500mg (500 Tablets Box)</td>
                 <td>Carton</td>
                 <td>10 Cartons</td>
                 <td>GHS 8.50 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="amoxicillin-500mg-1000-capsules" data-name="Amoxicillin 500mg (1000 Capsules Box)" data-moq="5" data-price="15.00">
                 <td>Amoxicillin 500mg (1000 Capsules Box)</td>
                 <td>Carton</td>
                 <td>5 Cartons</td>
                 <td>GHS 15.00 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="disposable-face-masks-50pcs" data-name="Disposable Face Masks (50pcs Box)" data-moq="20" data-price="2.20">
                 <td>Disposable Face Masks (50pcs Box)</td>
                 <td>Carton</td>
                 <td>20 Cartons</td>
                 <td>GHS 2.20 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="ors-powder-100-sachets" data-name="ORS Powder (100 Sachets Box)" data-moq="15" data-price="5.50">
                 <td>ORS Powder (100 Sachets Box)</td>
                 <td>Carton</td>
                 <td>15 Cartons</td>
                 <td>GHS 5.50 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
             </tbody>
           </table>
@@ -198,10 +200,17 @@
     </a>
   </footer>
 
+  <script src="cart.js"></script>
   <script>
     (function () {
       const menuToggle = document.getElementById('storeMenuToggle');
       const storeNav = document.querySelector('.store-nav');
+      const wholesaleCart = window.MistikalCart.init({
+        storeName: 'wholesale',
+        storageKey: 'mistikal_wholesale_cart',
+        minimumQuantity: function (product) { return Number(product.moq); },
+        currency: 'GHS'
+      });
       const pictureInput = document.getElementById('wholesaleOrderListPicture');
       const pictureName = document.getElementById('wholesalePictureName');
       const pictureError = document.getElementById('wholesalePictureError');
@@ -263,23 +272,6 @@
         downloadLink.click();
         downloadLink.remove();
         window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 1000);
-      });
-
-      document.querySelectorAll('.wholesale-row-quote').forEach(function (button) {
-        button.addEventListener('click', function () {
-          const row = button.closest('[data-wholesale-product]');
-          const product = row.cells[0].textContent.trim();
-          const minimumOrder = row.cells[2].textContent.trim();
-          const message = document.getElementById('wholesaleMessage');
-          const request = 'Please quote ' + product + ' (minimum order: ' + minimumOrder + ').';
-          if (!message.value.includes(product)) {
-            message.value = message.value.trim()
-              ? message.value.trim() + '\n' + request
-              : request;
-          }
-          document.getElementById('wholesale-quote').scrollIntoView({ behavior: 'smooth' });
-          window.setTimeout(function () { message.focus(); }, 350);
-        });
       });
 
       document.getElementById('wholesaleQuoteForm').addEventListener('submit', function (event) {
