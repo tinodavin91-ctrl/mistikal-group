@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Strategic business ventures, investments, and global partnerships from Mistikal Enterprises.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Mistikal Enterprises | Coming Soon</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="back-button.js" defer></script>
+</head>
+<body class="pillar-placeholder-page">
+  <header class="site-header">
+    <div class="header-container">
+      <a href="home.html" class="brand-logo">
+        <img class="header-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+      </a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+      <nav class="main-nav" id="mainNav">
+        <a href="home.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="home.html#quick-links" class="nav-link">Media</a>
+        <a href="provider-portal.html" class="nav-link">Provider Portal</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-back-row">
+    <a class="page-back-button" href="home.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+  </div>
+
+  <main class="pillar-placeholder-main">
+    <!-- Real content for this pillar will be added later. -->
+    <section class="pillar-placeholder-content" aria-labelledby="pillarTitle">
+      <div class="pillar-placeholder-icon" aria-hidden="true"><i class="fas fa-handshake"></i></div>
+      <p class="pillar-placeholder-kicker">MISTIKAL GROUP</p>
+      <h1 id="pillarTitle">Mistikal Enterprises</h1>
+      <p class="pillar-placeholder-description">Strategic business ventures, investments, and global partnerships.</p>
+      <p class="pillar-placeholder-status">Coming soon</p>
+      <div class="pillar-placeholder-actions">
+        <a class="btn-pill" href="home.html">Back to Home</a>
+        <a class="btn-contact" href="contact.html">Contact Us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pillar-placeholder-footer">
+    <a href="home.html" class="pillar-placeholder-footer-brand">
+      <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
+    <p>Building Excellence. Creating Legacies.</p>
+  </footer>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+      mobileBtn.addEventListener('click', function () {
+        const isOpen = mainNav.classList.toggle('open');
+        mobileBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+      mainNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mainNav.classList.remove('open');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
