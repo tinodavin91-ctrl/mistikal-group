@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mistikal Group is a diversified holding company operating across pharmaceuticals, medical diagnostics, retail, properties, technologies, and enterprises in Ghana.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Mistikal Group | Building Excellence, Creating Legacies.</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="#top" class="brand-logo">
+        <img class="header-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="home.html" class="nav-link active">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="#quick-links" class="nav-link">Media</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="top">
+    <!-- Subtle Desk Analytics Backdrop -->
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="hero-backdrop-wash" aria-hidden="true"></div>
+
+    <!-- Delicate Vector Wave Mesh Lines (Left) -->
+    <svg class="hero-contour-lines" viewBox="0 0 700 420" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#9eb2ca" stroke-width="0.7" opacity="0.45">
+        <path d="M-20,340 C120,260 220,390 420,310 C540,260 630,310 720,260"/>
+        <path d="M-20,352 C125,274 225,400 425,322 C545,274 635,322 720,275"/>
+        <path d="M-20,364 C130,288 230,410 430,334 C550,288 640,334 720,290"/>
+        <path d="M-20,376 C135,302 235,420 435,346 C555,302 645,346 720,305"/>
+        <path d="M-20,388 C140,316 240,430 440,358 C560,316 650,358 720,320"/>
+        <path d="M-20,400 C145,330 245,440 445,370 C565,330 655,370 720,335"/>
+      </g>
+    </svg>
+
+    <!-- Glossy 3D Wave Ribbon: Top Left -->
+    <svg class="wave-top-left" viewBox="0 0 460 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ribbonNavy1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#071f40"/>
+          <stop offset="45%" stop-color="#154378"/>
+          <stop offset="100%" stop-color="#6082aa"/>
+        </linearGradient>
+        <linearGradient id="ribbonSilver1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#eef3f8"/>
+          <stop offset="50%" stop-color="#b9cae0"/>
+          <stop offset="100%" stop-color="#4e6f99"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L430,0 C310,45 180,65 110,165 C65,228 25,270 0,305 Z" fill="url(#ribbonSilver1)" opacity="0.88"/>
+      <path d="M0,0 L350,0 C245,32 135,55 82,135 C42,196 18,240 0,275 Z" fill="url(#ribbonNavy1)" opacity="0.95"/>
+      <path d="M0,0 L240,0 C165,38 110,80 65,155 C35,205 15,245 0,270 Z" fill="#09254c" opacity="0.72"/>
+      <path d="M25,170 C95,90 215,52 385,12 C230,68 115,112 35,215 Z" fill="#ffffff" opacity="0.45"/>
+    </svg>
+
+    <!-- Glossy 3D Wave Ribbon: Bottom Right of Hero -->
+    <svg class="wave-hero-bottom-right" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ribbonHeroBR" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5d7da3"/>
+          <stop offset="50%" stop-color="#133d70"/>
+          <stop offset="100%" stop-color="#071d3d"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,180 C115,165 235,105 420,18 L420,180 Z" fill="url(#ribbonHeroBR)"/>
+      <path d="M55,180 C165,148 275,92 420,42 L420,88 C295,120 190,162 105,180 Z" fill="#b9cae0" opacity="0.5"/>
+      <path d="M120,180 C225,140 325,100 420,76 L420,180 Z" fill="#071c3a" opacity="0.9"/>
+    </svg>
+
+    <div class="hero-container">
+      <!-- Left: Large Brand Logo + Headline + CTA -->
+      <div class="hero-left" id="about">
+        <div class="hero-brand-mark">
+          <img class="hero-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+        </div>
+
+        <div class="hero-copy">
+          <h1>WELCOME TO MISTIKAL GROUP:<br>BUILDING THE FUTURE, TOGETHER.</h1>
+          <p>Discover our diverse portfolio of six specialized verticals driving innovation and growth globally.</p>
+          <a href="#pillars" class="btn-pill btn-hero">Explore All Verticals</a>
+        </div>
+      </div>
+
+      <!-- Right: Circular 6-Segment Hub Diagram -->
+      <div class="wheel-wrapper">
+        <div class="hub-wheel" role="region" aria-label="Mistikal Group Six Verticals">
+          <!-- Metallic Outer Silver Bezel -->
+          <div class="hub-outer-bezel"></div>
+
+          <!-- Precision 6-Segment SVG Ring -->
+          <svg class="hub-ring-svg" viewBox="0 0 400 400">
+            <defs>
+              <radialGradient id="wedgeGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="35%" stop-color="#17447a"/>
+                <stop offset="100%" stop-color="#09244a"/>
+              </radialGradient>
+              <radialGradient id="wedgeGradHover" cx="50%" cy="50%" r="55%">
+                <stop offset="35%" stop-color="#245c9e"/>
+                <stop offset="100%" stop-color="#0e3466"/>
+              </radialGradient>
+            </defs>
+            <!-- 6 Wedges starting at -120deg (top wedge centered at -90deg) -->
+            <g class="hub-wedges">
+              <!-- Top: Pharmacies (-120 to -60 deg) -->
+              <a class="hub-wedge-link" href="pharmacy.html" data-pillar="pharmacies" aria-label="Explore Mistikal Pharmacies" tabindex="0">
+                <path class="hub-wedge" data-pillar="pharmacies" d="M200,200 L110,44.1 A180,180 0 0,1 290,44.1 Z"/>
+              </a>
+              <!-- Top-Right: Retail (-60 to 0 deg) -->
+              <a class="hub-wedge-link" href="retail.html" data-pillar="retail" aria-label="Explore Mistikal Retail" tabindex="0">
+                <path class="hub-wedge" data-pillar="retail" d="M200,200 L290,44.1 A180,180 0 0,1 380,200 Z"/>
+              </a>
+              <!-- Bottom-Right: Enterprises (0 to 60 deg) -->
+              <a class="hub-wedge-link" href="enterprises.html" data-pillar="enterprises" aria-label="Explore Mistikal Enterprises" tabindex="0">
+                <path class="hub-wedge" data-pillar="enterprises" d="M200,200 L380,200 A180,180 0 0,1 290,355.9 Z"/>
+              </a>
+              <!-- Bottom: Technologies (60 to 120 deg) -->
+              <a class="hub-wedge-link" href="technologies.html" data-pillar="technologies" aria-label="Explore Mistikal Technologies" tabindex="0">
+                <path class="hub-wedge" data-pillar="technologies" d="M200,200 L290,355.9 A180,180 0 0,1 110,355.9 Z"/>
+              </a>
+              <!-- Bottom-Left: Properties (120 to 180 deg) -->
+              <a class="hub-wedge-link" href="properties.html" data-pillar="properties" aria-label="Explore Mistikal Properties" tabindex="0">
+                <path class="hub-wedge" data-pillar="properties" d="M200,200 L110,355.9 A180,180 0 0,1 20,200 Z"/>
+              </a>
+              <!-- Top-Left: Diagnostics (180 to 240 deg) -->
+              <a class="hub-wedge-link" href="diagnostics.html" data-pillar="diagnostics" aria-label="Explore Mistikal Diagnostics" tabindex="0">
+                <path class="hub-wedge" data-pillar="diagnostics" d="M200,200 L20,200 A180,180 0 0,1 110,44.1 Z"/>
+              </a>
+            </g>
+            <!-- Crisp Divider Lines & Inner Metallic Rim -->
+            <g stroke="#9bb2ce" stroke-width="2.2" opacity="0.85" pointer-events="none">
+              <line x1="200" y1="200" x2="110" y2="44.1"/>
+              <line x1="200" y1="200" x2="290" y2="44.1"/>
+              <line x1="200" y1="200" x2="380" y2="200"/>
+              <line x1="200" y1="200" x2="290" y2="355.9"/>
+              <line x1="200" y1="200" x2="110" y2="355.9"/>
+              <line x1="200" y1="200" x2="20" y2="200"/>
+            </g>
+            <circle cx="200" cy="200" r="179" fill="none" stroke="#dbe5f1" stroke-width="3" pointer-events="none"/>
+          </svg>
+
+          <!-- Positioned Segment Icons + Labels -->
+          <a href="pharmacy.html" class="hub-item hub-top" data-pillar="pharmacies" aria-label="Explore Mistikal Pharmacies">
+            <span class="hub-icon"><i class="fas fa-plus"></i><i class="fas fa-leaf hub-leaf"></i></span>
+            <span class="hub-label">MISTIKAL<br>PHARMACIES</span>
+          </a>
+
+          <a href="retail.html" class="hub-item hub-top-right" data-pillar="retail" aria-label="Explore Mistikal Retail">
+            <span class="hub-icon"><i class="fas fa-shopping-cart"></i></span>
+            <span class="hub-label">MISTIKAL<br>RETAIL</span>
+          </a>
+
+          <a href="enterprises.html" class="hub-item hub-bottom-right" data-pillar="enterprises" aria-label="Explore Mistikal Enterprises">
+            <span class="hub-icon"><i class="fas fa-handshake"></i></span>
+            <span class="hub-label">MISTIKAL<br>ENTERPRISES</span>
+          </a>
+
+          <a href="technologies.html" class="hub-item hub-bottom" data-pillar="technologies" aria-label="Explore Mistikal Technologies">
+            <span class="hub-icon"><i class="fas fa-laptop-code"></i></span>
+            <span class="hub-label">MISTIKAL<br>TECHNOLOGIES</span>
+          </a>
+
+          <a href="properties.html" class="hub-item hub-bottom-left" data-pillar="properties" aria-label="Explore Mistikal Properties">
+            <span class="hub-icon"><i class="fas fa-city"></i></span>
+            <span class="hub-label">MISTIKAL<br>PROPERTIES</span>
+          </a>
+
+          <a href="diagnostics.html" class="hub-item hub-top-left" data-pillar="diagnostics" aria-label="Explore Mistikal Diagnostics">
+            <span class="hub-icon"><i class="fas fa-microscope"></i></span>
+            <span class="hub-label">MISTIKAL<br>DIAGNOSTICS</span>
+          </a>
+
+          <!-- Center White Medallion -->
+          <div class="hub-center">
+            <h4>WELCOME TO MISTIKAL GROUP:</h4>
+            <p class="hub-center-sub">BUILDING THE FUTURE, TOGETHER.</p>
+            <p class="hub-center-desc">Discover our diverse portfolio of six specialized verticals driving innovation and growth globally.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WHITE SECTION: SIX PILLARS + QUICK LINKS -->
+  <main class="pillars-section" id="pillars">
+    <!-- Flowing Bottom-Right Wave Above Footer -->
+    <svg class="wave-pillars-bottom-right" viewBox="0 0 460 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ribbonPillars1" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9cb2cc"/>
+          <stop offset="55%" stop-color="#19457a"/>
+          <stop offset="100%" stop-color="#071e3f"/>
+        </linearGradient>
+        <linearGradient id="ribbonPillars2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#e3ebf4"/>
+          <stop offset="60%" stop-color="#7592b5"/>
+          <stop offset="100%" stop-color="#0d2f5e"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,220 C125,210 265,130 460,10 L460,220 Z" fill="url(#ribbonPillars2)" opacity="0.85"/>
+      <path d="M45,220 C165,195 295,125 460,42 L460,220 Z" fill="url(#ribbonPillars1)" opacity="0.95"/>
+      <path d="M120,220 C240,175 345,125 460,82 L460,132 C355,160 250,198 165,220 Z" fill="#ffffff" opacity="0.35"/>
+      <path d="M150,220 C265,190 365,148 460,118 L460,220 Z" fill="#082144"/>
+    </svg>
+
+    <div class="pillars-container">
+      <h2 class="section-title">OUR SIX PILLARS OF EXCELLENCE</h2>
+
+      <div class="pillars-grid">
+        <a href="diagnostics.html" class="pillar-card pillar-card-link" data-pillar="diagnostics">
+          <div class="pillar-icon"><i class="fas fa-microscope"></i></div>
+          <h3>MISTIKAL<br>DIAGNOSTICS</h3>
+          <p>Advanced diagnostic laboratories and precision medical testing solutions.</p>
+        </a>
+
+        <a href="pharmacy.html" class="pillar-card pillar-card-link" data-pillar="pharmacies">
+          <div class="pillar-icon pillar-icon-pharmacy">
+            <i class="fas fa-plus"></i>
+            <i class="fas fa-leaf pillar-leaf"></i>
+          </div>
+          <h3>MISTIKAL<br>PHARMACIES</h3>
+          <p>Trusted pharmaceutical care, wellness products, and healthcare retail.</p>
+        </a>
+
+        <a href="retail.html" class="pillar-card pillar-card-link" data-pillar="retail">
+          <div class="pillar-icon"><i class="fas fa-shopping-cart"></i></div>
+          <h3>MISTIKAL<br>RETAIL</h3>
+          <p>Modern consumer retail experiences and curated lifestyle solutions.</p>
+        </a>
+
+        <a href="properties.html" class="pillar-card pillar-card-link" data-pillar="properties">
+          <div class="pillar-icon"><i class="fas fa-city"></i></div>
+          <h3>MISTIKAL<br>PROPERTIES</h3>
+          <p>Strategic real estate development and premier property management.</p>
+        </a>
+
+        <a href="technologies.html" class="pillar-card pillar-card-link" data-pillar="technologies">
+          <div class="pillar-icon"><i class="fas fa-laptop-code"></i></div>
+          <h3>MISTIKAL<br>TECHNOLOGIES</h3>
+          <p>Innovative digital platforms, software engineering, and IT solutions.</p>
+        </a>
+
+        <a href="enterprises.html" class="pillar-card pillar-card-link" data-pillar="enterprises">
+          <div class="pillar-icon"><i class="fas fa-handshake"></i></div>
+          <h3>MISTIKAL<br>ENTERPRISES</h3>
+          <p>Strategic business ventures, investments, and global partnerships.</p>
+        </a>
+      </div>
+
+      <!-- QUICK LINKS -->
+      <div class="quick-links" id="quick-links">
+        <div class="quick-links-heading">
+          <span>QUICK LINKS</span>
+        </div>
+        <div class="quick-buttons">
+          <a href="about.html" class="btn-pill btn-quick" data-modal="brochure">View Our Brochure</a>
+          <a href="contact.html" class="btn-pill btn-quick" data-modal="consultation">Request a Consultation</a>
+          <a href="about.html#development-plan" class="btn-pill btn-quick" data-modal="investors">Investor Relations</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TEMPORARY: remove before launch -->
+  <footer class="home-workspace-footer">
+    <a href="provider-portal.html" data-temporary-link>Business workspace (temporary)</a>
+  </footer>
+
+  <!-- Lightweight Interaction Script -->
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const mainNav = document.getElementById('mainNav');
+
+      if (mobileBtn && mainNav) {
+        mobileBtn.addEventListener('click', function () {
+          const isOpen = mainNav.classList.toggle('open');
+          mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mainNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mainNav.classList.remove('open');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Sync wheel wedges and pillar cards on hover and keyboard focus.
+      const wheelItems = document.querySelectorAll('.hub-item');
+      const wedgeLinks = document.querySelectorAll('.hub-wedge-link');
+      const wedges = document.querySelectorAll('.hub-wedge');
+      const cards = document.querySelectorAll('.pillar-card');
+
+      function setHighlight(pillarKey) {
+        wedges.forEach(function (w) {
+          w.classList.toggle('is-active', w.dataset.pillar === pillarKey);
+        });
+        cards.forEach(function (c) {
+          c.classList.toggle('is-highlighted', c.dataset.pillar === pillarKey);
+        });
+      }
+
+      function clearHighlight() {
+        wedges.forEach(function (w) { w.classList.remove('is-active'); });
+        cards.forEach(function (c) { c.classList.remove('is-highlighted'); });
+      }
+
+      function bindHighlight(element) {
+        const key = element.dataset.pillar;
+        element.addEventListener('mouseenter', function () { setHighlight(key); });
+        element.addEventListener('mouseleave', clearHighlight);
+        element.addEventListener('focusin', function () { setHighlight(key); });
+        element.addEventListener('focusout', clearHighlight);
+      }
+
+      wheelItems.forEach(bindHighlight);
+      wedgeLinks.forEach(bindHighlight);
+      cards.forEach(bindHighlight);
+    })();
+  </script>
+</body>
+</html>
