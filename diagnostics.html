@@ -71,8 +71,6 @@
       <nav class="main-nav" id="mainNav">
         <a href="index.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About Us</a>
-        <a href="diagnostics.html" class="nav-link active">Diagnostics</a>
-        <a href="pharmacy.html" class="nav-link">Pharmacy</a>
         <a href="index.html#quick-links" class="nav-link">Media</a>
         <a href="contact.html" class="btn-contact">Contact Us</a>
       </nav>
@@ -584,7 +582,7 @@
             <span class="step-num">4</span>
             <div>
               <h3>Enter personal information</h3>
-              <p>Name, telephone number and email address.</p>
+              <p>Name and telephone number; email is optional.</p>
             </div>
           </li>
           <li>
@@ -597,8 +595,8 @@
           <li>
             <span class="step-num">6</span>
             <div>
-              <h3>Receive confirmation</h3>
-              <p>The system generates a booking reference and sends confirmation.</p>
+              <h3>Save your booking code</h3>
+              <p>Your code appears on-screen. Keep it to check branch approval and access your report.</p>
             </div>
           </li>
         </ol>
@@ -608,7 +606,7 @@
         <div class="appointment-card-head">
           <span class="appointment-brand">MISTIKAL Diagnostics</span>
           <h3>Appointment Booking</h3>
-          <p>Select your test, preferred Ghana branch, and time slot to generate an instant booking reference.</p>
+          <p>Choose your test, branch, and time slot. Your request goes to that branch for approval, and your code appears on-screen.</p>
         </div>
 
         <form id="appointmentBookingForm" class="contact-form">
@@ -646,12 +644,11 @@
           <div class="form-group">
             <label for="apptBranch">Choose laboratory branch</label>
             <select id="apptBranch" required>
-              <option value="Accra – Main Laboratory (proposed)">Accra – Main Laboratory (proposed)</option>
-              <option value="Kumasi – Ashanti Branch (proposed)">Kumasi – Ashanti Branch (proposed)</option>
-              <option value="Tema – Harbour Diagnostics (proposed)">Tema – Harbour Diagnostics (proposed)</option>
-              <option value="Takoradi – Western Branch (proposed)">Takoradi – Western Branch (proposed)</option>
-              <option value="Tamale – Northern Branch (proposed)">Tamale – Northern Branch (proposed)</option>
-              <option value="Home Sample Collection (Ghana)">Home Sample Collection (Ghana)</option>
+              <option value="accra">Accra — Main Laboratory</option>
+              <option value="kumasi">Kumasi — Ashanti Branch</option>
+              <option value="tema">Tema — Harbour Diagnostics</option>
+              <option value="takoradi">Takoradi — Western Branch</option>
+              <option value="tamale">Tamale — Northern Branch</option>
             </select>
           </div>
 
@@ -683,21 +680,25 @@
           </div>
 
           <div class="form-group">
-            <label for="apptEmail">Email address</label>
-            <input type="email" id="apptEmail" placeholder="patient@example.com" required>
+            <label for="apptEmail">Email address (optional)</label>
+            <input type="email" id="apptEmail" placeholder="patient@example.com">
           </div>
 
-          <button type="submit" class="btn-book-now appt-submit-btn">Generate Booking Summary &amp; Reference</button>
+          <button type="submit" class="btn-book-now appt-submit-btn">Submit Booking for Branch Approval</button>
+          <p id="bookingSystemMessage" class="booking-system-message" role="status" aria-live="polite"></p>
         </form>
 
         <div class="booking-confirmation-box" id="bookingConfirmationBox" hidden>
-          <div class="confirm-badge"><i class="fas fa-circle-check"></i> Booking Reference Generated</div>
+          <div class="confirm-badge"><i class="fas fa-circle-check"></i> Booking Sent to Your Branch</div>
           <p class="confirm-ref">Reference: <strong id="confirmRefCode"></strong></p>
           <p class="confirm-summary" id="confirmSummaryText"></p>
+          <p class="confirm-summary" id="confirmBookingStatus">Status: Awaiting branch approval.</p>
           <div class="confirm-actions">
-            <a href="#" id="confirmEmailLink" class="btn-book-now" style="text-decoration:none;">Send Confirmation Email</a>
+            <button type="button" id="copyBookingRefBtn" class="map-locate-btn">Copy booking code</button>
+            <a href="#patient-portal" id="checkBookingStatusLink" class="btn-book-now" style="text-decoration:none;">Check status</a>
             <button type="button" id="resetBookingBtn" class="map-locate-btn">New Booking</button>
           </div>
+          <p id="bookingCopyMessage" class="booking-system-message" role="status" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -709,42 +710,10 @@
       <div class="portal-card">
         <span class="diag-eyebrow">PATIENT PORTAL</span>
         <h2>Reports &amp; Test History</h2>
-        <p>Need a booking update, test history, or a copy of your report? Contact our team below. Secure online patient records are not available yet.</p>
-
-        <div class="portal-links-list">
-          <button type="button" class="portal-item" data-portal-request="login" aria-controls="portalRequestResult" aria-expanded="false">
-            <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
-            <span class="portal-item-copy">
-              <strong>Patient Login</strong>
-              <span>Ask our team about secure portal access.</span>
-            </span>
-          </button>
-          <button type="button" class="portal-item" data-portal-request="history" aria-controls="portalRequestResult" aria-expanded="false">
-            <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
-            <span class="portal-item-copy">
-              <strong>Test History</strong>
-              <span>Contact us for your appointment and test history.</span>
-            </span>
-          </button>
-          <button type="button" class="portal-item" data-portal-request="report" aria-controls="portalRequestResult" aria-expanded="false">
-            <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
-            <span class="portal-item-copy">
-              <strong>Download Reports</strong>
-              <span>Ask our team about delivery of your verified report.</span>
-            </span>
-          </button>
-        </div>
-
-        <div class="portal-request-result" id="portalRequestResult" role="status" aria-live="polite" hidden>
-          <p id="portalRequestMessage"></p>
-          <div class="portal-request-actions">
-            <a href="tel:+233594381777">Call +233 594 381 777</a>
-            <a id="portalRequestEmail" href="mailto:Mistikalgroup@gmail.com">Email support</a>
-          </div>
-        </div>
+        <p>Enter your booking code to check branch approval and see when your laboratory report is ready. Keep the code private; it is required to access the booking status and report.</p>
 
         <form class="portal-lookup-form" id="portalLookupForm">
-          <input type="text" id="portalRefInput" aria-label="Booking reference" placeholder="Enter Booking Ref (e.g. MDG-2026-4821)" pattern="MDG-[0-9]{4}-[0-9]{4}" maxlength="13" title="Use the format MDG-2026-4821" required>
+          <input type="text" id="portalRefInput" aria-label="Booking reference" placeholder="Enter your booking code" pattern="MDG-[0-9]{4}-[A-Fa-f0-9]{32}" maxlength="41" title="Enter the full MDG-YYYY- booking code" autocomplete="off" required>
           <button type="submit" class="btn-book-now">Check Status</button>
         </form>
         <p class="portal-lookup-result" id="portalLookupResult" role="status" aria-live="polite" hidden></p>
@@ -781,6 +750,35 @@
         <div id="liveDiagnosticsMap" class="live-map-canvas" aria-label="Interactive live map of Mistikal Diagnostics locations in Ghana"></div>
       </div>
     </div>
+
+    <div class="popular-container branch-portal-card">
+      <details id="branchStaffPortal">
+        <summary><i class="fas fa-user-shield"></i> Laboratory branch staff</summary>
+        <p class="branch-portal-intro">Sign in with your assigned branch account to review and approve bookings. Patient records are visible only to staff assigned to that branch.</p>
+        <form id="branchStaffLoginForm" class="branch-login-form">
+          <div class="form-group">
+            <label for="branchStaffEmail">Staff email</label>
+            <input type="email" id="branchStaffEmail" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label for="branchStaffPassword">Password</label>
+            <input type="password" id="branchStaffPassword" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn-book-now">Sign in</button>
+        </form>
+        <div id="branchStaffWorkspace" hidden>
+          <div class="branch-workspace-head">
+            <h3 id="branchStaffBranchName"></h3>
+            <div class="branch-booking-actions">
+              <button type="button" id="branchRefreshQueue" class="map-locate-btn">Refresh queue</button>
+              <button type="button" id="branchStaffSignOut" class="map-locate-btn">Sign out</button>
+            </div>
+          </div>
+          <div id="branchStaffQueue" class="branch-staff-queue"></div>
+        </div>
+        <p id="branchStaffMessage" class="booking-system-message" role="status" aria-live="polite"></p>
+      </details>
+    </div>
   </section>
 
   <!-- Floating Support Chat Bubble -->
@@ -813,6 +811,7 @@
       <p class="modal-selected-test" id="modalSelectedTest"></p>
 
       <form id="homeBookingForm" class="contact-form">
+        <input type="hidden" id="homeBookingTest">
         <div class="form-group">
           <label for="patientName">Patient Name</label>
           <input type="text" id="patientName" required placeholder="Enter full name">
@@ -825,7 +824,33 @@
           <label for="patientCity">City / Address</label>
           <input type="text" id="patientCity" required placeholder="Accra, Ghana">
         </div>
-        <button type="submit" class="btn-book-now" style="width:100%; padding:12px;">Confirm Home Collection Request</button>
+        <div class="form-group">
+          <label for="homeBranch">Approving laboratory branch</label>
+          <select id="homeBranch" required>
+            <option value="accra">Accra — Main Laboratory</option>
+            <option value="kumasi">Kumasi — Ashanti Branch</option>
+            <option value="tema">Tema — Harbour Diagnostics</option>
+            <option value="takoradi">Takoradi — Western Branch</option>
+            <option value="tamale">Tamale — Northern Branch</option>
+          </select>
+        </div>
+        <div class="appt-two-col">
+          <div class="form-group">
+            <label for="homeDate">Preferred collection date</label>
+            <input type="date" id="homeDate" required>
+          </div>
+          <div class="form-group">
+            <label for="homeTime">Preferred time slot</label>
+            <select id="homeTime" required>
+              <option value="08:00 AM – 10:00 AM">08:00 AM – 10:00 AM</option>
+              <option value="10:00 AM – 12:00 PM">10:00 AM – 12:00 PM</option>
+              <option value="12:00 PM – 02:00 PM">12:00 PM – 02:00 PM</option>
+              <option value="02:00 PM – 04:00 PM">02:00 PM – 04:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-book-now" style="width:100%; padding:12px;">Submit Home Collection Request</button>
+        <p id="homeBookingMessage" class="booking-system-message" role="status" aria-live="polite"></p>
       </form>
     </div>
   </div>
@@ -956,6 +981,7 @@
           const name = card.dataset.name;
           const price = 'GHS ' + Number(card.dataset.price).toFixed(2);
           selectedTestName = name + ' (' + price + ')';
+          document.getElementById('homeBookingTest').value = selectedTestName;
           modalTitle.textContent = name;
           modalSelectedTest.textContent = price + ' — ' + btn.dataset.desc;
           bookingModal.hidden = false;
@@ -965,6 +991,7 @@
       document.querySelectorAll('.btn-book-trigger').forEach(function (btn) {
         btn.addEventListener('click', function () {
           selectedTestName = btn.dataset.test + ' (' + btn.dataset.price + ')';
+          document.getElementById('homeBookingTest').value = selectedTestName;
           modalTitle.textContent = 'Book Home Collection';
           modalSelectedTest.textContent = 'Selected Package: ' + selectedTestName;
           bookingModal.hidden = false;
@@ -976,22 +1003,6 @@
       });
       bookingModal.addEventListener('click', function (e) {
         if (e.target === bookingModal) bookingModal.hidden = true;
-      });
-
-      document.getElementById('homeBookingForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const name = document.getElementById('patientName').value.trim();
-        const phone = document.getElementById('patientPhone').value.trim();
-        const city = document.getElementById('patientCity').value.trim();
-        const subject = encodeURIComponent('[Mistikal Diagnostics] Home Lab Test Booking: ' + selectedTestName);
-        const body = encodeURIComponent(
-          'Test Package: ' + selectedTestName + '\n' +
-          'Patient Name: ' + name + '\n' +
-          'Phone: ' + phone + '\n' +
-          'Address / City: ' + city
-        );
-        bookingModal.hidden = true;
-        window.location.href = 'mailto:Mistikalgroup@gmail.com?subject=' + subject + '&body=' + body;
       });
 
       // 3. Fixed Laboratory Diagnostics Services Slider (4 unique cards)
@@ -1036,7 +1047,7 @@
         updateServicesSlider(serviceIndex);
       });
 
-      // 4. Appointment Booking Form
+      // 4. Appointment form date minimum
       const apptDate = document.getElementById('apptDate');
       if (apptDate) {
         const today = new Date().toISOString().split('T')[0];
@@ -1044,112 +1055,7 @@
         apptDate.value = today;
       }
 
-      const bookingForm = document.getElementById('appointmentBookingForm');
-      const confirmBox = document.getElementById('bookingConfirmationBox');
-      const confirmRefCode = document.getElementById('confirmRefCode');
-      const confirmSummaryText = document.getElementById('confirmSummaryText');
-      const confirmEmailLink = document.getElementById('confirmEmailLink');
-      const resetBookingBtn = document.getElementById('resetBookingBtn');
-
-      if (bookingForm && confirmBox) {
-        bookingForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          const test = document.getElementById('apptTest').value;
-          const branch = document.getElementById('apptBranch').value;
-          const date = document.getElementById('apptDate').value;
-          const time = document.getElementById('apptTime').value;
-          const name = document.getElementById('apptName').value.trim();
-          const phone = document.getElementById('apptPhone').value.trim();
-          const email = document.getElementById('apptEmail').value.trim();
-
-          const refCode = 'MDG-2026-' + Math.floor(1000 + Math.random() * 9000);
-          confirmRefCode.textContent = refCode;
-          confirmSummaryText.textContent =
-            name + ' • ' + test + ' at ' + branch + ' on ' + date + ' (' + time + '). Phone: ' + phone + '.';
-
-          const mailSubj = encodeURIComponent('[Mistikal Diagnostics] Booking ' + refCode + ' - ' + test);
-          const mailBody = encodeURIComponent(
-            'Booking Reference: ' + refCode + '\n' +
-            'Test: ' + test + '\n' +
-            'Branch: ' + branch + '\n' +
-            'Date: ' + date + '\n' +
-            'Time Slot: ' + time + '\n' +
-            'Patient Name: ' + name + '\n' +
-            'Telephone: ' + phone + '\n' +
-            'Email: ' + email
-          );
-          confirmEmailLink.href = 'mailto:Mistikalgroup@gmail.com?subject=' + mailSubj + '&body=' + mailBody;
-
-          bookingForm.hidden = true;
-          confirmBox.hidden = false;
-        });
-
-        resetBookingBtn.addEventListener('click', function () {
-          bookingForm.reset();
-          if (apptDate) apptDate.value = new Date().toISOString().split('T')[0];
-          confirmBox.hidden = true;
-          bookingForm.hidden = false;
-        });
-      }
-
-      // 5. Patient Portal Actions & Lookup
-      const portalRequestResult = document.getElementById('portalRequestResult');
-      const portalRequestMessage = document.getElementById('portalRequestMessage');
-      const portalRequestEmail = document.getElementById('portalRequestEmail');
-      const portalRequestDetails = {
-        login: {
-          message: 'Online patient login is not available yet. Contact our team to request secure access.',
-          subject: 'Patient Portal Access'
-        },
-        history: {
-          message: 'Online test history is not available yet. Contact our team to request your appointment history.',
-          subject: 'Test History Request'
-        },
-        report: {
-          message: 'Online report downloads are not available yet. Contact our team to request a verified report.',
-          subject: 'Diagnostic Report Request'
-        }
-      };
-      const portalRequestButtons = Array.from(document.querySelectorAll('[data-portal-request]'));
-      portalRequestButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          const request = portalRequestDetails[button.dataset.portalRequest];
-          portalRequestMessage.textContent = request.message;
-          portalRequestEmail.href = 'mailto:Mistikalgroup@gmail.com?subject=' + encodeURIComponent(request.subject);
-          portalRequestResult.hidden = false;
-          portalRequestButtons.forEach(function (requestButton) {
-            requestButton.setAttribute('aria-expanded', String(requestButton === button));
-          });
-        });
-      });
-
-      const portalForm = document.getElementById('portalLookupForm');
-      const portalResult = document.getElementById('portalLookupResult');
-      const portalRefInput = document.getElementById('portalRefInput');
-      if (portalForm && portalResult && portalRefInput) {
-        portalRefInput.addEventListener('input', function () {
-          portalRefInput.value = portalRefInput.value.toUpperCase();
-          portalRefInput.setCustomValidity('');
-          portalResult.hidden = true;
-        });
-
-        portalForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          const ref = portalRefInput.value.trim().toUpperCase();
-          if (!/^MDG-\d{4}-\d{4}$/.test(ref)) {
-            portalRefInput.setCustomValidity('Enter a booking reference like MDG-2026-4821.');
-            portalRefInput.reportValidity();
-            return;
-          }
-
-          portalRefInput.setCustomValidity('');
-          portalResult.hidden = false;
-          portalResult.textContent =
-            'Online status verification is not available yet. Contact us with reference ' + ref + ' to confirm your booking or request a report: +233 594 381 777 or Mistikalgroup@gmail.com.';
-        });
-      }
-
-      // 6. Floating Support Chat Bubble
+      // 5. Floating Support Chat Bubble
       const chatFab = document.getElementById('chatFab');
       const chatPopup = document.getElementById('chatPopup');
       const closeChatPopup = document.getElementById('closeChatPopup');
@@ -1161,6 +1067,8 @@
       });
     })();
   </script>
+  <script src="diagnostics-config.js"></script>
+  <script type="module" src="diagnostics-booking.mjs"></script>
 
   <!-- Leaflet Live Map Script -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>

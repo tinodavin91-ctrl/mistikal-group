@@ -3137,6 +3137,106 @@ body {
   border-radius: 8px;
 }
 
+.booking-system-message {
+  min-height: 1.4em;
+  margin-top: 10px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.branch-portal-card {
+  margin-top: 28px;
+  background: var(--white);
+  border: 1px solid #dbe5f2;
+  border-radius: 14px;
+  padding: 22px 26px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+}
+
+.branch-portal-card summary {
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.branch-portal-card summary i {
+  color: #0b2c59;
+  margin-right: 7px;
+}
+
+.branch-portal-intro {
+  color: #475569;
+  font-size: 13px;
+  margin: 12px 0 16px;
+}
+
+.branch-login-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.branch-login-form .form-group {
+  margin-bottom: 0;
+}
+
+.branch-workspace-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+
+.branch-workspace-head h3 {
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.branch-staff-queue {
+  display: grid;
+  gap: 12px;
+}
+
+.branch-booking-row {
+  border: 1px solid #dbe5f2;
+  border-radius: 10px;
+  padding: 16px;
+  background: #f8fbff;
+}
+
+.branch-booking-row h4 {
+  color: #0f172a;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+
+.branch-booking-row p {
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+.branch-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.branch-booking-actions input[type="file"] {
+  max-width: 240px;
+  color: #475569;
+  font: inherit;
+  font-size: 12px;
+}
+
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -3190,6 +3290,18 @@ body {
 
   .portal-lookup-form {
     flex-direction: column;
+  }
+
+  .branch-portal-card {
+    padding: 18px;
+  }
+
+  .branch-login-form {
+    grid-template-columns: 1fr;
+  }
+
+  .branch-workspace-head {
+    align-items: flex-start;
   }
 }
 
