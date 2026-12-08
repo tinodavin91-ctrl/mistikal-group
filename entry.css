@@ -81,11 +81,22 @@ body.audience-gateway::after {
   height: auto;
 }
 
-.gateway-header-label {
+.gateway-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 32px);
+}
+
+.gateway-nav a {
   color: #536e88;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gateway-nav a:hover {
+  color: var(--gateway-navy);
+  text-decoration: underline;
 }
 
 .gateway-main {
@@ -195,6 +206,7 @@ body.audience-gateway::after {
 
 .gateway-option:focus-visible,
 .gateway-brand:focus-visible,
+.gateway-nav a:focus-visible,
 .gateway-footer a:focus-visible {
   outline: 3px solid #65a8d1;
   outline-offset: 4px;
@@ -311,10 +323,19 @@ body.audience-gateway::after {
     padding: 18px 18px 14px;
   }
 
-  .gateway-header-label {
-    max-width: 115px;
-    font-size: 10px;
-    text-align: right;
+  .gateway-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .gateway-nav {
+    flex: 1 1 100%;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .gateway-nav a {
+    font-size: 11px;
   }
 
   .gateway-main {
