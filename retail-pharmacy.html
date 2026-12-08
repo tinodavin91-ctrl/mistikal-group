@@ -151,7 +151,10 @@
     <section class="store-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
       <button class="store-cart-close" id="closeCart" type="button" aria-label="Close basket"><i class="fas fa-xmark"></i></button>
       <h2 id="cartTitle">Your Basket</h2>
-      <p id="cartItems">Your basket is empty.</p>
+      <p id="emptyBasketMessage">Your basket is empty.</p>
+      <ul id="cartItems" class="retail-basket-items" aria-label="Basket items" hidden></ul>
+      <p id="basketStatus" role="status" aria-live="polite"></p>
+      <button id="clearBasket" class="retail-basket-clear" type="button" disabled>Clear basket</button>
       <section class="retail-delivery-summary" aria-labelledby="deliverySummaryTitle">
         <h3 id="deliverySummaryTitle">Delivery details</h3>
         <p id="deliverySummaryText">No delivery details saved.</p>
@@ -263,7 +266,14 @@
       const cartCount = document.getElementById('cartCount');
       const cartOverlay = document.getElementById('cartOverlay');
       const cartItems = document.getElementById('cartItems');
+      const emptyBasketMessage = document.getElementById('emptyBasketMessage');
+      const basketStatus = document.getElementById('basketStatus');
+      const clearBasketButton = document.getElementById('clearBasket');
       const requestItems = document.getElementById('requestItems');
+      const basketKey = 'mistikal_retail_basket';
+      const availableProducts = new Set(products.map(function (product) {
+        return product.querySelector('.store-add-button').dataset.product;
+      }));
       const deliveryShortcut = document.getElementById('deliveryShortcut');
       const deliveryOverlay = document.getElementById('deliveryOverlay');
       const deliveryDialog = document.querySelector('.retail-delivery-dialog');
@@ -276,6 +286,53 @@
       let savedDeliveryDetails = null;
       let deliveryCoordinates = null;
       let deliveryReturnFocus = null;
+
+      function loadBasket() {
+        try {
+          const stored = window.localStorage.getItem(basketKey);
+          if (!stored) return [];
+          const savedBasket = JSON.parse(stored);
+          if (!savedBasket || !Array.isArray(savedBasket.items)) {
+            window.localStorage.removeItem(basketKey);
+            basketStatus.textContent = 'Saved basket could not be read. Starting with an empty basket.';
+            return [];
+          }
+
+          const restored = new Map();
+          savedBasket.items.forEach(function (item) {
+            const quantity = Number(item && item.quantity);
+            if (!item || !availableProducts.has(item.name) || !Number.isSafeInteger(quantity) || quantity < 1) return;
+            const nextQuantity = (restored.get(item.name) || 0) + quantity;
+            if (Number.isSafeInteger(nextQuantity)) restored.set(item.name, nextQuantity);
+          });
+          return Array.from(restored, function (entry) {
+            return { name: entry[0], quantity: entry[1] };
+          });
+        } catch (error) {
+          try {
+            window.localStorage.removeItem(basketKey);
+          } catch (removeError) {
+            // Storage may be unavailable; the basket still works for this visit.
+          }
+          basketStatus.textContent = 'Saved basket could not be loaded. Starting with an empty basket.';
+          return [];
+        }
+      }
+
+      function saveBasket() {
+        try {
+          window.localStorage.setItem(basketKey, JSON.stringify({
+            items: basket.map(function (item) {
+              return { name: item.name, quantity: item.quantity };
+            })
+          }));
+          basketStatus.textContent = '';
+          return true;
+        } catch (error) {
+          basketStatus.textContent = 'Basket changes are not saved for future visits in this browser.';
+          return false;
+        }
+      }
 
       function loadDeliveryDetails() {
         try {
@@ -431,10 +488,58 @@
 
       function renderBasket() {
         const count = basket.reduce(function (total, item) { return total + item.quantity; }, 0);
-        cartCount.textContent = count;
-        cartItems.textContent = count
-          ? basket.map(function (item) { return item.name + ' × ' + item.quantity; }).join(', ')
-          : 'Your basket is empty.';
+        cartCount.textContent = String(count);
+        document.getElementById('openCart').setAttribute('aria-label', 'Open shopping basket, ' + count + (count === 1 ? ' item' : ' items'));
+        emptyBasketMessage.hidden = basket.length > 0;
+        cartItems.hidden = basket.length === 0;
+        clearBasketButton.disabled = basket.length === 0;
+        cartItems.replaceChildren();
+
+        basket.forEach(function (item) {
+          const row = document.createElement('li');
+          row.className = 'retail-basket-item';
+          const name = document.createElement('span');
+          name.className = 'retail-basket-item-name';
+          name.textContent = item.name;
+
+          const controls = document.createElement('div');
+          controls.className = 'retail-basket-item-controls';
+          const decrease = document.createElement('button');
+          decrease.type = 'button';
+          decrease.className = 'retail-basket-quantity-button';
+          decrease.textContent = '−';
+          decrease.setAttribute('aria-label', 'Decrease quantity for ' + item.name);
+          decrease.dataset.basketAction = 'decrease';
+          decrease.dataset.productName = item.name;
+          decrease.disabled = item.quantity === 1;
+          const quantity = document.createElement('span');
+          quantity.className = 'retail-basket-quantity';
+          quantity.textContent = String(item.quantity);
+          quantity.setAttribute('aria-label', 'Quantity: ' + item.quantity);
+          const increase = document.createElement('button');
+          increase.type = 'button';
+          increase.className = 'retail-basket-quantity-button';
+          increase.textContent = '+';
+          increase.setAttribute('aria-label', 'Increase quantity for ' + item.name);
+          increase.dataset.basketAction = 'increase';
+          increase.dataset.productName = item.name;
+          controls.append(decrease, quantity, increase);
+
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'retail-basket-remove';
+          remove.setAttribute('aria-label', 'Remove ' + item.name + ' from basket');
+          remove.dataset.basketAction = 'remove';
+          remove.dataset.productName = item.name;
+          const trashIcon = document.createElement('i');
+          trashIcon.className = 'fas fa-trash';
+          trashIcon.setAttribute('aria-hidden', 'true');
+          remove.appendChild(trashIcon);
+
+          row.append(name, controls, remove);
+          cartItems.appendChild(row);
+        });
+
         const body = basket.map(function (item) { return item.name + ' x ' + item.quantity; }).join('\n');
         requestItems.href = basket.length
           ? 'mailto:Mistikalgroup@gmail.com?subject=' + encodeURIComponent('Retail pharmacy product enquiry') + '&body=' + encodeURIComponent('Hello, I would like to enquire about:\n\n' + body + '\n\nPlease confirm current availability and prices.')
@@ -447,10 +552,43 @@
           const item = basket.find(function (entry) { return entry.name === name; });
           if (item) item.quantity += 1;
           else basket.push({ name: name, quantity: 1 });
+          saveBasket();
           renderBasket();
           button.textContent = 'Added to Cart';
           window.setTimeout(function () { button.textContent = 'Add to Cart'; }, 1000);
         });
+      });
+
+      cartItems.addEventListener('click', function (event) {
+        const button = event.target.closest('button[data-basket-action]');
+        if (!button) return;
+        const item = basket.find(function (entry) { return entry.name === button.dataset.productName; });
+        if (!item) return;
+
+        const action = button.dataset.basketAction;
+        if (action === 'increase') item.quantity += 1;
+        if (action === 'decrease') item.quantity = Math.max(1, item.quantity - 1);
+        if (action === 'remove') basket = basket.filter(function (entry) { return entry.name !== item.name; });
+        renderBasket();
+        saveBasket();
+
+        if (action === 'remove') {
+          const remainingItem = basket.find(function (entry) { return entry.name === item.name; }) || basket[0];
+          if (remainingItem) {
+            const nextRemove = Array.from(cartItems.querySelectorAll('[data-basket-action="remove"]'))
+              .find(function (removeButton) { return removeButton.dataset.productName === remainingItem.name; });
+            nextRemove.focus();
+          } else {
+            document.getElementById('closeCart').focus();
+          }
+        }
+      });
+
+      clearBasketButton.addEventListener('click', function () {
+        basket = [];
+        renderBasket();
+        saveBasket();
+        document.getElementById('closeCart').focus();
       });
 
       function openBasket() {
@@ -497,6 +635,7 @@
       });
 
       categoryButtons.forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+      basket = loadBasket();
       renderBasket();
     })();
   </script>
