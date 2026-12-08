@@ -161,7 +161,7 @@
         <p id="deliveryStorageStatus" role="status" aria-live="polite"></p>
         <button id="editDeliveryDetails" type="button">Add delivery details</button>
       </section>
-      <a id="requestItems" class="store-request-button" href="contact.html#corporate-contact">Request these items</a>
+      <button id="requestItems" class="store-request-button" type="button" disabled>Place Order Request</button>
       <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
     </section>
   </div>
@@ -187,12 +187,30 @@
 
         <button id="useCurrentLocation" type="button">Use my current location</button>
         <p id="deliveryLocationStatus" role="status" aria-live="polite"></p>
+        <p id="deliveryFormStatus" role="status" aria-live="polite"></p>
 
         <div class="retail-dialog-actions">
           <button type="submit">Save</button>
           <button id="cancelDelivery" type="button">Cancel</button>
         </div>
       </form>
+    </section>
+  </div>
+
+  <div class="store-cart-overlay retail-order-overlay" id="orderOverlay" hidden>
+    <section class="store-cart-panel retail-order-dialog" role="dialog" aria-modal="true" aria-labelledby="orderSummaryTitle" tabindex="-1">
+      <h2 id="orderSummaryTitle">Order Summary</h2>
+      <h3>Items</h3>
+      <ul id="orderSummaryItems" aria-label="Order items"></ul>
+      <section aria-labelledby="orderDeliveryTitle">
+        <h3 id="orderDeliveryTitle">Delivery details</h3>
+        <p id="orderSummaryDelivery"></p>
+      </section>
+      <p id="orderStatus" role="status" aria-live="polite"></p>
+      <div class="retail-dialog-actions">
+        <button id="submitOrderRequest" type="button">Submit Order Request</button>
+        <button id="backToBasket" type="button">Back to basket</button>
+      </div>
     </section>
   </div>
 
@@ -279,13 +297,20 @@
       const deliveryDialog = document.querySelector('.retail-delivery-dialog');
       const deliveryForm = document.getElementById('deliveryForm');
       const deliveryLocationStatus = document.getElementById('deliveryLocationStatus');
+      const deliveryFormStatus = document.getElementById('deliveryFormStatus');
       const deliverySummaryText = document.getElementById('deliverySummaryText');
       const deliveryStorageStatus = document.getElementById('deliveryStorageStatus');
       const editDeliveryDetails = document.getElementById('editDeliveryDetails');
+      const orderOverlay = document.getElementById('orderOverlay');
+      const orderDialog = document.querySelector('.retail-order-dialog');
+      const orderSummaryItems = document.getElementById('orderSummaryItems');
+      const orderSummaryDelivery = document.getElementById('orderSummaryDelivery');
+      const orderStatus = document.getElementById('orderStatus');
       const deliveryKey = 'mistikal_delivery';
       let savedDeliveryDetails = null;
       let deliveryCoordinates = null;
       let deliveryReturnFocus = null;
+      let checkoutAfterDelivery = false;
 
       function loadBasket() {
         try {
@@ -401,6 +426,7 @@
         document.getElementById('deliveryNote').value = details.note || '';
         deliveryCoordinates = details.location || null;
         deliveryLocationStatus.textContent = '';
+        deliveryFormStatus.textContent = '';
         deliveryOverlay.hidden = false;
         document.body.classList.add('retail-modal-open');
         document.getElementById('deliveryFullName').focus();
@@ -475,15 +501,93 @@
         };
         saveDeliveryDetails();
         renderDeliverySummary();
-        closeDeliveryDialog(true);
+        const continueCheckout = checkoutAfterDelivery;
+        checkoutAfterDelivery = false;
+        closeDeliveryDialog(false);
+        if (continueCheckout) openOrderSummary();
+        else if (deliveryReturnFocus) deliveryReturnFocus.focus();
       });
 
-      document.getElementById('cancelDelivery').addEventListener('click', function () {
-        closeDeliveryDialog(true);
-      });
+      function cancelDeliveryDialog() {
+        const returnToBasket = checkoutAfterDelivery;
+        checkoutAfterDelivery = false;
+        const returnFocus = deliveryReturnFocus;
+        closeDeliveryDialog(false);
+        if (returnToBasket) openBasket();
+        else if (returnFocus) returnFocus.focus();
+      }
+
+      document.getElementById('cancelDelivery').addEventListener('click', cancelDeliveryDialog);
 
       deliveryOverlay.addEventListener('click', function (event) {
-        if (event.target === deliveryOverlay) closeDeliveryDialog(true);
+        if (event.target === deliveryOverlay) cancelDeliveryDialog();
+      });
+
+      function openOrderSummary() {
+        orderSummaryItems.replaceChildren();
+        basket.forEach(function (item) {
+          const row = document.createElement('li');
+          row.textContent = item.name + ' × ' + item.quantity;
+          orderSummaryItems.appendChild(row);
+        });
+        const delivery = [
+          savedDeliveryDetails.fullName,
+          savedDeliveryDetails.phone,
+          savedDeliveryDetails.areaTown,
+          savedDeliveryDetails.street,
+          savedDeliveryDetails.note,
+          savedDeliveryDetails.location
+            ? 'Coordinates: ' + savedDeliveryDetails.location.latitude + ', ' + savedDeliveryDetails.location.longitude
+            : ''
+        ].filter(Boolean);
+        orderSummaryDelivery.textContent = delivery.join('\n');
+        orderStatus.textContent = '';
+        if (!cartOverlay.hidden) closeBasket(false);
+        orderOverlay.hidden = false;
+        document.body.classList.add('retail-modal-open');
+        document.getElementById('submitOrderRequest').focus();
+      }
+
+      function closeOrderSummary(returnToBasket) {
+        orderOverlay.hidden = true;
+        if (returnToBasket) openBasket();
+        else if (cartOverlay.hidden && deliveryOverlay.hidden) document.body.classList.remove('retail-modal-open');
+      }
+
+      function submitOrder(order) {
+        if (!order.items.length || !order.delivery) {
+          orderStatus.textContent = 'Add items and delivery details before continuing.';
+          return;
+        }
+        orderStatus.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+      }
+
+      function startOrderRequest() {
+        if (basket.length === 0) return;
+        if (!savedDeliveryDetails) {
+          checkoutAfterDelivery = true;
+          closeBasket(false);
+          openDeliveryDialog(document.getElementById('openCart'));
+          deliveryFormStatus.textContent = 'Please save your delivery details before reviewing your order.';
+          return;
+        }
+        openOrderSummary();
+      }
+
+      document.getElementById('requestItems').addEventListener('click', startOrderRequest);
+      document.getElementById('submitOrderRequest').addEventListener('click', function () {
+        submitOrder({
+          items: basket.map(function (item) {
+            return { name: item.name, quantity: item.quantity };
+          }),
+          delivery: Object.assign({}, savedDeliveryDetails)
+        });
+      });
+      document.getElementById('backToBasket').addEventListener('click', function () {
+        closeOrderSummary(true);
+      });
+      orderOverlay.addEventListener('click', function (event) {
+        if (event.target === orderOverlay) closeOrderSummary(true);
       });
 
       function renderBasket() {
@@ -540,10 +644,7 @@
           cartItems.appendChild(row);
         });
 
-        const body = basket.map(function (item) { return item.name + ' x ' + item.quantity; }).join('\n');
-        requestItems.href = basket.length
-          ? 'mailto:Mistikalgroup@gmail.com?subject=' + encodeURIComponent('Retail pharmacy product enquiry') + '&body=' + encodeURIComponent('Hello, I would like to enquire about:\n\n' + body + '\n\nPlease confirm current availability and prices.')
-          : 'contact.html#corporate-contact';
+        requestItems.disabled = basket.length === 0;
       }
 
       document.querySelectorAll('.store-add-button').forEach(function (button) {
@@ -599,7 +700,7 @@
 
       function closeBasket(restoreFocus) {
         cartOverlay.hidden = true;
-        if (deliveryOverlay.hidden) document.body.classList.remove('retail-modal-open');
+        if (deliveryOverlay.hidden && orderOverlay.hidden) document.body.classList.remove('retail-modal-open');
         if (restoreFocus) document.getElementById('openCart').focus();
       }
 
@@ -612,7 +713,8 @@
       });
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-          if (!deliveryOverlay.hidden) closeDeliveryDialog(true);
+          if (!orderOverlay.hidden) closeOrderSummary(true);
+          else if (!deliveryOverlay.hidden) cancelDeliveryDialog();
           else if (!cartOverlay.hidden) closeBasket(true);
           storeNav.classList.remove('is-open');
           storeMenuToggle.setAttribute('aria-expanded', 'false');
@@ -620,7 +722,8 @@
         }
 
         if (event.key !== 'Tab') return;
-        if (!deliveryOverlay.hidden) focusFirstOrLast(deliveryDialog, event);
+        if (!orderOverlay.hidden) focusFirstOrLast(orderDialog, event);
+        else if (!deliveryOverlay.hidden) focusFirstOrLast(deliveryDialog, event);
         else if (!cartOverlay.hidden) focusFirstOrLast(document.querySelector('.store-cart-panel'), event);
       });
 
