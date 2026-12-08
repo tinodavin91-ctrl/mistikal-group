@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="cart.css">
   <link rel="stylesheet" href="wholesale.css">
+  <link rel="stylesheet" href="delivery.css">
   <script src="back-button.js" defer></script>
 </head>
 <body class="retail-store-page wholesale-page">
@@ -66,7 +67,7 @@
     <nav class="store-shortcuts" aria-label="Wholesale quick services">
       <a href="#wholesale-pricing"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
       <a href="#wholesale-quote" id="wholesaleUploadPictureLink"><i class="fas fa-camera"></i><span>Upload a Picture</span></a>
-      <a href="contact.html#corporate-contact"><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
+      <a href="#delivery-dialog" id="wholesaleDeliveryShortcut" data-delivery-open><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
       <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
     </nav>
 
@@ -199,7 +200,12 @@
     </a>
   </footer>
 
+  <template id="wholesaleCartExtra">
+    <div data-delivery-summary></div>
+  </template>
+
   <script src="cart.js"></script>
+  <script src="delivery.js"></script>
   <script>
     (function () {
       const menuToggle = document.getElementById('storeMenuToggle');
@@ -208,8 +214,10 @@
         storeName: 'wholesale',
         storageKey: 'mistikal_wholesale_cart',
         minimumQuantity: function (product) { return Number(product.moq); },
-        currency: 'GHS'
+        currency: 'GHS',
+        extraContent: document.getElementById('wholesaleCartExtra')
       });
+      window.MistikalDelivery.init();
       const wholesaleMessage = document.getElementById('wholesaleMessage');
       const pictureInput = document.getElementById('wholesaleOrderListPicture');
       const pictureName = document.getElementById('wholesalePictureName');

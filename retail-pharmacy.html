@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="cart.css">
   <link rel="stylesheet" href="retail-basket.css">
+  <link rel="stylesheet" href="delivery.css">
   <script src="back-button.js" defer></script>
 </head>
 <body class="retail-store-page">
@@ -71,7 +72,7 @@
     <nav class="store-shortcuts" aria-label="Quick pharmacy services">
       <a href="#popular-products"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
       <a href="prescription-pharmacy.html"><i class="fas fa-file-prescription"></i><span>Upload Prescription</span></a>
-      <a href="#delivery-dialog" id="deliveryShortcut"><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
+      <a href="#delivery-dialog" id="deliveryShortcut" data-delivery-open><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
       <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
     </nav>
 
@@ -149,46 +150,10 @@
   </footer>
 
   <template id="retailCartExtra">
-      <section class="retail-delivery-summary" aria-labelledby="deliverySummaryTitle">
-        <h3 id="deliverySummaryTitle">Delivery details</h3>
-        <p id="deliverySummaryText">No delivery details saved.</p>
-        <p id="deliveryStorageStatus" role="status" aria-live="polite"></p>
-        <button id="editDeliveryDetails" type="button">Add delivery details</button>
-      </section>
-      <button id="requestItems" class="store-request-button" data-cart-request type="button" disabled>Place Order Request</button>
-      <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+    <div data-delivery-summary></div>
+    <button id="requestItems" class="store-request-button" data-cart-request type="button" disabled>Place Order Request</button>
+    <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
   </template>
-
-  <div class="store-cart-overlay retail-delivery-overlay" id="deliveryOverlay" hidden>
-    <section class="store-cart-panel retail-delivery-dialog" role="dialog" aria-modal="true" aria-labelledby="deliveryDialogTitle" tabindex="-1">
-      <h2 id="deliveryDialogTitle">Where should we deliver?</h2>
-      <form id="deliveryForm">
-        <label for="deliveryFullName">Full name</label>
-        <input id="deliveryFullName" name="fullName" type="text" autocomplete="name" required>
-
-        <label for="deliveryPhone">Phone number</label>
-        <input id="deliveryPhone" name="phone" type="tel" autocomplete="tel" required>
-
-        <label for="deliveryAreaTown">Area / town</label>
-        <input id="deliveryAreaTown" name="areaTown" type="text" autocomplete="address-level2" required>
-
-        <label for="deliveryStreet">Street or landmark</label>
-        <input id="deliveryStreet" name="street" type="text" autocomplete="street-address" required>
-
-        <label for="deliveryNote">Delivery note (optional)</label>
-        <textarea id="deliveryNote" name="note" rows="2"></textarea>
-
-        <button id="useCurrentLocation" type="button">Use my current location</button>
-        <p id="deliveryLocationStatus" role="status" aria-live="polite"></p>
-        <p id="deliveryFormStatus" role="status" aria-live="polite"></p>
-
-        <div class="retail-dialog-actions">
-          <button type="submit">Save</button>
-          <button id="cancelDelivery" type="button">Cancel</button>
-        </div>
-      </form>
-    </section>
-  </div>
 
   <div class="store-cart-overlay retail-order-overlay" id="orderOverlay" hidden>
     <section class="store-cart-panel retail-order-dialog" role="dialog" aria-modal="true" aria-labelledby="orderSummaryTitle" tabindex="-1">
@@ -208,6 +173,7 @@
   </div>
 
   <script src="cart.js"></script>
+  <script src="delivery.js"></script>
   <script>
     (function () {
       const storeMenuToggle = document.getElementById('storeMenuToggle');
@@ -219,6 +185,7 @@
         currency: 'GHS',
         extraContent: document.getElementById('retailCartExtra')
       });
+      const delivery = window.MistikalDelivery.init();
       const cartOverlay = document.querySelector('.mistikal-cart-overlay');
 
       storeMenuToggle.addEventListener('click', function () {
@@ -283,104 +250,11 @@
       });
 
       const requestItems = document.getElementById('requestItems');
-      const deliveryShortcut = document.getElementById('deliveryShortcut');
-      const deliveryOverlay = document.getElementById('deliveryOverlay');
-      const deliveryDialog = document.querySelector('.retail-delivery-dialog');
-      const deliveryForm = document.getElementById('deliveryForm');
-      const deliveryLocationStatus = document.getElementById('deliveryLocationStatus');
-      const deliveryFormStatus = document.getElementById('deliveryFormStatus');
-      const deliverySummaryText = document.getElementById('deliverySummaryText');
-      const deliveryStorageStatus = document.getElementById('deliveryStorageStatus');
-      const editDeliveryDetails = document.getElementById('editDeliveryDetails');
       const orderOverlay = document.getElementById('orderOverlay');
       const orderDialog = document.querySelector('.retail-order-dialog');
       const orderSummaryItems = document.getElementById('orderSummaryItems');
       const orderSummaryDelivery = document.getElementById('orderSummaryDelivery');
       const orderStatus = document.getElementById('orderStatus');
-      const deliveryKey = 'mistikal_delivery';
-      let savedDeliveryDetails = null;
-      let deliveryCoordinates = null;
-      let deliveryReturnFocus = null;
-      let checkoutAfterDelivery = false;
-
-      function loadDeliveryDetails() {
-        try {
-          const stored = window.localStorage.getItem(deliveryKey);
-          if (!stored) return null;
-          const details = JSON.parse(stored);
-          const requiredFields = ['fullName', 'phone', 'areaTown', 'street'];
-          if (!details || requiredFields.some(function (field) {
-            return typeof details[field] !== 'string' || !details[field].trim();
-          }) || typeof details.note !== 'string') {
-            deliveryStorageStatus.textContent = 'Saved delivery details could not be read. Please enter them again.';
-            window.localStorage.removeItem(deliveryKey);
-            return null;
-          }
-          return details;
-        } catch (error) {
-          try {
-            window.localStorage.removeItem(deliveryKey);
-          } catch (removeError) {
-            // Storage may be unavailable; the delivery form still works for this visit.
-          }
-          deliveryStorageStatus.textContent = 'Saved delivery details could not be loaded. Please enter them again.';
-          return null;
-        }
-      }
-
-      function saveDeliveryDetails() {
-        try {
-          window.localStorage.setItem(deliveryKey, JSON.stringify(savedDeliveryDetails));
-          deliveryStorageStatus.textContent = 'Delivery details saved.';
-          return true;
-        } catch (error) {
-          deliveryStorageStatus.textContent = 'Details are saved for this visit, but could not be stored for next time.';
-          return false;
-        }
-      }
-
-      function renderDeliverySummary() {
-        if (!savedDeliveryDetails) {
-          deliverySummaryText.textContent = 'No delivery details saved.';
-          editDeliveryDetails.textContent = 'Add delivery details';
-          return;
-        }
-
-        const summary = [
-          savedDeliveryDetails.fullName,
-          savedDeliveryDetails.phone,
-          savedDeliveryDetails.areaTown,
-          savedDeliveryDetails.street,
-          savedDeliveryDetails.note,
-          savedDeliveryDetails.location
-            ? 'Coordinates: ' + savedDeliveryDetails.location.latitude + ', ' + savedDeliveryDetails.location.longitude
-            : ''
-        ].filter(Boolean);
-        deliverySummaryText.textContent = summary.join('\n');
-        editDeliveryDetails.textContent = 'Edit delivery details';
-      }
-
-      function openDeliveryDialog(returnFocus) {
-        deliveryReturnFocus = returnFocus || document.activeElement;
-        const details = savedDeliveryDetails || {};
-        document.getElementById('deliveryFullName').value = details.fullName || '';
-        document.getElementById('deliveryPhone').value = details.phone || '';
-        document.getElementById('deliveryAreaTown').value = details.areaTown || '';
-        document.getElementById('deliveryStreet').value = details.street || '';
-        document.getElementById('deliveryNote').value = details.note || '';
-        deliveryCoordinates = details.location || null;
-        deliveryLocationStatus.textContent = '';
-        deliveryFormStatus.textContent = '';
-        deliveryOverlay.hidden = false;
-        document.body.classList.add('retail-modal-open');
-        document.getElementById('deliveryFullName').focus();
-      }
-
-      function closeDeliveryDialog(restoreFocus) {
-        deliveryOverlay.hidden = true;
-        if (cartOverlay.hidden) document.body.classList.remove('retail-modal-open');
-        if (restoreFocus && deliveryReturnFocus) deliveryReturnFocus.focus();
-      }
 
       function focusFirstOrLast(dialog, event) {
         const focusable = Array.from(dialog.querySelectorAll(
@@ -396,106 +270,25 @@
         }
       }
 
-      savedDeliveryDetails = loadDeliveryDetails();
-      renderDeliverySummary();
-
-      deliveryShortcut.addEventListener('click', function (event) {
-        event.preventDefault();
-        openDeliveryDialog(deliveryShortcut);
-      });
-
-      editDeliveryDetails.addEventListener('click', function () {
-        openDeliveryDialog(editDeliveryDetails);
-      });
-
-      document.getElementById('useCurrentLocation').addEventListener('click', function () {
-        if (!navigator.geolocation) {
-          deliveryLocationStatus.textContent = 'Location is unavailable in this browser. Please enter your delivery details manually.';
-          return;
-        }
-
-        deliveryLocationStatus.textContent = 'Finding your location...';
-        try {
-          navigator.geolocation.getCurrentPosition(function (position) {
-            deliveryCoordinates = {
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude
-            };
-            deliveryLocationStatus.textContent = 'Location found. Please enter your area or town and street or landmark.';
-          }, function (error) {
-            deliveryLocationStatus.textContent = error.code === error.PERMISSION_DENIED
-              ? 'Location access was denied. Please enter your delivery details manually.'
-              : 'We could not get your location. Please enter your delivery details manually.';
-          }, { timeout: 10000 });
-        } catch (error) {
-          deliveryLocationStatus.textContent = 'We could not get your location. Please enter your delivery details manually.';
-        }
-      });
-
-      deliveryForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        const values = new FormData(deliveryForm);
-        savedDeliveryDetails = {
-          fullName: values.get('fullName').trim(),
-          phone: values.get('phone').trim(),
-          areaTown: values.get('areaTown').trim(),
-          street: values.get('street').trim(),
-          note: values.get('note').trim(),
-          location: deliveryCoordinates
-        };
-        saveDeliveryDetails();
-        renderDeliverySummary();
-        const continueCheckout = checkoutAfterDelivery;
-        checkoutAfterDelivery = false;
-        closeDeliveryDialog(false);
-        if (continueCheckout) openOrderSummary();
-        else if (deliveryReturnFocus) deliveryReturnFocus.focus();
-      });
-
-      function cancelDeliveryDialog() {
-        const returnToBasket = checkoutAfterDelivery;
-        checkoutAfterDelivery = false;
-        const returnFocus = deliveryReturnFocus;
-        closeDeliveryDialog(false);
-        if (returnToBasket) openBasket();
-        else if (returnFocus) returnFocus.focus();
-      }
-
-      document.getElementById('cancelDelivery').addEventListener('click', cancelDeliveryDialog);
-
-      deliveryOverlay.addEventListener('click', function (event) {
-        if (event.target === deliveryOverlay) cancelDeliveryDialog();
-      });
-
       function openOrderSummary() {
+        const savedDeliveryDetails = delivery.getDetails();
+        if (!savedDeliveryDetails) return;
         orderSummaryItems.replaceChildren();
         retailCart.getItems().forEach(function (item) {
           const row = document.createElement('li');
           row.textContent = item.name + ' × ' + item.quantity;
           orderSummaryItems.appendChild(row);
         });
-        const delivery = [
-          savedDeliveryDetails.fullName,
-          savedDeliveryDetails.phone,
-          savedDeliveryDetails.areaTown,
-          savedDeliveryDetails.street,
-          savedDeliveryDetails.note,
-          savedDeliveryDetails.location
-            ? 'Coordinates: ' + savedDeliveryDetails.location.latitude + ', ' + savedDeliveryDetails.location.longitude
-            : ''
-        ].filter(Boolean);
-        orderSummaryDelivery.textContent = delivery.join('\n');
+        orderSummaryDelivery.textContent = delivery.formatSummary(savedDeliveryDetails);
         orderStatus.textContent = '';
-        if (!cartOverlay.hidden) closeBasket(false);
         orderOverlay.hidden = false;
-        document.body.classList.add('retail-modal-open');
         document.getElementById('submitOrderRequest').focus();
       }
 
-      function closeOrderSummary(returnToBasket) {
+      function closeOrderSummary() {
         orderOverlay.hidden = true;
-        if (returnToBasket) openBasket();
-        else if (cartOverlay.hidden && deliveryOverlay.hidden) document.body.classList.remove('retail-modal-open');
+        if (cartOverlay.hidden) openBasket();
+        else requestItems.focus();
       }
 
       function submitOrder(order) {
@@ -508,11 +301,9 @@
 
       function startOrderRequest() {
         if (retailCart.getItems().length === 0) return;
-        if (!savedDeliveryDetails) {
-          checkoutAfterDelivery = true;
-          closeBasket(false);
-          openDeliveryDialog(document.getElementById('openCart'));
-          deliveryFormStatus.textContent = 'Please save your delivery details before reviewing your order.';
+        if (!delivery.getDetails()) {
+          const addDetailsButton = document.querySelector('.mistikal-cart-extra [data-delivery-open]');
+          delivery.open(addDetailsButton, 'Please save your delivery details before reviewing your order.');
           return;
         }
         openOrderSummary();
@@ -524,29 +315,28 @@
         submitOrder({
           items: items,
           total: retailCart.getTotal(),
-          delivery: Object.assign({}, savedDeliveryDetails)
+          delivery: delivery.getDetails()
         });
       });
       document.getElementById('backToBasket').addEventListener('click', function () {
-        closeOrderSummary(true);
+        closeOrderSummary();
       });
       orderOverlay.addEventListener('click', function (event) {
-        if (event.target === orderOverlay) closeOrderSummary(true);
+        if (event.target === orderOverlay) closeOrderSummary();
       });
 
       function openBasket() {
         retailCart.open(document.getElementById('openCart'));
       }
 
-      function closeBasket(restoreFocus) {
-        retailCart.close(restoreFocus);
-      }
-
       document.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented) return;
         if (event.key === 'Escape') {
-          if (!orderOverlay.hidden) closeOrderSummary(true);
-          else if (!deliveryOverlay.hidden) cancelDeliveryDialog();
-          else if (!cartOverlay.hidden) closeBasket(true);
+          if (!orderOverlay.hidden) {
+            event.preventDefault();
+            closeOrderSummary();
+            return;
+          }
           storeNav.classList.remove('is-open');
           storeMenuToggle.setAttribute('aria-expanded', 'false');
           return;
@@ -554,7 +344,6 @@
 
         if (event.key !== 'Tab') return;
         if (!orderOverlay.hidden) focusFirstOrLast(orderDialog, event);
-        else if (!deliveryOverlay.hidden) focusFirstOrLast(deliveryDialog, event);
       });
 
       document.getElementById('viewAllProducts').addEventListener('click', function () {
