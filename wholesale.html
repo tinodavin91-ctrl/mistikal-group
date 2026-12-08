@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Wholesale medicines, medical supplies, and hospital equipment from Mistikal Pharmacy. Request bulk pricing and supply information.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Wholesale Pharmacy Supplies | Mistikal Pharmacy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
+  <link rel="stylesheet" href="wholesale.css">
+  <link rel="stylesheet" href="delivery.css">
+  <script src="back-button.js" defer></script>
+</head>
+<body class="retail-store-page wholesale-page">
+  <header class="store-header">
+    <a class="store-brand" href="pharmacy.html">
+      <img class="store-brand-logo" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+    </a>
+    <button class="store-menu-toggle" id="storeMenuToggle" type="button" aria-label="Toggle pharmacy navigation" aria-expanded="false">
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    <nav class="store-nav" aria-label="Pharmacy navigation">
+      <a href="pharmacy.html"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+      <a href="retail-pharmacy.html">Retail Pharmacy</a>
+      <a href="wholesale.html" class="is-current" aria-current="page">Wholesale</a>
+      <a href="retail-pharmacy.html#shop-categories">Health Products</a>
+      <a href="prescription-pharmacy.html">Prescription Services</a>
+      <a href="contact.html#corporate-contact">Our Branches</a>
+      <a href="contact.html#corporate-contact">Contact Us</a>
+    </nav>
+    <button class="store-cart-button" type="button" data-mistikal-cart-open aria-label="Open wholesale cart">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <span class="store-cart-count" data-mistikal-cart-count aria-live="polite">0</span>
+    </button>
+  </header>
+
+  <div class="page-back-row wholesale-back-row">
+    <a class="page-back-button" href="pharmacy.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+  </div>
+
+  <main>
+    <section class="wholesale-hero" aria-labelledby="wholesaleHeroTitle">
+      <div class="wholesale-hero-copy">
+        <h1 id="wholesaleHeroTitle">Wholesale - Supply Your Pharmacy, Clinic or Hospital With Confidence.</h1>
+        <p>Partner with Mistikal Pharmacy for trusted bulk supplies, wholesale pricing, and reliable nationwide delivery.</p>
+        <ul class="wholesale-hero-benefits" aria-label="Wholesale benefits">
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Competitive Prices</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Bulk Orders</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Reliable Supply</li>
+        </ul>
+        <div class="wholesale-hero-actions">
+          <a class="wholesale-button wholesale-button-primary" href="#wholesale-quote">Request a Wholesale Quote <span aria-hidden="true">→</span></a>
+          <button class="wholesale-button wholesale-button-outline" id="downloadCatalogue" type="button">Download Wholesale Catalogue</button>
+        </div>
+      </div>
+      <div class="wholesale-hero-art">
+        <img src="assets/wholesale-warehouse.svg" alt="Illustration of bulk medical supplies stored in a warehouse">
+      </div>
+    </section>
+
+    <nav class="store-shortcuts" aria-label="Wholesale quick services">
+      <a href="#wholesale-pricing"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
+      <a href="#wholesale-quote" id="wholesaleUploadPictureLink"><i class="fas fa-camera"></i><span>Upload a Picture</span></a>
+      <a href="#delivery-dialog" id="wholesaleDeliveryShortcut" data-delivery-open><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
+    </nav>
+
+    <section class="wholesale-categories" aria-labelledby="wholesaleCategoriesTitle">
+      <h2 id="wholesaleCategoriesTitle">Wholesale Product Categories</h2>
+      <div class="wholesale-category-grid">
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+          <div>
+            <h3>Bulk Medicines</h3>
+            <p>Wide range of branded and generic medicines available in bulk quantities for pharmacies and clinics.</p>
+            <span class="wholesale-category-tag">100+ Products Available</span>
+          </div>
+        </article>
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-kit-medical"></i></span>
+          <div>
+            <h3>Medical Supplies</h3>
+            <p>Syringes, PPE, diagnostic kits, bandages, and essential medical consumables supplied in bulk.</p>
+            <span class="wholesale-category-tag">Ready for Bulk Order</span>
+          </div>
+        </article>
+        <article class="wholesale-category-card">
+          <span class="wholesale-category-icon" aria-hidden="true"><i class="fas fa-bed-pulse"></i></span>
+          <div>
+            <h3>Hospital Equipment</h3>
+            <p>Hospital-grade equipment including BP monitors, thermometers, IV stands, and sterilization supplies.</p>
+            <span class="wholesale-category-tag">On-Demand Supplies</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wholesale-pricing-area" aria-label="Wholesale pricing and quote request">
+      <div class="wholesale-pricing-panel" id="wholesale-pricing">
+        <div class="wholesale-section-heading">
+          <h2>Bulk Pricing Overview</h2>
+          <p>Prices are examples. Our wholesale team will confirm availability and final prices.</p>
+        </div>
+        <div class="wholesale-table-wrap">
+          <table class="wholesale-pricing-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Minimum Order Qty (MOQ)</th>
+                <th scope="col">Wholesale Price</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-wholesale-product data-id="paracetamol-500mg-500-tablets" data-name="Paracetamol 500mg (500 Tablets Box)" data-moq="10" data-price="8.50">
+                <td>Paracetamol 500mg (500 Tablets Box)</td>
+                <td>Carton</td>
+                <td>10 Cartons</td>
+                <td>GHS 8.50 / unit</td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
+              </tr>
+              <tr data-wholesale-product data-id="amoxicillin-500mg-1000-capsules" data-name="Amoxicillin 500mg (1000 Capsules Box)" data-moq="5" data-price="15.00">
+                <td>Amoxicillin 500mg (1000 Capsules Box)</td>
+                <td>Carton</td>
+                <td>5 Cartons</td>
+                <td>GHS 15.00 / unit</td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
+              </tr>
+              <tr data-wholesale-product data-id="disposable-face-masks-50pcs" data-name="Disposable Face Masks (50pcs Box)" data-moq="20" data-price="2.20">
+                <td>Disposable Face Masks (50pcs Box)</td>
+                <td>Carton</td>
+                <td>20 Cartons</td>
+                <td>GHS 2.20 / unit</td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
+              </tr>
+              <tr data-wholesale-product data-id="ors-powder-100-sachets" data-name="ORS Powder (100 Sachets Box)" data-moq="15" data-price="5.50">
+                <td>ORS Powder (100 Sachets Box)</td>
+                <td>Carton</td>
+                <td>15 Cartons</td>
+                <td>GHS 5.50 / unit</td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <section class="wholesale-quote-card" id="wholesale-quote" aria-labelledby="wholesaleQuoteTitle">
+        <h2 id="wholesaleQuoteTitle">Place Order Request</h2>
+        <p>Review your sample wholesale cart and provide your business contact details. Nothing is sent from this demo.</p>
+        <form id="wholesaleQuoteForm">
+          <label for="wholesaleName">Full Name</label>
+          <input id="wholesaleName" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
+
+          <label for="wholesaleOrganization">Pharmacy / Clinic / Hospital</label>
+          <input id="wholesaleOrganization" name="organization" type="text" placeholder="Enter organization name" autocomplete="organization" required>
+
+          <label for="wholesaleEmail">Email Address</label>
+          <input id="wholesaleEmail" name="email" type="email" placeholder="your.email@example.com" autocomplete="email" required>
+
+          <label for="wholesalePhone">Phone Number</label>
+          <input id="wholesalePhone" name="phone" type="tel" placeholder="+233..." autocomplete="tel" required>
+
+          <label for="wholesaleMessage">Message / Requirements</label>
+          <textarea id="wholesaleMessage" name="message" rows="4" placeholder="Add products to your cart to see the order summary here." readonly required></textarea>
+
+          <div class="wholesale-picture-field">
+            <label for="wholesaleOrderListPicture">Picture of your order list (optional)</label>
+            <input id="wholesaleOrderListPicture" name="order_list_picture" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-describedby="wholesalePictureHelp wholesalePictureName wholesalePictureError wholesalePictureNote">
+            <p class="wholesale-picture-help" id="wholesalePictureHelp">JPG, JPEG, PNG, or PDF. Maximum file size: 5 MB.</p>
+            <p class="wholesale-picture-name" id="wholesalePictureName" aria-live="polite"></p>
+            <p class="wholesale-picture-error" id="wholesalePictureError" role="alert"></p>
+            <p class="wholesale-picture-note" id="wholesalePictureNote">This demo does not upload files. The selected file name is shown for reference; no file is sent.</p>
+          </div>
+
+          <button class="wholesale-submit-button" type="submit">Place Order Request <span aria-hidden="true">→</span></button>
+          <p class="wholesale-form-status" id="wholesaleFormStatus" role="status" aria-live="polite"></p>
+        </form>
+        <p class="wholesale-privacy-note">This demo does not send or store order requests. Sample prices and product availability must be confirmed by our wholesale team.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="store-footer wholesale-footer">
+    <div class="store-footer-benefits">
+      <div><i class="fas fa-shield-heart" aria-hidden="true"></i><span>Genuine &amp; Safe<br>Medicines</span></div>
+      <div><i class="fas fa-award" aria-hidden="true"></i><span>Affordable Prices</span></div>
+      <div><i class="fas fa-truck-fast" aria-hidden="true"></i><span>Fast &amp; Reliable<br>Delivery</span></div>
+      <div><i class="fas fa-headset" aria-hidden="true"></i><span>24/7 Support</span></div>
+    </div>
+    <a href="pharmacy.html" class="store-footer-brand">
+      <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
+  </footer>
+
+  <template id="wholesaleCartExtra">
+    <div data-delivery-summary></div>
+  </template>
+
+  <script src="cart.js"></script>
+  <script src="delivery.js"></script>
+  <script>
+    (function () {
+      const menuToggle = document.getElementById('storeMenuToggle');
+      const storeNav = document.querySelector('.store-nav');
+      const wholesaleCart = window.MistikalCart.init({
+        storeName: 'wholesale',
+        storageKey: 'mistikal_wholesale_cart',
+        minimumQuantity: function (product) { return Number(product.moq); },
+        currency: 'GHS',
+        extraContent: document.getElementById('wholesaleCartExtra')
+      });
+      window.MistikalDelivery.init();
+      const wholesaleMessage = document.getElementById('wholesaleMessage');
+      const pictureInput = document.getElementById('wholesaleOrderListPicture');
+      const pictureName = document.getElementById('wholesalePictureName');
+      const pictureError = document.getElementById('wholesalePictureError');
+      const maxPictureSize = 5 * 1024 * 1024;
+      const allowedPictureExtension = /\.(jpg|jpeg|png|pdf)$/i;
+
+      function updateCartSummary(items, total) {
+        if (items.length === 0) {
+          wholesaleMessage.value = 'Add wholesale products to your cart to prepare an order request.';
+          return;
+        }
+        wholesaleMessage.value = items.map(function (item) {
+          return item.name + ' × ' + item.quantity;
+        }).join('\n') + '\n\nExample total: ' + wholesaleCart.formatMoney(total);
+      }
+
+      window.addEventListener('mistikal-cart-change', function (event) {
+        if (event.detail.storeName === 'wholesale') {
+          updateCartSummary(event.detail.items, event.detail.total);
+        }
+      });
+      updateCartSummary(wholesaleCart.getItems(), wholesaleCart.getTotal());
+
+      function validatePicture() {
+        const file = pictureInput.files[0];
+        pictureName.textContent = file ? 'Selected file: ' + file.name : '';
+        pictureError.textContent = '';
+        pictureInput.setCustomValidity('');
+
+        if (!file) return true;
+        if (file.size > maxPictureSize) {
+          pictureError.textContent = 'The file is too large. Choose a file no larger than 5 MB.';
+        } else if (!allowedPictureExtension.test(file.name)) {
+          pictureError.textContent = 'Unsupported file type. Choose a JPG, JPEG, PNG, or PDF file.';
+        }
+
+        pictureInput.setCustomValidity(pictureError.textContent);
+        return !pictureError.textContent;
+      }
+
+      pictureInput.addEventListener('change', validatePicture);
+
+      document.getElementById('wholesaleUploadPictureLink').addEventListener('click', function () {
+        pictureInput.click();
+      });
+
+      menuToggle.addEventListener('click', function () {
+        const isOpen = storeNav.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      storeNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          storeNav.classList.remove('is-open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.getElementById('downloadCatalogue').addEventListener('click', function () {
+        const rows = Array.from(document.querySelectorAll('[data-wholesale-product]')).map(function (row) {
+          return Array.from(row.querySelectorAll('td')).slice(0, 4).map(function (cell) {
+            return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+          }).join(',');
+        });
+        const csv = [
+          '"Sample catalogue only — confirm current product availability and pricing"',
+          '"Product","Unit","Minimum Order Quantity","Wholesale Price"',
+          ...rows
+        ].join('\r\n');
+        const file = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        const downloadUrl = URL.createObjectURL(file);
+        const downloadLink = document.createElement('a');
+        downloadLink.href = downloadUrl;
+        downloadLink.download = 'mistikal-wholesale-catalogue.csv';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 1000);
+      });
+
+      document.getElementById('wholesaleQuoteForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!validatePicture()) {
+          pictureInput.reportValidity();
+          return;
+        }
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const selectedPicture = pictureInput.files[0];
+        submitOrder({
+          items: wholesaleCart.getItems(),
+          total: wholesaleCart.getTotal(),
+          customer: {
+            name: formData.get('name'),
+            organization: formData.get('organization'),
+            email: formData.get('email'),
+            phone: formData.get('phone')
+          },
+          message: formData.get('message'),
+          pictureName: selectedPicture ? selectedPicture.name : null
+        });
+      });
+
+      function submitOrder(order) {
+        const status = document.getElementById('wholesaleFormStatus');
+        if (order.items.length === 0) {
+          status.textContent = 'Add products to your cart before preparing an order request.';
+          return;
+        }
+        status.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+      }
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          storeNav.classList.remove('is-open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
