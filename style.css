@@ -4538,6 +4538,8 @@ body {
 }
 
 .pharmacy-service-card {
+  display: flex;
+  flex-direction: column;
   min-height: 242px;
   padding: 28px 20px 22px;
   border: 1px solid rgba(17, 53, 87, 0.08);
@@ -4625,10 +4627,48 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  margin-top: auto;
   color: #102c47;
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.pharmacy-service-button {
+  min-height: 44px;
+  align-self: flex-start;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #0b3158;
+  box-shadow: 0 3px 8px rgba(8, 39, 72, 0.18);
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pharmacy-service-button span {
+  display: inline-block;
+  transition: transform 0.18s ease;
+}
+
+.pharmacy-service-card .pharmacy-service-button:hover {
+  transform: translateY(-2px);
+  background: #174874;
+  box-shadow: 0 6px 12px rgba(8, 39, 72, 0.22);
+  color: #fff;
+  text-decoration: none;
+}
+
+.pharmacy-service-button:hover span {
+  transform: translateX(4px);
+}
+
+.pharmacy-service-card .pharmacy-service-button:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
 }
 
 .pharmacy-service-card a:hover {
@@ -4674,6 +4714,12 @@ body {
 
   .pharmacy-service-card p {
     min-height: 0;
+  }
+
+  .pharmacy-service-button {
+    width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
   }
 }
 
@@ -5372,6 +5418,29 @@ body {
   padding: 9px max(30px, calc((100% - 1220px) / 2));
   background: #06264b;
   color: #edf5fc;
+}
+
+.home-workspace-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px max(24px, calc((100% - 1216px) / 2));
+  background: #071e3d;
+}
+
+.home-workspace-footer a {
+  color: #d4dfeb;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.home-workspace-footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.home-workspace-footer a:focus-visible {
+  outline: 2px solid #f4c95d;
+  outline-offset: 3px;
 }
 
 .store-footer-benefits {

@@ -1,0 +1,244 @@
+.mistikal-cart-open {
+  overflow: hidden;
+}
+
+.mistikal-cart-overlay {
+  position: fixed;
+  z-index: 2100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4, 20, 38, 0.62);
+}
+
+.mistikal-cart-overlay[hidden] {
+  display: none;
+}
+
+.mistikal-cart-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  color: #0b2f52;
+  box-shadow: 0 18px 55px rgba(3, 24, 45, 0.3);
+}
+
+.mistikal-cart-panel h2 {
+  margin: 0 44px 18px 0;
+  color: #0b2f52;
+  font-size: 22px;
+}
+
+.mistikal-cart-panel button,
+.mistikal-cart-panel input {
+  font: inherit;
+}
+
+.mistikal-cart-panel button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #c8d6e3;
+  border-radius: 8px;
+  background: #f3f7fb;
+  color: #0b2f52;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mistikal-cart-panel button:hover:not(:disabled) {
+  background: #e4eef7;
+}
+
+.mistikal-cart-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.mistikal-cart-panel :focus-visible,
+.store-cart-button:focus-visible,
+.store-add-button:focus-visible,
+.wholesale-add-to-cart:focus-visible {
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
+}
+
+.mistikal-cart-panel .store-request-button {
+  border: 0;
+  background: #082c53;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mistikal-cart-panel .store-request-button:hover:not(:disabled) {
+  background: #17588c;
+}
+
+.mistikal-cart-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  place-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #edf3f9 !important;
+  color: #0b2f52;
+  font-size: 18px;
+}
+
+.mistikal-cart-empty,
+.mistikal-cart-status,
+.mistikal-cart-storage-status,
+.mistikal-cart-total {
+  color: #334c64;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mistikal-cart-empty {
+  margin: 0 0 16px;
+}
+
+.mistikal-cart-items {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.mistikal-cart-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name remove"
+    "price remove"
+    "controls total";
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 10px;
+}
+
+.mistikal-cart-item-name {
+  grid-area: name;
+  color: #173c5d;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mistikal-cart-unit-price {
+  grid-area: price;
+  color: #466183;
+  font-size: 13px;
+}
+
+.mistikal-cart-quantity-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mistikal-cart-panel .mistikal-cart-quantity-button {
+  width: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.mistikal-cart-quantity-input {
+  box-sizing: border-box;
+  width: 64px;
+  min-height: 38px;
+  padding: 6px;
+  border: 1px solid #b9c9d8;
+  border-radius: 7px;
+  color: #173c5d;
+  text-align: center;
+}
+
+.mistikal-cart-line-total {
+  grid-area: total;
+  color: #173c5d;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mistikal-cart-panel .mistikal-cart-remove {
+  grid-area: remove;
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: #a52c2c;
+}
+
+.mistikal-cart-status {
+  min-height: 1.4em;
+  margin: 8px 0;
+}
+
+.mistikal-cart-storage-status {
+  min-height: 1.4em;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.mistikal-cart-status .mistikal-cart-undo {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  color: #0b2f52;
+  text-decoration: underline;
+}
+
+.mistikal-cart-total {
+  margin: 14px 0;
+  font-weight: 800;
+}
+
+.mistikal-cart-clear {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+  .mistikal-cart-overlay {
+    padding: 12px;
+  }
+
+  .mistikal-cart-panel {
+    padding: 22px 18px;
+  }
+
+  .mistikal-cart-panel h2 {
+    font-size: 20px;
+  }
+
+  .mistikal-cart-item {
+    gap: 8px;
+    padding: 11px;
+  }
+
+  .mistikal-cart-line-total {
+    max-width: 125px;
+  }
+}
