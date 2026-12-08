@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+  <title id="title">Wholesale medical supply warehouse</title>
+  <desc id="desc">Shelves and pallets of Mistikal Pharmacy medical supply cartons in a clean distribution warehouse.</desc>
+  <defs>
+    <linearGradient id="room" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#b6d4e9"/>
+      <stop offset=".48" stop-color="#426986"/>
+      <stop offset="1" stop-color="#122f4a"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#718ba0"/>
+      <stop offset="1" stop-color="#1b344c"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#d8b891"/>
+      <stop offset="1" stop-color="#a77c51"/>
+    </linearGradient>
+    <linearGradient id="boxLight" x1="0" x2="1">
+      <stop stop-color="#ead3b1"/>
+      <stop offset="1" stop-color="#bf9a6f"/>
+    </linearGradient>
+    <pattern id="floorLines" width="100" height="100" patternTransform="skewX(-35)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V100" stroke="#c3d6e4" stroke-opacity=".14" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <path fill="url(#room)" d="M0 0h1000v560H0z"/>
+  <path fill="#d4e1e9" fill-opacity=".72" d="M35 0h162l-95 316H0zM275 0h115L309 290H188zM504 0h100L522 269H419z"/>
+  <path fill="#183b59" fill-opacity=".75" d="M0 45h1000v24H0zM0 190h1000v22H0zM0 340h1000v25H0z"/>
+  <g fill="#e1eaf0" fill-opacity=".38">
+    <path d="M76 0h19v365H76zM322 0h17v365h-17zM559 0h17v365h-17zM798 0h18v365h-18z"/>
+  </g>
+  <g fill="#193953" opacity=".8">
+    <path d="M0 66h1000v13H0zM0 207h1000v13H0zM0 358h1000v14H0z"/>
+  </g>
+  <g fill="#d0deea" opacity=".65">
+    <path d="M86 80h90v94H86zM340 80h91v94h-91zM575 80h92v94h-92zM817 80h94v94h-94z"/>
+    <path d="M70 222h117v113H70zM322 222h117v113H322zM561 222h117v113H561zM808 222h118v113H808z"/>
+  </g>
+  <path fill="url(#floor)" d="M0 372h1000v188H0z"/>
+  <path fill="url(#floorLines)" d="M0 372h1000v188H0z"/>
+  <path fill="#b9c9d5" fill-opacity=".3" d="M0 386h1000v3H0z"/>
+  <g opacity=".42" fill="#122d46">
+    <ellipse cx="712" cy="493" rx="211" ry="25"/>
+    <ellipse cx="259" cy="489" rx="145" ry="20"/>
+  </g>
+  <g stroke="#654b35" stroke-width="7" stroke-linejoin="round">
+    <path fill="#b58a5d" d="M534 417h388v26H534z"/>
+    <path fill="#c19464" d="M562 444h341v18H562z"/>
+    <path fill="#a87e54" d="M583 462h25v39h-25zM856 462h25v39h-25z"/>
+  </g>
+  <g stroke="#8c6947" stroke-width="3">
+    <path fill="url(#boxLight)" d="M560 298h146v118H560z"/>
+    <path fill="#c39b70" d="M706 314h139v102H706z"/>
+    <path fill="url(#box)" d="M845 321h75v95h-75z"/>
+    <path fill="#dfc29d" d="M591 194h125v100H591z"/>
+    <path fill="url(#boxLight)" d="M716 220h119v94H716z"/>
+    <path fill="#c59b6c" d="M835 235h102v86H835z"/>
+    <path fill="#d7b58b" d="M637 116h100v76H637z"/>
+    <path fill="#c49a6c" d="M737 133h93v87h-93z"/>
+  </g>
+  <g fill="#0b3154" font-family="Arial, sans-serif" font-weight="700">
+    <text x="579" y="350" font-size="16">MISTIKAL</text>
+    <text x="579" y="369" font-size="11">PHARMACY</text>
+    <text x="738" y="358" font-size="14">MISTIKAL</text>
+    <text x="738" y="375" font-size="10">PHARMACY</text>
+    <text x="605" y="242" font-size="13">MISTIKAL</text>
+    <text x="605" y="257" font-size="9">PHARMACY</text>
+    <text x="750" y="272" font-size="13">MISTIKAL</text>
+    <text x="750" y="287" font-size="9">PHARMACY</text>
+    <text x="654" y="151" font-size="12">MISTIKAL</text>
+    <text x="654" y="165" font-size="8">PHARMACY</text>
+  </g>
+  <g fill="none" stroke="#0b3154" stroke-width="4" opacity=".95">
+    <path d="M568 337l12-14 12 14-12 14zM725 345l11-13 11 13-11 13zM597 239l9-10 9 10-9 10zM742 267l9-10 9 10-9 10zM643 147l8-9 8 9-8 9z"/>
+  </g>
+  <g stroke="#263f53" stroke-width="5">
+    <path fill="#d0a578" d="M132 367h264v94H132z"/>
+    <path fill="#e0c29b" d="M155 293h216v74H155z"/>
+    <path fill="#bd9266" d="M170 220h187v73H170z"/>
+  </g>
+  <g fill="#123653" font-family="Arial, sans-serif" font-size="12" font-weight="700">
+    <text x="207" y="337">MEDICAL SUPPLIES</text>
+    <text x="218" y="263">MISTIKAL PHARMACY</text>
+    <text x="198" y="416">BULK ORDER</text>
+  </g>
+  <g fill="#e7f2fa" opacity=".7">
+    <path d="M481 441h2v67h-2zM494 439h2v75h-2zM941 395h2v80h-2z"/>
+  </g>
+  <path fill="#e5f1f8" fill-opacity=".1" d="M0 0h1000v560H0z"/>
+</svg>

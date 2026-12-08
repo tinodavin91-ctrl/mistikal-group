@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="globeGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#f8fbff"/>
+      <stop offset="55%" stop-color="#d5e0ec"/>
+      <stop offset="100%" stop-color="#9cb0c9"/>
+    </radialGradient>
+    <linearGradient id="swoosh" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#082144"/>
+      <stop offset="55%" stop-color="#19467c"/>
+      <stop offset="100%" stop-color="#65a8d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#ffffff"/>
+  <circle cx="32" cy="32" r="24" fill="url(#globeGrad)" stroke="#b3c3d6" stroke-width="1"/>
+  <ellipse cx="32" cy="32" rx="13" ry="24" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.65"/>
+  <ellipse cx="32" cy="32" rx="24" ry="9.5" fill="none" stroke="#8ea4be" stroke-width="0.9" opacity="0.65"/>
+  <path d="M5 42 C13 24, 34 12, 59 16 C43 21, 22 33, 10 49 Z" fill="url(#swoosh)" opacity="0.92"/>
+  <path d="M12 46 21 18 32 33 43 18 52 46" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="8.5"/>
+  <path d="M12 46 21 18 32 33 43 18 52 46" fill="none" stroke="#0b2c59" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+</svg>
