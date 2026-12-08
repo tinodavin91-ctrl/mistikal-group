@@ -123,21 +123,12 @@ body.retail-modal-open {
   margin-bottom: 16px;
 }
 
-.retail-delivery-summary {
-  margin: 2px 0 16px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #f3f7fb;
-}
-
-.retail-delivery-summary h3,
 .retail-order-dialog h3 {
   margin: 0 0 8px;
   color: #0b2f52;
   font-size: 15px;
 }
 
-.retail-delivery-summary p,
 .retail-order-dialog p {
   color: #334c64;
   font-size: 13px;
@@ -145,7 +136,6 @@ body.retail-modal-open {
   overflow-wrap: anywhere;
 }
 
-.retail-delivery-summary #deliverySummaryText,
 .retail-order-dialog #orderSummaryDelivery {
   margin-bottom: 12px;
   white-space: pre-line;
@@ -155,44 +145,10 @@ body.retail-modal-open {
   min-height: 46px;
 }
 
-.retail-delivery-dialog,
 .retail-order-dialog {
   width: min(100%, 520px);
 }
 
-#deliveryForm label {
-  display: block;
-  margin: 12px 0 5px;
-  color: #173c5d;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-#deliveryForm input,
-#deliveryForm textarea {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #b9c9d8;
-  border-radius: 8px;
-  background: #fff;
-  color: #173c5d;
-}
-
-#deliveryForm textarea {
-  min-height: 72px;
-  resize: vertical;
-}
-
-#useCurrentLocation {
-  margin-top: 14px;
-}
-
-#deliveryLocationStatus,
-#deliveryFormStatus,
-#deliveryStorageStatus,
 #basketStatus,
 #orderStatus {
   min-height: 1.4em;
@@ -200,17 +156,6 @@ body.retail-modal-open {
   color: #285d38;
   font-size: 13px;
   line-height: 1.4;
-}
-
-.retail-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.retail-dialog-actions button {
-  flex: 1 1 130px;
 }
 
 .retail-order-dialog ul {
