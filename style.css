@@ -5822,3 +5822,36 @@ body {
     text-align: center;
   }
 }
+
+.hub-item {
+  text-decoration: none;
+}
+
+.hub-item:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid #f4c95d;
+  outline-offset: 3px;
+}
+
+.hub-wedge-link {
+  cursor: pointer;
+}
+
+.hub-wedge-link:focus-visible {
+  outline: none;
+}
+
+.hub-wedge-link:focus-visible .hub-wedge {
+  stroke: #f4c95d;
+  stroke-width: 4;
+}
+
+.pillar-card-link:focus-visible {
+  outline: 3px solid #d79624;
+  outline-offset: 4px;
+}
+
+.pillar-placeholder-actions a:focus-visible {
+  outline: 3px solid #d79624;
+  outline-offset: 3px;
+}
