@@ -425,6 +425,7 @@
 
     document.addEventListener('keydown', function (event) {
       if (overlay.hidden) return;
+      if (document.querySelector('.retail-delivery-overlay:not([hidden]), .retail-order-overlay:not([hidden])')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         close(true);

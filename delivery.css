@@ -12,6 +12,11 @@ body.mistikal-delivery-open {
   background: rgba(4, 20, 38, 0.62);
 }
 
+body .store-cart-overlay.retail-delivery-overlay,
+body .store-cart-overlay.retail-order-overlay {
+  z-index: 2200;
+}
+
 .retail-delivery-overlay[hidden] {
   display: none;
 }

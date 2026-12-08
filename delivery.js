@@ -111,32 +111,36 @@
 
     function renderSummary() {
       summaryTargets.forEach(function (target) {
-        target.replaceChildren();
-        const section = document.createElement('section');
-        section.className = 'retail-delivery-summary';
-        section.setAttribute('aria-labelledby', 'deliverySummaryTitle');
+        let section = target.querySelector('.retail-delivery-summary');
+        if (!section) {
+          section = document.createElement('section');
+          section.className = 'retail-delivery-summary';
+          section.setAttribute('aria-labelledby', 'deliverySummaryTitle');
 
-        const heading = document.createElement('h3');
-        heading.id = 'deliverySummaryTitle';
-        heading.textContent = 'Delivery details';
+          const heading = document.createElement('h3');
+          heading.id = 'deliverySummaryTitle';
+          heading.textContent = 'Delivery details';
 
-        const text = document.createElement('p');
-        text.className = 'delivery-summary-text';
-        text.textContent = savedDetails ? formatSummary(savedDetails) : 'No delivery details saved.';
+          const text = document.createElement('p');
+          text.className = 'delivery-summary-text';
 
-        const storageStatus = document.createElement('p');
-        storageStatus.className = 'delivery-storage-status';
-        storageStatus.setAttribute('role', 'status');
-        storageStatus.setAttribute('aria-live', 'polite');
-        storageStatus.textContent = storageStatusMessage;
+          const storageStatus = document.createElement('p');
+          storageStatus.className = 'delivery-storage-status';
+          storageStatus.setAttribute('role', 'status');
+          storageStatus.setAttribute('aria-live', 'polite');
 
-        const editButton = document.createElement('button');
-        editButton.type = 'button';
-        editButton.dataset.deliveryOpen = '';
-        editButton.textContent = savedDetails ? 'Edit delivery details' : 'Add delivery details';
+          const editButton = document.createElement('button');
+          editButton.type = 'button';
+          editButton.dataset.deliveryOpen = '';
+          section.append(heading, text, storageStatus, editButton);
+          target.appendChild(section);
+        }
 
-        section.append(heading, text, storageStatus, editButton);
-        target.appendChild(section);
+        section.querySelector('.delivery-summary-text').textContent =
+          savedDetails ? formatSummary(savedDetails) : 'No delivery details saved.';
+        section.querySelector('.delivery-storage-status').textContent = storageStatusMessage;
+        section.querySelector('[data-delivery-open]').textContent =
+          savedDetails ? 'Edit delivery details' : 'Add delivery details';
       });
     }
 
