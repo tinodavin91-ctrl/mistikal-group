@@ -61,6 +61,18 @@
   opacity: 0.55;
 }
 
+.mistikal-cart-panel .store-request-button {
+  border: 0;
+  background: #082c53;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mistikal-cart-panel .store-request-button:hover:not(:disabled) {
+  background: #17588c;
+}
+
 .mistikal-cart-close {
   position: absolute;
   top: 14px;

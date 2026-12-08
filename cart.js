@@ -78,6 +78,7 @@
     if (config.extraContent && config.extraContent.content) {
       extra.appendChild(config.extraContent.content.cloneNode(true));
     }
+    const requestButtons = Array.from(extra.querySelectorAll('[data-cart-request]'));
 
     panel.append(closeButton, title, emptyMessage, list, status, storageStatus, total, clearButton, extra);
     overlay.appendChild(panel);
@@ -117,6 +118,9 @@
       });
       openButtons.forEach(function (button) {
         button.setAttribute('aria-label', 'Open ' + config.storeName + ' cart, ' + count + (count === 1 ? ' item' : ' items'));
+      });
+      requestButtons.forEach(function (button) {
+        button.disabled = items.length === 0;
       });
 
       items.forEach(function (item) {
