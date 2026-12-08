@@ -21,6 +21,8 @@
     }
 
     const items = [];
+    let undoRecord = null;
+    let undoTimeout = null;
     const overlay = document.createElement('div');
     overlay.className = 'mistikal-cart-overlay';
     overlay.hidden = true;
@@ -105,20 +107,113 @@
       items.forEach(function (item) {
         const row = document.createElement('li');
         row.className = 'mistikal-cart-item';
+        row.dataset.itemId = item.id;
+
         const name = document.createElement('span');
         name.className = 'mistikal-cart-item-name';
         name.textContent = item.name;
-        const quantity = document.createElement('span');
-        quantity.className = 'mistikal-cart-item-quantity';
-        quantity.textContent = 'Quantity: ' + item.quantity;
-        row.append(name, quantity);
+
+        const unitPrice = document.createElement('span');
+        unitPrice.className = 'mistikal-cart-unit-price';
+        unitPrice.textContent = item.unitPrice === null ? 'Price on request' : formatMoney(item.unitPrice) + ' each';
+
+        const controls = document.createElement('div');
+        controls.className = 'mistikal-cart-quantity-controls';
+
+        const decrease = document.createElement('button');
+        decrease.type = 'button';
+        decrease.className = 'mistikal-cart-quantity-button';
+        decrease.textContent = '−';
+        decrease.setAttribute('aria-label', 'Decrease quantity for ' + item.name);
+        decrease.dataset.cartAction = 'decrease';
+        decrease.dataset.itemId = item.id;
+        decrease.disabled = item.quantity <= minimumFor(item);
+
+        const quantity = document.createElement('input');
+        quantity.className = 'mistikal-cart-quantity-input';
+        quantity.type = 'number';
+        quantity.inputMode = 'numeric';
+        quantity.min = String(minimumFor(item));
+        quantity.max = '999';
+        quantity.step = '1';
+        quantity.value = String(item.quantity);
+        quantity.setAttribute('aria-label', 'Quantity for ' + item.name);
+        quantity.dataset.itemId = item.id;
+
+        const increase = document.createElement('button');
+        increase.type = 'button';
+        increase.className = 'mistikal-cart-quantity-button';
+        increase.textContent = '+';
+        increase.setAttribute('aria-label', 'Increase quantity for ' + item.name);
+        increase.dataset.cartAction = 'increase';
+        increase.dataset.itemId = item.id;
+        increase.disabled = item.quantity >= 999;
+
+        controls.append(decrease, quantity, increase);
+
+        const lineTotal = document.createElement('span');
+        lineTotal.className = 'mistikal-cart-line-total';
+        lineTotal.textContent = item.unitPrice === null
+          ? 'Line total: Price on request'
+          : 'Line total: ' + formatMoney(item.unitPrice * item.quantity);
+
+        const remove = document.createElement('button');
+        remove.className = 'mistikal-cart-remove';
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + item.name + ' from cart');
+        remove.dataset.cartAction = 'remove';
+        remove.dataset.itemId = item.id;
+        remove.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i>';
+
+        row.append(name, unitPrice, controls, lineTotal, remove);
         list.appendChild(row);
       });
 
       const knownTotal = items.reduce(function (sum, item) {
         return item.unitPrice === null ? sum : sum + item.unitPrice * item.quantity;
       }, 0);
-      total.textContent = 'Cart total: ' + formatMoney(knownTotal);
+      total.textContent = items.some(function (item) { return item.unitPrice === null; })
+        ? 'Cart total: Price on request'
+        : 'Cart total: ' + formatMoney(knownTotal);
+    }
+
+    function clearUndoTimeout() {
+      if (undoTimeout !== null) {
+        global.clearTimeout(undoTimeout);
+        undoTimeout = null;
+      }
+    }
+
+    function restoreRemovedItem() {
+      if (!undoRecord) return;
+      const currentItem = items.find(function (item) { return item.id === undoRecord.item.id; });
+      if (currentItem) {
+        currentItem.quantity = boundedQuantity(currentItem, currentItem.quantity + undoRecord.item.quantity);
+      } else {
+        items.splice(Math.min(undoRecord.index, items.length), 0, undoRecord.item);
+      }
+      undoRecord = null;
+      clearUndoTimeout();
+      status.textContent = 'Item restored to cart.';
+      render();
+    }
+
+    function showUndo(item, index) {
+      clearUndoTimeout();
+      undoRecord = { item: item, index: index };
+      status.replaceChildren(document.createTextNode('Item removed. '));
+      const undoButton = document.createElement('button');
+      undoButton.type = 'button';
+      undoButton.className = 'mistikal-cart-undo';
+      undoButton.textContent = 'Undo';
+      undoButton.addEventListener('click', restoreRemovedItem);
+      status.appendChild(undoButton);
+      undoButton.focus();
+      undoTimeout = global.setTimeout(function () {
+        undoRecord = null;
+        undoTimeout = null;
+        status.textContent = '';
+      }, 5000);
     }
 
     function addItem(product, quantity) {
@@ -192,6 +287,44 @@
     closeButton.addEventListener('click', function () { close(true); });
     overlay.addEventListener('click', function (event) {
       if (event.target === overlay) close(true);
+    });
+
+    list.addEventListener('click', function (event) {
+      const button = event.target.closest('button[data-cart-action]');
+      if (!button) return;
+
+      const itemIndex = items.findIndex(function (item) { return item.id === button.dataset.itemId; });
+      if (itemIndex < 0) return;
+      const item = items[itemIndex];
+
+      if (button.dataset.cartAction === 'increase') {
+        item.quantity = boundedQuantity(item, item.quantity + 1);
+        render();
+      } else if (button.dataset.cartAction === 'decrease') {
+        item.quantity = boundedQuantity(item, item.quantity - 1);
+        render();
+      } else if (button.dataset.cartAction === 'remove') {
+        items.splice(itemIndex, 1);
+        render();
+        showUndo(item, itemIndex);
+      }
+    });
+
+    list.addEventListener('change', function (event) {
+      const input = event.target.closest('.mistikal-cart-quantity-input');
+      if (!input) return;
+      const item = items.find(function (entry) { return entry.id === input.dataset.itemId; });
+      if (!item) return;
+      item.quantity = boundedQuantity(item, input.value);
+      render();
+    });
+
+    clearButton.addEventListener('click', function () {
+      items.length = 0;
+      undoRecord = null;
+      clearUndoTimeout();
+      status.textContent = '';
+      render();
     });
 
     document.addEventListener('click', function (event) {
