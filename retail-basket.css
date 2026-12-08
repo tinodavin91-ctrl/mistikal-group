@@ -1,0 +1,257 @@
+body.retail-modal-open {
+  overflow: hidden;
+}
+
+.store-cart-panel {
+  box-sizing: border-box;
+  max-height: min(90vh, 780px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.store-cart-panel button,
+.store-cart-panel input,
+.store-cart-panel textarea {
+  font: inherit;
+}
+
+.store-cart-panel button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #c8d6e3;
+  border-radius: 8px;
+  background: #f3f7fb;
+  color: #0b2f52;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.store-cart-panel button:hover:not(:disabled) {
+  background: #e4eef7;
+}
+
+.store-cart-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.store-cart-panel :focus-visible {
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
+}
+
+.store-cart-panel .store-cart-close {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #edf3f9;
+  color: #0b2f52;
+}
+
+.store-cart-panel .store-request-button,
+.retail-dialog-actions #submitOrderRequest {
+  border: 0;
+  background: #082c53;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.store-cart-panel .store-request-button:hover:not(:disabled),
+.retail-dialog-actions #submitOrderRequest:hover:not(:disabled) {
+  background: #17588c;
+}
+
+.retail-basket-items {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.retail-basket-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dce5ed;
+  border-radius: 10px;
+}
+
+.retail-basket-item-name {
+  min-width: 0;
+  color: #173c5d;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.retail-basket-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.store-cart-panel .retail-basket-quantity-button {
+  width: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.retail-basket-quantity {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.store-cart-panel .retail-basket-remove {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: #a52c2c;
+}
+
+.store-cart-panel .retail-basket-clear {
+  margin-bottom: 16px;
+}
+
+.retail-delivery-summary {
+  margin: 2px 0 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f3f7fb;
+}
+
+.retail-delivery-summary h3,
+.retail-order-dialog h3 {
+  margin: 0 0 8px;
+  color: #0b2f52;
+  font-size: 15px;
+}
+
+.retail-delivery-summary p,
+.retail-order-dialog p {
+  color: #334c64;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.retail-delivery-summary #deliverySummaryText,
+.retail-order-dialog #orderSummaryDelivery {
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.store-cart-panel .store-request-button {
+  min-height: 46px;
+}
+
+.retail-delivery-dialog,
+.retail-order-dialog {
+  width: min(100%, 520px);
+}
+
+#deliveryForm label {
+  display: block;
+  margin: 12px 0 5px;
+  color: #173c5d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#deliveryForm input,
+#deliveryForm textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #b9c9d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #173c5d;
+}
+
+#deliveryForm textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+#useCurrentLocation {
+  margin-top: 14px;
+}
+
+#deliveryLocationStatus,
+#deliveryFormStatus,
+#deliveryStorageStatus,
+#basketStatus,
+#orderStatus {
+  min-height: 1.4em;
+  margin: 8px 0;
+  color: #285d38;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.retail-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.retail-dialog-actions button {
+  flex: 1 1 130px;
+}
+
+.retail-order-dialog ul {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  color: #334c64;
+  line-height: 1.6;
+}
+
+.retail-order-dialog > section {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f3f7fb;
+}
+
+@media (max-width: 480px) {
+  .store-cart-overlay {
+    padding: 12px;
+  }
+
+  .store-cart-panel {
+    padding: 22px 18px;
+  }
+
+  .store-cart-panel h2 {
+    padding-right: 28px;
+  }
+
+  .retail-basket-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+  }
+
+  .retail-basket-item-controls {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .retail-basket-remove {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
