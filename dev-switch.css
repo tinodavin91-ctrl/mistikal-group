@@ -1,0 +1,63 @@
+.dev-switch-button { /* DEV-SWITCH: remove before launch */
+  position: fixed; /* DEV-SWITCH: remove before launch */
+  right: max(12px, env(safe-area-inset-right)); /* DEV-SWITCH: remove before launch */
+  bottom: max(12px, env(safe-area-inset-bottom)); /* DEV-SWITCH: remove before launch */
+  z-index: 1900; /* DEV-SWITCH: remove before launch */
+  display: inline-flex; /* DEV-SWITCH: remove before launch */
+  align-items: center; /* DEV-SWITCH: remove before launch */
+  justify-content: center; /* DEV-SWITCH: remove before launch */
+  max-width: calc(100vw - 24px); /* DEV-SWITCH: remove before launch */
+  min-height: 42px; /* DEV-SWITCH: remove before launch */
+  padding: 9px 14px; /* DEV-SWITCH: remove before launch */
+  border: 1px solid rgba(255, 255, 255, 0.3); /* DEV-SWITCH: remove before launch */
+  border-radius: 999px; /* DEV-SWITCH: remove before launch */
+  background: #0b3158; /* DEV-SWITCH: remove before launch */
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.22); /* DEV-SWITCH: remove before launch */
+  color: #fff; /* DEV-SWITCH: remove before launch */
+  font: inherit; /* DEV-SWITCH: remove before launch */
+  font-size: 13px; /* DEV-SWITCH: remove before launch */
+  font-weight: 700; /* DEV-SWITCH: remove before launch */
+  line-height: 1.2; /* DEV-SWITCH: remove before launch */
+  cursor: pointer; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-button:hover { /* DEV-SWITCH: remove before launch */
+  background: #174b7d; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-button:focus-visible, /* DEV-SWITCH: remove before launch */
+.dev-switch-option:focus-visible { /* DEV-SWITCH: remove before launch */
+  outline: 3px solid #f4c95d; /* DEV-SWITCH: remove before launch */
+  outline-offset: 3px; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-menu { /* DEV-SWITCH: remove before launch */
+  position: fixed; /* DEV-SWITCH: remove before launch */
+  right: max(12px, env(safe-area-inset-right)); /* DEV-SWITCH: remove before launch */
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 50px); /* DEV-SWITCH: remove before launch */
+  z-index: 1900; /* DEV-SWITCH: remove before launch */
+  width: min(220px, calc(100vw - 24px)); /* DEV-SWITCH: remove before launch */
+  padding: 6px; /* DEV-SWITCH: remove before launch */
+  border: 1px solid #d5deea; /* DEV-SWITCH: remove before launch */
+  border-radius: 12px; /* DEV-SWITCH: remove before launch */
+  background: #fff; /* DEV-SWITCH: remove before launch */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-menu[hidden] { /* DEV-SWITCH: remove before launch */
+  display: none !important; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-option { /* DEV-SWITCH: remove before launch */
+  display: block; /* DEV-SWITCH: remove before launch */
+  width: 100%; /* DEV-SWITCH: remove before launch */
+  min-height: 40px; /* DEV-SWITCH: remove before launch */
+  padding: 9px 11px; /* DEV-SWITCH: remove before launch */
+  border: 0; /* DEV-SWITCH: remove before launch */
+  border-radius: 8px; /* DEV-SWITCH: remove before launch */
+  background: transparent; /* DEV-SWITCH: remove before launch */
+  color: #102c47; /* DEV-SWITCH: remove before launch */
+  font: inherit; /* DEV-SWITCH: remove before launch */
+  font-size: 13px; /* DEV-SWITCH: remove before launch */
+  font-weight: 600; /* DEV-SWITCH: remove before launch */
+  text-align: left; /* DEV-SWITCH: remove before launch */
+  cursor: pointer; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.dev-switch-option:hover { /* DEV-SWITCH: remove before launch */
+  background: #eef4fa; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
