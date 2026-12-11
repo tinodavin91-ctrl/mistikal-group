@@ -1541,3 +1541,281 @@
     gap: 4px;
   }
 }
+
+.lab-preview-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: #eaf5fc;
+  color: #355d7d;
+  font-size: 11px;
+}
+
+.lab-preview-note i {
+  color: #2879ae;
+}
+
+.lab-online {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.lab-online.is-offline {
+  background: #6d7b89;
+}
+
+.lab-notification-wrap {
+  position: relative;
+}
+
+.lab-notification-panel {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(280px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid #dce5ee;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 45, 75, 0.16);
+  color: #24425e;
+}
+
+.lab-notification-panel[hidden] {
+  display: none;
+}
+
+.lab-notification-panel strong {
+  font-size: 13px;
+}
+
+.lab-notification-panel p {
+  margin: 7px 0 12px;
+  color: #687f94;
+  font-size: 11px;
+}
+
+.lab-notification-panel button,
+.lab-primary-button,
+.lab-detail-action,
+.lab-record-action {
+  border: 0;
+  border-radius: 6px;
+  background: #14598f;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lab-notification-panel button,
+.lab-primary-button,
+.lab-detail-action {
+  min-height: 34px;
+  padding: 8px 11px;
+}
+
+.lab-record-action {
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.lab-notification-panel button:hover,
+.lab-primary-button:hover,
+.lab-detail-action:hover,
+.lab-record-action:hover {
+  background: #0c416d;
+}
+
+.lab-table-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-filter-label,
+.lab-report-range {
+  display: grid;
+  gap: 4px;
+  color: #60758b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lab-filter-label select,
+.lab-report-range select {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid #dbe4ec;
+  border-radius: 7px;
+  background: #fff;
+  color: #173753;
+  font: inherit;
+  font-size: 11px;
+}
+
+.lab-detail-panel {
+  margin-top: 13px;
+  padding: 13px;
+  border: 1px solid #dce6ef;
+  border-radius: 8px;
+  background: #f9fcfe;
+}
+
+.lab-detail-panel[hidden] {
+  display: none;
+}
+
+.lab-detail-panel h3 {
+  margin: 0;
+  color: #173a5d;
+  font-size: 14px;
+}
+
+.lab-detail-panel > p {
+  margin: 5px 0 10px;
+  color: #6e8295;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lab-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 10px 0;
+}
+
+.lab-detail-grid div {
+  display: grid;
+  gap: 3px;
+}
+
+.lab-detail-grid dt {
+  color: #718398;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lab-detail-grid dd {
+  margin: 0;
+  color: #294762;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lab-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.lab-detail-action.is-secondary {
+  border: 1px solid #cbd9e5;
+  background: #fff;
+  color: #315d82;
+}
+
+.lab-detail-action.is-secondary:hover {
+  background: #edf5fa;
+}
+
+.lab-data-table tr.is-selected td {
+  background: #eff7fc;
+}
+
+.lab-toggle {
+  min-width: 48px;
+  padding: 5px 9px;
+  border: 1px solid #b9d8e9;
+  border-radius: 20px;
+  background: #e8f5fb;
+  color: #1762a1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lab-toggle[aria-pressed="false"] {
+  border-color: #d7dfe6;
+  background: #f0f3f6;
+  color: #758596;
+}
+
+.lab-settings-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.lab-settings-actions p {
+  margin: 0;
+  color: #718398;
+  font-size: 10px;
+}
+
+.lab-toast {
+  position: fixed;
+  z-index: 12;
+  right: 20px;
+  bottom: 20px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 11px 15px;
+  border-radius: 8px;
+  background: #0b3158;
+  box-shadow: 0 5px 18px rgba(8, 36, 64, 0.22);
+  color: #fff;
+  font-size: 12px;
+}
+
+.lab-toast[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .lab-preview-note {
+    padding: 8px 12px;
+  }
+
+  .lab-table-controls {
+    width: 100%;
+  }
+
+  .lab-table-controls .lab-search {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  .lab-filter-label select {
+    max-width: 140px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lab-table-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lab-filter-label select {
+    max-width: none;
+    width: 100%;
+  }
+
+  .lab-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-toast {
+    right: 12px;
+    bottom: 12px;
+  }
+}

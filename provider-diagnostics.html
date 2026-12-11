@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Illustrative provider dashboard for Mistikal Diagnostics.">
+  <meta name="description" content="Interactive sample workspace for Mistikal Diagnostics providers.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <title>Diagnostics Provider Dashboard | Mistikal Group</title>
 
@@ -21,7 +21,7 @@
     </a>
     <nav class="lab-side-nav">
       <a class="is-current" href="#dashboard" aria-current="page"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
-      <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span><b>12</b></a>
+      <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span><b id="labPendingCount">1</b></a>
       <a href="#prescriptions"><i class="fas fa-prescription" aria-hidden="true"></i><span>Prescriptions</span></a>
       <a href="#sample-tracking"><i class="fas fa-vial" aria-hidden="true"></i><span>Sample Tracking</span></a>
       <a href="#results-management"><i class="fas fa-file-medical" aria-hidden="true"></i><span>Results Management</span></a>
@@ -41,6 +41,10 @@
   </aside>
 
   <div class="lab-app">
+    <div class="lab-preview-note" role="note">
+      <i class="fas fa-circle-info" aria-hidden="true"></i>
+      <span>Interactive preview with sample data. Actions reset when you refresh; nothing is saved or sent.</span>
+    </div>
     <header class="lab-topbar">
       <div class="lab-user">
         <span class="lab-avatar" aria-hidden="true"><i class="fas fa-user-doctor"></i></span>
@@ -50,13 +54,20 @@
         </div>
       </div>
       <div class="lab-top-actions">
-        <span class="lab-online"><i></i> Online</span>
+        <button class="lab-online" id="labOnlineToggle" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Online</span></button>
         <span class="lab-sample-badge">Sample data</span>
         <span class="lab-date"><i class="far fa-calendar"></i><time id="todayDate">Sample date</time></span>
         <span class="lab-date"><i class="far fa-clock"></i><time id="currentTime">--:--</time></span>
-        <button class="lab-icon-button" type="button" aria-label="Notifications, 5 unread">
-          <i class="far fa-bell"></i><b>5</b>
-        </button>
+        <div class="lab-notification-wrap">
+          <button class="lab-icon-button" id="labNotificationsButton" type="button" aria-label="View pending sample orders" aria-expanded="false" aria-controls="labNotifications">
+            <i class="far fa-bell" aria-hidden="true"></i><b id="labNotificationCount">1</b>
+          </button>
+          <div class="lab-notification-panel" id="labNotifications" hidden>
+            <strong>Sample notifications</strong>
+            <p id="labNotificationMessage">1 sample order is awaiting action.</p>
+            <button type="button" id="labReviewPending">Review pending orders</button>
+          </div>
+        </div>
         <a class="lab-logout" href="business/index.html"><i class="fas fa-arrow-right-from-bracket"></i> Workspace</a>
       </div>
     </header>
@@ -318,7 +329,7 @@
       </section>
 
       <section class="lab-page" data-page="reports" data-title="Reports &amp; Analytics" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">LAB INSIGHTS</p><h1>Reports &amp; Analytics</h1><p>Sample operational summaries for the current reporting period.</p></div><span class="lab-sample-badge">Sample data</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">LAB INSIGHTS</p><h1>Reports &amp; Analytics</h1><p>Sample operational summaries for the current reporting period.</p></div><label class="lab-report-range">Report period<select id="labReportRange" aria-label="Select report period"><option value="week">This week</option><option value="today">Today</option></select></label></div>
         <div class="lab-page-stat-grid">
           <article class="lab-page-stat"><span>Orders this week</span><strong>286</strong></article>
           <article class="lab-page-stat"><span>Tests completed</span><strong>254</strong></article>
@@ -336,7 +347,7 @@
         <div class="lab-page-heading"><div><p class="lab-eyebrow">WORKSPACE PREFERENCES</p><h1>Settings</h1><p>Review sample workspace and notification preferences.</p></div><span class="lab-sample-badge">Sample data</span></div>
         <div class="lab-page-columns">
           <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Laboratory profile</h2><p>Example account details for display only.</p></div></div><dl class="lab-settings-list"><div><dt>Laboratory</dt><dd>Sample Diagnostics Lab</dd></div><div><dt>Workspace role</dt><dd>Laboratory administrator</dd></div><div><dt>Primary branch</dt><dd>Accra · sample location</dd></div><div><dt>Account status</dt><dd><span class="lab-status is-completed">Preview workspace</span></dd></div></dl></section>
-          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Notifications</h2><p>These preferences are not saved.</p></div></div><ul class="lab-preference-list"><li><span><strong>Order updates</strong><small>Sample alert preference</small></span><b>On</b></li><li><span><strong>Result review reminders</strong><small>Sample alert preference</small></span><b>On</b></li><li><span><strong>Inventory alerts</strong><small>Sample alert preference</small></span><b>Off</b></li></ul><p class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Workspace changes reset when you refresh this page.</p></section>
+          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Notifications</h2><p>Toggle a preference to preview the setting.</p></div></div><ul class="lab-preference-list"><li><span><strong>Order updates</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="true">On</button></li><li><span><strong>Result review reminders</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="true">On</button></li><li><span><strong>Inventory alerts</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="false">Off</button></li></ul><div class="lab-settings-actions"><button class="lab-primary-button" id="labSaveSettings" type="button">Save preview settings</button><p id="labSettingsFeedback" role="status" aria-live="polite">Changes are only a preview and reset on refresh.</p></div></section>
         </div>
       </section>
 
@@ -350,6 +361,7 @@
       </section>
     </main>
   </div>
+  <div class="lab-toast" id="labToast" role="status" aria-live="polite" hidden></div>
   <script>
     (function () {
       const date = document.getElementById('todayDate');
@@ -417,5 +429,6 @@
       });
     }());
   </script>
+  <script src="provider-diagnostics.js"></script>
 </body>
 </html>
