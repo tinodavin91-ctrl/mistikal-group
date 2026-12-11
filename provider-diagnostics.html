@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Illustrative provider dashboard for Mistikal Diagnostics.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Diagnostics Provider Dashboard | Mistikal Group</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="provider-diagnostics.css">
+</head>
+<body class="lab-dashboard">
+  <aside class="lab-sidebar" aria-label="Diagnostics workspace navigation">
+    <a class="lab-logo" href="provider-portal.html" aria-label="Mistikal Group provider workspace">
+      <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
+    <nav class="lab-side-nav">
+      <a class="is-current" href="#dashboard" aria-current="page"><i class="fas fa-house"></i><span>Dashboard</span></a>
+      <a href="#orders"><i class="fas fa-clipboard-list"></i><span>Lab Orders</span><b>12</b></a>
+      <a href="#quick-actions"><i class="fas fa-prescription"></i><span>Prescriptions</span></a>
+      <a href="#workflow"><i class="fas fa-vial"></i><span>Sample Tracking</span></a>
+      <a href="#orders"><i class="fas fa-file-medical"></i><span>Results Management</span></a>
+      <a href="#recent-activities"><i class="fas fa-users"></i><span>Patient Records</span></a>
+      <a href="#quick-actions"><i class="fas fa-book-medical"></i><span>Test Catalogue</span></a>
+      <a href="#quick-actions"><i class="fas fa-boxes-stacked"></i><span>Inventory &amp; Reagents</span></a>
+      <a href="#performance"><i class="fas fa-shield-heart"></i><span>Quality Control</span></a>
+      <a href="#performance"><i class="fas fa-chart-column"></i><span>Reports &amp; Analytics</span></a>
+      <a href="#help-support"><i class="fas fa-gear"></i><span>Settings</span></a>
+      <a href="#help-support"><i class="fas fa-circle-question"></i><span>Help &amp; Support</span></a>
+    </nav>
+    <a class="lab-support" id="help-support" href="contact.html">
+      <i class="fas fa-headset" aria-hidden="true"></i>
+      <strong>Need Help?<br>Call Support</strong>
+      <span>+233 594 381 777</span>
+    </a>
+  </aside>
+
+  <div class="lab-app">
+    <header class="lab-topbar">
+      <div class="lab-user">
+        <span class="lab-avatar" aria-hidden="true"><i class="fas fa-user-doctor"></i></span>
+        <div>
+          <strong>Good morning, Dr. Mensah!</strong>
+          <span>MISTIKAL Diagnostics – Laboratory Portal</span>
+        </div>
+      </div>
+      <div class="lab-top-actions">
+        <span class="lab-online"><i></i> Online</span>
+        <span class="lab-sample-badge">Sample data</span>
+        <span class="lab-date"><i class="far fa-calendar"></i><time id="todayDate">Sample date</time></span>
+        <span class="lab-date"><i class="far fa-clock"></i><time id="currentTime">--:--</time></span>
+        <button class="lab-icon-button" type="button" aria-label="Notifications, 5 unread">
+          <i class="far fa-bell"></i><b>5</b>
+        </button>
+        <a class="lab-logout" href="provider-portal.html"><i class="fas fa-arrow-right-from-bracket"></i> Workspace</a>
+      </div>
+    </header>
+
+    <main class="lab-main" id="dashboard">
+      <section class="lab-stats" aria-label="Today's laboratory summary">
+        <article class="lab-stat">
+          <span class="lab-stat-icon is-blue"><i class="fas fa-flask"></i></span>
+          <div><p>Today's Orders</p><strong>48 <small class="is-up"><i class="fas fa-arrow-up"></i> +12%</small></strong></div>
+        </article>
+        <article class="lab-stat">
+          <span class="lab-stat-icon is-blue"><i class="fas fa-circle-check"></i></span>
+          <div><p>Completed Tests</p><strong>42 <small class="is-up"><i class="fas fa-arrow-up"></i> +8%</small></strong></div>
+        </article>
+        <article class="lab-stat">
+          <span class="lab-stat-icon is-blue"><i class="far fa-clock"></i></span>
+          <div><p>Pending Results</p><strong>15 <small class="is-down"><i class="fas fa-arrow-down"></i> -6%</small></strong></div>
+        </article>
+        <article class="lab-stat">
+          <span class="lab-stat-icon is-violet"><i class="fas fa-truck-fast"></i></span>
+          <div><p>Referrals to Partners</p><strong>10 <small class="is-up"><i class="fas fa-arrow-up"></i> +11%</small></strong></div>
+        </article>
+      </section>
+
+      <div class="lab-content-grid">
+        <section class="lab-card lab-orders" id="orders" aria-labelledby="ordersTitle">
+          <div class="lab-card-heading">
+            <h1 id="ordersTitle"><i class="fas fa-chart-column"></i> Recent Laboratory Orders</h1>
+            <a class="lab-view-link" href="#orders">View All Orders <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="lab-table-scroll">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Patient Name</th><th>Test(s)</th><th>Department</th><th>Type</th><th>Status</th><th>Received</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>MD-2026-1001<br><strong>Ama Serwaa</strong></td><td>Full Blood Count</td><td>Haematology</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-processing">Processing</span></td><td>09:20 AM</td><td><a href="#orders" class="lab-view-button">View</a></td></tr>
+                <tr><td>2</td><td>MD-2025-1002<br><strong>Kofi Asante</strong></td><td>Lipid Profile</td><td>Chemistry</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-completed">Completed</span></td><td>09:15 AM</td><td><a href="#orders" class="lab-view-button">View</a></td></tr>
+                <tr><td>3</td><td>MD-2026-1003<br><strong>Mary Obeng</strong></td><td>TSH</td><td>Endocrinology</td><td><span class="lab-tag is-partner">Partner</span></td><td><span class="lab-status is-dispatched">Dispatched</span></td><td>09:10 AM</td><td><a href="#orders" class="lab-view-button">View</a></td></tr>
+                <tr><td>4</td><td>MD-2026-1004<br><strong>Daniel Mensah</strong></td><td>HIV, HBsAg</td><td>Serology</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-collected">Collected</span></td><td>08:50 AM</td><td><a href="#orders" class="lab-view-button">View</a></td></tr>
+                <tr><td>5</td><td>MD-2026-1005<br><strong>Ruth Adjei</strong></td><td>Histopathology</td><td>Pathology</td><td><span class="lab-tag is-partner">Partner</span></td><td><span class="lab-status is-pending">Pending</span></td><td>08:45 AM</td><td><a href="#orders" class="lab-view-button">View</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="lab-card lab-performance" id="performance" aria-labelledby="performanceTitle">
+          <h2 id="performanceTitle"><i class="fas fa-chart-line"></i> Lab Performance</h2>
+          <div class="lab-performance-meter"><div><strong>96%</strong></div></div>
+          <p><strong>On-Time<br>Turnaround</strong><span>Target ≥ 95%</span></p>
+          <div class="lab-performance-footer"><span><i class="far fa-clock"></i> Avg. Turnaround Time</span><strong><i class="fas fa-circle-check"></i> 1.8 hrs</strong></div>
+        </section>
+
+        <section class="lab-card lab-workflow" id="workflow" aria-labelledby="workflowTitle">
+          <div class="lab-card-heading">
+            <h2 id="workflowTitle"><i class="fas fa-clipboard-list"></i> Sample Workflow Tracker</h2>
+            <a class="lab-view-link" href="#workflow">View All <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <ol class="lab-steps">
+            <li class="is-done"><span><i class="fas fa-check"></i></span><strong>Registered</strong><small>09:20 AM</small></li>
+            <li class="is-done"><span><i class="fas fa-check"></i></span><strong>Collected</strong><small>09:25 AM</small></li>
+            <li class="is-current"><span><i class="fas fa-flask"></i></span><strong>Processing</strong><small>09:35 AM</small></li>
+            <li><span><i class="fas fa-truck"></i></span><strong>Dispatched</strong><small>--</small></li>
+            <li><span><i class="fas fa-check"></i></span><strong>Completed</strong><small>--</small></li>
+          </ol>
+        </section>
+
+        <section class="lab-card lab-referrals" aria-labelledby="referralsTitle">
+          <div class="lab-card-heading">
+            <h2 id="referralsTitle"><i class="fas fa-building"></i> Referral Laboratory Status</h2>
+            <a class="lab-view-link" href="#performance">View All <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <ul class="lab-referral-list">
+            <li><i class="fas fa-hospital"></i><div><strong>PathLab Ghana</strong><span>6 referrals</span></div><b>On Track</b></li>
+            <li><i class="fas fa-hospital"></i><div><strong>Accra Medical Lab</strong><span>3 referrals</span></div><b>On Track</b></li>
+            <li><i class="fas fa-hospital"></i><div><strong>HealthPlus Lab</strong><span>1 referral</span></div><b>On Track</b></li>
+          </ul>
+        </section>
+
+        <section class="lab-card lab-activities" id="recent-activities" aria-labelledby="activitiesTitle">
+          <div class="lab-card-heading">
+            <h2 id="activitiesTitle"><i class="fas fa-clipboard-check"></i> Recent Activities</h2>
+            <a class="lab-view-link" href="#recent-activities">View All <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <ol class="lab-activity-list">
+            <li><time>09:20 AM</time><span>Result released for MD-2025-0998</span></li>
+            <li><time>09:10 AM</time><span>New order received (MD-2026-1001)</span></li>
+            <li><time>09:05 AM</time><span>Sample received from branch</span></li>
+            <li><time>08:58 AM</time><span>Referral sent to partner lab</span></li>
+          </ol>
+        </section>
+
+        <section class="lab-card lab-quick-actions" id="quick-actions" aria-labelledby="quickActionsTitle">
+          <h2 id="quickActionsTitle"><i class="fas fa-bolt"></i> Quick Actions</h2>
+          <div class="lab-action-list">
+            <a href="#orders"><i class="fas fa-calendar-days"></i><span>View Bookings</span></a>
+            <a href="#orders"><i class="fas fa-cloud-arrow-up"></i><span>View Uploaded Prescription</span></a>
+            <a href="#orders"><i class="fas fa-magnifying-glass"></i><span>Check Results</span></a>
+            <a href="#quick-actions"><i class="fas fa-cube"></i><span>Manage Inventory</span></a>
+            <a href="#performance"><i class="fas fa-chart-column"></i><span>View Reports</span></a>
+          </div>
+        </section>
+
+        <aside class="lab-update">
+          <i class="fas fa-bullhorn"></i>
+          <div>
+            <strong>New Update</strong>
+            <p>We now offer home sample collection across all branches.</p>
+            <a href="diagnostics.html">Learn More <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <i class="fas fa-house-medical lab-update-art" aria-hidden="true"></i>
+        </aside>
+      </div>
+      <a class="lab-switch-link" href="diagnostics.html">Business ⇄ Customer</a>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const date = document.getElementById('todayDate');
+      const time = document.getElementById('currentTime');
+      function updateClock() {
+        const now = new Date();
+        date.textContent = new Intl.DateTimeFormat('en', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        }).format(now);
+        time.textContent = new Intl.DateTimeFormat('en', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(now);
+      }
+      updateClock();
+      window.setInterval(updateClock, 60000);
+    }());
+  </script>
+</body>
+</html>
