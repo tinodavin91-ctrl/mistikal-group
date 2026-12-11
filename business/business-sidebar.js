@@ -59,6 +59,7 @@
   backdrop.addEventListener('click', () => closeDrawer(true));
 
   drawer.addEventListener('click', (event) => {
+    if (!mobileViewport.matches || !drawer.classList.contains('is-open')) return;
     const target = event.target.closest('a, button');
     if (!target || target === closeButton || target.disabled) return;
     closeDrawer(true);

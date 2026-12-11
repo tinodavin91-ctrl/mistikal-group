@@ -57,6 +57,7 @@
   }
 
   [data-business-drawer] {
+    display: flex !important;
     position: fixed !important;
     inset: 0 auto 0 0 !important;
     z-index: 1901 !important;
