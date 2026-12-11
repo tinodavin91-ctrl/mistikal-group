@@ -12,8 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="../dev-switch.css" data-dev-switch>
+  <link rel="stylesheet" href="back-button.css" data-business-back>
   <link rel="stylesheet" href="business-home.css">
   <script src="../dev-switch.js" defer data-dev-switch></script>
+  <script src="../back-button.js" defer data-business-back></script>
 </head>
 <body>
   <div class="business-home">
@@ -26,6 +28,12 @@
         <a class="business-header-button" href="../index.html">Welcome page</a>
       </nav>
     </header>
+
+    <div class="business-back-row" data-business-back>
+      <a class="business-back-button" href="../index.html" data-history-back data-business-back>
+        <i class="fas fa-arrow-left" aria-hidden="true" data-business-back></i> Back
+      </a>
+    </div>
 
     <main class="business-main">
       <section class="business-intro" aria-labelledby="businessHomeTitle">

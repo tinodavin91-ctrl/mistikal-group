@@ -45,12 +45,15 @@
     time: document.getElementById('liveTime'),
     onlineToggle: document.getElementById('onlineToggle'),
     onlineLabel: document.getElementById('onlineLabel'),
+    operatingStatus: document.getElementById('operatingStatus'),
     notificationCount: document.getElementById('notificationCount'),
     sidebarPendingCount: document.getElementById('sidebarPendingCount'),
     todayRetailCount: document.getElementById('todayRetailCount'),
     todayWholesaleCount: document.getElementById('todayWholesaleCount'),
     pendingPrescriptionCount: document.getElementById('pendingPrescriptionCount'),
     completedOrderCount: document.getElementById('completedOrderCount'),
+    needsAttention: document.getElementById('needsAttentionList'),
+    recentOrders: document.getElementById('recentOrdersList'),
     retailTabCount: document.getElementById('retailTabCount'),
     wholesaleTabCount: document.getElementById('wholesaleTabCount'),
     prescriptionTabCount: document.getElementById('prescriptionTabCount'),
@@ -79,6 +82,9 @@
     settingsPharmacyName: document.getElementById('settingsPharmacyName'),
     settingsOpeningTime: document.getElementById('settingsOpeningTime'),
     settingsClosingTime: document.getElementById('settingsClosingTime'),
+    settingsOpeningDays: document.getElementById('settingsOpeningDays'),
+    settingsDaysError: document.getElementById('settingsDaysError'),
+    settingsTimeError: document.getElementById('settingsTimeError'),
     settingsDeliveryAreas: document.getElementById('settingsDeliveryAreas'),
     settingsFeedback: document.getElementById('settingsFeedback'),
     toast: document.getElementById('pharmacyToast'),
@@ -158,6 +164,67 @@
     }).format(now);
   }
 
+  function operatingTimeMinutes(value) {
+    if (!/^\d{2}:\d{2}$/.test(value)) return null;
+    const [hour, minute] = value.split(':').map(Number);
+    if (hour > 23 || minute > 59) return null;
+    return hour * 60 + minute;
+  }
+
+  function formatOperatingTime(value) {
+    const [hour, minute] = value.split(':').map(Number);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = String(hour % 12 || 12).padStart(2, '0');
+    return displayHour + ':' + String(minute).padStart(2, '0') + ' ' + period;
+  }
+
+  function updateOperatingStatus() {
+    const openingDays = Array.from(elements.settingsOpeningDays.querySelectorAll('input[name="openingDays"]:checked'))
+      .map((input) => Number(input.value));
+    const openingMinutes = operatingTimeMinutes(elements.settingsOpeningTime.value);
+    const closingMinutes = operatingTimeMinutes(elements.settingsClosingTime.value);
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let status;
+    let isOpen = false;
+
+    if (!openingDays.length) {
+      status = 'Closed, no opening day set';
+    } else if (openingMinutes === null || closingMinutes === null || closingMinutes <= openingMinutes) {
+      status = 'Closed, hours need correction';
+    } else {
+      const currentParts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Accra',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      const currentWeekday = currentParts.find((part) => part.type === 'weekday').value;
+      const currentDay = dayNames.indexOf(currentWeekday);
+      const currentHour = Number(currentParts.find((part) => part.type === 'hour').value);
+      const currentMinute = Number(currentParts.find((part) => part.type === 'minute').value);
+      const currentMinutes = currentHour * 60 + currentMinute;
+
+      if (openingDays.includes(currentDay) && currentMinutes >= openingMinutes && currentMinutes < closingMinutes) {
+        isOpen = true;
+        status = 'Open now';
+      } else {
+        let nextOffset = 0;
+        if (!(openingDays.includes(currentDay) && currentMinutes < openingMinutes)) {
+          nextOffset = Array.from({ length: 7 }, (_, index) => index + 1)
+            .find((offset) => openingDays.includes((currentDay + offset) % 7));
+        }
+        status = 'Closed, opens ' + dayNames[(currentDay + nextOffset) % 7] + ' ' +
+          formatOperatingTime(elements.settingsOpeningTime.value);
+      }
+    }
+
+    elements.operatingStatus.textContent = status;
+    elements.operatingStatus.setAttribute('aria-label', status);
+    elements.operatingStatus.classList.toggle('is-open', isOpen);
+    elements.operatingStatus.classList.toggle('is-closed', !isOpen);
+  }
+
   function todayOrders(type) {
     const today = new Date();
     return orders.filter((order) => {
@@ -192,6 +259,79 @@
     elements.prescriptionTabCount.textContent = String(orders.filter((order) => order.type === 'prescription').length);
     const notificationButton = document.getElementById('notificationsButton');
     notificationButton.setAttribute('aria-label', pending ? 'View ' + pending + ' pending items' : 'No pending items');
+  }
+
+  function renderDashboard() {
+    elements.needsAttention.replaceChildren();
+    const pendingOrders = orders.filter((order) => order.status === 'pending' && order.type !== 'prescription');
+    const pendingPrescriptions = orders.filter((order) => order.type === 'prescription' && order.status === 'pending');
+    const lowStockItems = inventory.filter((item) => item.stock <= item.low_stock_at);
+
+    function addAttentionItem(iconName, title, detail, onClick) {
+      const button = make('button', 'attention-item');
+      button.type = 'button';
+      const icon = make('span', 'attention-item-icon');
+      const iconElement = make('i', iconName);
+      iconElement.setAttribute('aria-hidden', 'true');
+      icon.append(iconElement);
+      const copy = make('span', 'attention-item-copy');
+      copy.append(make('strong', '', title), make('small', '', detail));
+      const arrow = make('i', 'fa-solid fa-arrow-right attention-item-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(icon, copy, arrow);
+      button.addEventListener('click', onClick);
+      elements.needsAttention.append(button);
+    }
+
+    pendingOrders.forEach((order) => {
+      addAttentionItem(
+        'fa-solid fa-receipt',
+        'Pending order',
+        order.id + ' · ' + order.patient_name,
+        () => openOrder(order)
+      );
+    });
+    pendingPrescriptions.forEach((order) => {
+      addAttentionItem(
+        'fa-solid fa-prescription',
+        'Prescription awaiting review',
+        order.id + ' · ' + order.patient_name,
+        () => openOrder(order)
+      );
+    });
+    lowStockItems.forEach((item) => {
+      addAttentionItem(
+        'fa-solid fa-triangle-exclamation',
+        'Low stock',
+        item.name + ' · ' + item.stock + ' left',
+        () => {
+          showView('inventory');
+          document.getElementById('inventoryHeading').focus();
+        }
+      );
+    });
+    if (!elements.needsAttention.childElementCount) {
+      elements.needsAttention.append(make('p', 'dashboard-list-empty', 'No items need attention.'));
+    }
+
+    elements.recentOrders.replaceChildren();
+    const recent = orders.slice()
+      .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
+      .slice(0, 5);
+    recent.forEach((order) => {
+      const button = make('button', 'recent-order-item');
+      button.type = 'button';
+      const heading = make('span', 'recent-order-heading');
+      heading.append(make('strong', '', order.id), statusPill(order.status));
+      const details = make('span', 'recent-order-details');
+      details.append(
+        make('span', '', order.patient_name),
+        make('span', '', formatDateTime(order.created_at))
+      );
+      button.append(heading, details);
+      button.addEventListener('click', () => openOrder(order));
+      elements.recentOrders.append(button);
+    });
   }
 
   function updateStatusFilter() {
@@ -307,6 +447,7 @@
   function setOrderStatus(order, status, message) {
     recordStatus(order, status);
     updateCounts();
+    renderDashboard();
     renderOrderList();
     renderOrderDetail();
     renderSales();
@@ -454,14 +595,14 @@
   }
 
   function showView(view) {
-    activeView = view === 'orders' ? 'dashboard' : view;
+    activeView = view;
     document.querySelectorAll('.pharmacy-view').forEach((section) => {
       const isActive = section.id === 'view-' + activeView;
       section.hidden = !isActive;
       section.classList.toggle('is-active', isActive);
     });
     document.querySelectorAll('.pharmacy-nav-item[data-view]').forEach((button) => {
-      const isActive = button.dataset.view === view || (view === 'orders' && button.dataset.view === 'orders');
+      const isActive = button.dataset.view === view;
       button.classList.toggle('is-active', isActive);
       if (isActive) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -471,6 +612,18 @@
     } else if (view !== 'dashboard') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+
+  function openOrder(order) {
+    elements.search.value = '';
+    selectedOrderId = null;
+    showView('orders');
+    chooseOrderType(order.type);
+    elements.statusFilter.value = 'all';
+    selectedOrderId = order.id;
+    renderOrderList();
+    renderOrderDetail();
+    elements.orderList.querySelector('[aria-pressed="true"]')?.focus();
   }
 
   function renderInventory() {
@@ -529,6 +682,7 @@
       }
       item[property] = property === 'stock' ? Math.floor(value) : Math.round(value * 100) / 100;
       renderInventory();
+      renderDashboard();
       showToast('Sample inventory updated. It resets on refresh.');
     });
     cell.append(input);
@@ -784,13 +938,34 @@
   function updateClosingTimeValidity() {
     const opening = elements.settingsOpeningTime.value;
     const closing = elements.settingsClosingTime.value;
+    const invalid = Boolean(opening && closing && closing <= opening);
     elements.settingsClosingTime.setCustomValidity(
-      opening && closing && closing <= opening ? 'Closing time must be later than opening time.' : ''
+      invalid ? 'Closing time must be later than opening time.' : ''
     );
+    elements.settingsTimeError.hidden = !invalid;
+    if (invalid) {
+      elements.settingsOpeningTime.setAttribute('aria-invalid', 'true');
+      elements.settingsClosingTime.setAttribute('aria-invalid', 'true');
+    } else {
+      if (elements.settingsOpeningTime.checkValidity()) elements.settingsOpeningTime.removeAttribute('aria-invalid');
+      if (elements.settingsClosingTime.checkValidity()) elements.settingsClosingTime.removeAttribute('aria-invalid');
+    }
+    return invalid;
+  }
+
+  function updateOpeningDaysValidity(showError) {
+    const dayInputs = Array.from(document.querySelectorAll('input[name="openingDays"]'));
+    const invalid = !dayInputs.some((input) => input.checked);
+    const shouldShowError = invalid && (showError || !elements.settingsDaysError.hidden);
+    elements.settingsDaysError.hidden = !shouldShowError;
+    if (shouldShowError) elements.settingsOpeningDays.setAttribute('aria-invalid', 'true');
+    else if (!invalid) elements.settingsOpeningDays.removeAttribute('aria-invalid');
+    return invalid;
   }
 
   function validateSettings() {
-    updateClosingTimeValidity();
+    const daysInvalid = updateOpeningDaysValidity(true);
+    const timesInvalid = updateClosingTimeValidity();
     const fields = [
       elements.settingsPharmacyName,
       elements.settingsOpeningTime,
@@ -801,6 +976,8 @@
       if (field.checkValidity()) field.removeAttribute('aria-invalid');
       else field.setAttribute('aria-invalid', 'true');
     });
+    if (daysInvalid) return document.querySelector('input[name="openingDays"]');
+    if (timesInvalid) return elements.settingsClosingTime;
     return fields.find((field) => !field.checkValidity());
   }
 
@@ -843,6 +1020,7 @@
     renderOrderList();
     renderOrderDetail();
     renderInventory();
+    renderDashboard();
     renderSales();
     renderPatientRecords();
     renderAnalytics();
@@ -880,10 +1058,34 @@
     elements.settingsClosingTime,
     elements.settingsDeliveryAreas
   ];
+  const openingDayInputs = Array.from(document.querySelectorAll('input[name="openingDays"]'));
+  openingDayInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+      updateOpeningDaysValidity(false);
+      updateOperatingStatus();
+      elements.settingsFeedback.textContent = '';
+    });
+  });
+  document.querySelectorAll('[data-opening-preset]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const preset = button.dataset.openingPreset;
+      openingDayInputs.forEach((input) => {
+        const day = Number(input.value);
+        input.checked = preset === 'everyday' ||
+          (preset === 'weekdays' && day >= 1 && day <= 5);
+      });
+      updateOpeningDaysValidity(preset === 'clear');
+      updateOperatingStatus();
+      elements.settingsFeedback.textContent = '';
+    });
+  });
   settingsFields.forEach((field) => {
     ['input', 'change'].forEach((eventName) => {
       field.addEventListener(eventName, () => {
         updateClosingTimeValidity();
+        if (field === elements.settingsOpeningTime || field === elements.settingsClosingTime) {
+          updateOperatingStatus();
+        }
         settingsFields.forEach((setting) => {
           if (setting.checkValidity()) setting.removeAttribute('aria-invalid');
           else if (setting.hasAttribute('aria-invalid')) setting.setAttribute('aria-invalid', 'true');
@@ -896,11 +1098,14 @@
     event.preventDefault();
     const invalidField = validateSettings();
     if (invalidField) {
-      elements.settingsFeedback.textContent = invalidField.validationMessage || 'Please complete the required settings fields.';
+      elements.settingsFeedback.textContent =
+        invalidField === openingDayInputs[0] || !elements.settingsTimeError.hidden
+          ? ''
+          : invalidField.validationMessage || 'Please complete the required settings fields.';
       invalidField.focus();
       return;
     }
-    elements.settingsFeedback.textContent = 'Preview only: nothing was saved. Changes reset on refresh.';
+    elements.settingsFeedback.textContent = 'Preview only: nothing is saved.';
   });
 
   elements.onlineToggle.addEventListener('click', () => {
@@ -915,12 +1120,7 @@
   document.getElementById('notificationsButton').addEventListener('click', () => {
     const firstPendingPrescription = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
     if (firstPendingPrescription) {
-      showView('orders');
-      chooseOrderType('prescription');
-      selectedOrderId = firstPendingPrescription.id;
-      renderOrderList();
-      renderOrderDetail();
-      document.getElementById('orderDetail').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      openOrder(firstPendingPrescription);
     } else {
       showToast(pendingCount() ? pendingCount() + ' sample order(s) are pending.' : 'There are no pending sample items.');
     }
@@ -936,13 +1136,11 @@
         showView('inventory');
         document.getElementById('inventoryHeading').focus?.();
       } else {
-        showView('orders');
-        chooseOrderType('prescription');
         const pending = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
-        if (pending) {
-          selectedOrderId = pending.id;
-          renderOrderList();
-          renderOrderDetail();
+        if (pending) openOrder(pending);
+        else {
+          showView('orders');
+          chooseOrderType('prescription', true);
         }
       }
     });
@@ -953,6 +1151,8 @@
   });
 
   updateClock();
+  updateOperatingStatus();
   window.setInterval(updateClock, 1000);
+  window.setInterval(updateOperatingStatus, 60000);
   renderAll();
 })();
