@@ -15,11 +15,14 @@
   <link rel="stylesheet" href="provider-diagnostics.css">
 </head>
 <body class="lab-dashboard">
-  <aside class="lab-sidebar" aria-label="Diagnostics workspace navigation">
+  <aside class="lab-sidebar" id="labSidebar" data-provider-drawer aria-label="Diagnostics workspace navigation">
     <a class="lab-logo" href="business/index.html" aria-label="Mistikal Group business workspace">
       <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
     </a>
-    <nav class="lab-side-nav">
+    <button class="lab-sidebar-close" type="button" data-provider-nav-close>
+      <i class="fas fa-xmark" aria-hidden="true"></i> Close menu
+    </button>
+    <nav class="lab-side-nav" id="labSideNav">
       <a class="is-current" href="#dashboard" aria-current="page"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
       <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span><b id="labPendingCount">1</b></a>
       <a href="#prescriptions"><i class="fas fa-prescription" aria-hidden="true"></i><span>Prescriptions</span></a>
@@ -39,8 +42,14 @@
       <span>+233 594 381 777</span>
     </a>
   </aside>
+  <button class="lab-nav-backdrop" type="button" data-provider-nav-backdrop aria-label="Close navigation" hidden></button>
 
   <div class="lab-app">
+    <div class="lab-mobile-nav-row">
+      <button class="lab-mobile-menu-button" type="button" data-provider-nav-toggle aria-controls="labSidebar" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i> Menu
+      </button>
+    </div>
     <div class="lab-preview-note" role="note">
       <i class="fas fa-circle-info" aria-hidden="true"></i>
       <span>Interactive preview with sample data. Actions reset when you refresh; nothing is saved or sent.</span>
