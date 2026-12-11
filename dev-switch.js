@@ -1,7 +1,7 @@
 (function () { // DEV-SWITCH: remove before launch
   const sides = [ // DEV-SWITCH: remove before launch
     { id: 'customer', label: 'Customer', home: 'home.html' }, // DEV-SWITCH: remove before launch
-    { id: 'business', label: 'Business', home: 'provider-portal.html' } // DEV-SWITCH: remove before launch
+    { id: 'business', label: 'Business', home: 'business/index.html' } // DEV-SWITCH: remove before launch
   ]; // DEV-SWITCH: remove before launch
   const enabledKey = 'mistikal_dev'; // DEV-SWITCH: remove before launch
   const lastPageKey = (sideId) => 'mistikal_dev_last_' + sideId; // DEV-SWITCH: remove before launch
@@ -21,7 +21,7 @@
   currentUrl.searchParams.delete('dev'); // DEV-SWITCH: remove before launch
   const addressPath = currentUrl.pathname.toLowerCase(); // DEV-SWITCH: remove before launch
   const pathSegments = addressPath.split('/').filter(Boolean); // DEV-SWITCH: remove before launch
-  const isBusinessPage = addressPath.endsWith('/provider-portal.html') || pathSegments.includes('business'); // DEV-SWITCH: remove before launch
+  const isBusinessPage = pathSegments.includes('business'); // DEV-SWITCH: remove before launch
   const folderSide = sides.find((side) => pathSegments.includes(side.id)); // DEV-SWITCH: remove before launch
   const currentSide = (isBusinessPage && businessSide) || folderSide || defaultSide; // DEV-SWITCH: remove before launch
   const siteBase = new URL('.', currentUrl.href); // DEV-SWITCH: remove before launch
@@ -56,7 +56,7 @@
       const savedPage = window.localStorage.getItem(lastPageKey(side.id)); // DEV-SWITCH: remove before launch
       if (savedPage) { // DEV-SWITCH: remove before launch
         const savedUrl = new URL(savedPage, siteBase.href); // DEV-SWITCH: remove before launch
-        if (savedUrl.origin === window.location.origin && ['http:', 'https:', 'file:'].includes(savedUrl.protocol)) destination = savedUrl.href; // DEV-SWITCH: remove before launch
+        if (savedUrl.origin === window.location.origin && ['http:', 'https:', 'file:'].includes(savedUrl.protocol) && (side.id !== 'business' || savedUrl.pathname.toLowerCase().includes('/business/'))) destination = savedUrl.href; // DEV-SWITCH: remove before launch
       } // DEV-SWITCH: remove before launch
     } catch (error) {} // DEV-SWITCH: remove before launch
     const targetUrl = new URL(destination, siteBase.href); // DEV-SWITCH: remove before launch
