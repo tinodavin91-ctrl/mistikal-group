@@ -1542,12 +1542,12 @@ textarea:focus-visible {
   }
 }
 
-.pharmacy-business-home-link { /* DEV-SWITCH: remove before launch */
-  margin-top: 5px; /* DEV-SWITCH: remove before launch */
-} /* DEV-SWITCH: remove before launch */
-@media (max-width: 760px) { /* DEV-SWITCH: remove before launch */
-  .pharmacy-sidebar .pharmacy-business-home-link { /* DEV-SWITCH: remove before launch */
-    display: flex; /* DEV-SWITCH: remove before launch */
-    margin-top: 0; /* DEV-SWITCH: remove before launch */
-  } /* DEV-SWITCH: remove before launch */
-} /* DEV-SWITCH: remove before launch */
+.pharmacy-business-home-link {
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .pharmacy-sidebar .pharmacy-business-home-link {
+    display: flex;
+    margin-top: 0;
+  }
+}

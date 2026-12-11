@@ -1,0 +1,279 @@
+/* TEMPORARY: remove or rework when accounts exist */
+:root {
+  color-scheme: light;
+  font-family: "Montserrat", Arial, sans-serif;
+  color: #102b49;
+  background: #f3f6fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f3f6fa;
+}
+
+a:focus-visible {
+  outline: 3px solid #d79624;
+  outline-offset: 4px;
+}
+
+.business-home {
+  min-height: 100vh;
+}
+
+.business-header {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px max(20px, calc((100% - 1180px) / 2));
+  border-bottom: 1px solid #dce5ef;
+  background: #fff;
+}
+
+.business-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.business-brand img {
+  display: block;
+  width: 174px;
+  max-width: 38vw;
+  height: auto;
+}
+
+.business-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.business-header-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+  border: 1px solid #b9c9d9;
+  border-radius: 8px;
+  background: #fff;
+  color: #174b78;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.business-header-button:hover {
+  background: #f0f6fb;
+}
+
+.business-header-button-primary {
+  border-color: #0c4275;
+  background: #0c4275;
+  color: #fff;
+}
+
+.business-header-button-primary:hover {
+  background: #15598f;
+}
+
+.business-main {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 46px 24px 64px;
+}
+
+.business-intro {
+  max-width: 790px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.business-eyebrow {
+  margin: 0 0 9px;
+  color: #69809a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.business-intro h1 {
+  margin: 0 0 15px;
+  color: #0c2d50;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.business-preview-notice {
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px solid #ead8a9;
+  border-radius: 9px;
+  background: #fff8e6;
+  color: #604b1d;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.business-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.business-pillar-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid #dfe7ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(11, 44, 89, 0.07);
+  color: #102b49;
+}
+
+.business-pillar-card-active {
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.business-pillar-card-active:hover {
+  transform: translateY(-4px);
+  border-color: #b4cbe4;
+  box-shadow: 0 15px 32px rgba(11, 44, 89, 0.13);
+}
+
+.business-pillar-card-soon {
+  background: #f8fafc;
+  color: #53677d;
+  opacity: 0.78;
+}
+
+.business-pillar-icon {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  margin-bottom: 17px;
+  border: 1px solid #e0e9f2;
+  border-radius: 14px;
+  background: #f0f6fb;
+  box-shadow: 0 5px 13px rgba(11, 44, 89, 0.07);
+  color: #174b78;
+  font-size: 23px;
+}
+
+.business-pillar-icon .business-pharmacy-leaf {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  color: #1f5494;
+  font-size: 13px;
+}
+
+.business-card-title {
+  margin-bottom: 8px;
+  color: #0c2d50;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.business-card-description {
+  color: #466183;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.business-card-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 17px;
+  color: #174b78;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.business-pillar-card-soon .business-card-action {
+  color: #6d7f91;
+}
+
+@media (max-width: 820px) {
+  .business-main {
+    padding-top: 34px;
+  }
+
+  .business-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .business-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .business-brand img {
+    width: 150px;
+    max-width: 70vw;
+  }
+
+  .business-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .business-header-button {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+  }
+
+  .business-main {
+    padding: 28px 16px 42px;
+  }
+
+  .business-intro {
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .business-preview-notice {
+    font-size: 11px;
+  }
+
+  .business-pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .business-pillar-card {
+    min-height: 210px;
+    padding: 19px;
+  }
+}
+/* TEMPORARY: remove or rework when accounts exist */
