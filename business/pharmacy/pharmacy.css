@@ -501,6 +501,113 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.dashboard-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.dashboard-summary-grid .pharmacy-panel {
+  min-width: 0;
+  margin: 0;
+}
+
+.needs-attention-list,
+.recent-orders-list {
+  display: grid;
+  gap: 8px;
+}
+
+.attention-item,
+.recent-order-item {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid #dfe7ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #30475d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.attention-item:hover,
+.recent-order-item:hover {
+  border-color: #b6cadd;
+  background: #f7fafd;
+}
+
+.attention-item-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff3dc;
+  color: #9c6912;
+}
+
+.attention-item-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.attention-item-copy strong,
+.recent-order-heading strong {
+  color: var(--pharmacy-navy);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.attention-item-copy small,
+.recent-order-details {
+  color: #718296;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.attention-item-arrow {
+  color: #718296;
+  font-size: 11px;
+}
+
+.recent-order-item {
+  display: grid;
+  gap: 7px;
+}
+
+.recent-order-heading,
+.recent-order-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-order-details > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-list-empty {
+  margin: 0;
+  padding: 16px 10px;
+  color: #718296;
+  font-size: 11px;
+  text-align: center;
+}
+
 .pharmacy-order-tabs {
   display: flex;
   gap: 5px;
@@ -2117,7 +2224,8 @@ textarea:focus-visible {
 
 @media (max-width: 760px) {
   .patient-records-layout,
-  .report-chart-grid {
+  .report-chart-grid,
+  .dashboard-summary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

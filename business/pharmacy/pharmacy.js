@@ -52,6 +52,8 @@
     todayWholesaleCount: document.getElementById('todayWholesaleCount'),
     pendingPrescriptionCount: document.getElementById('pendingPrescriptionCount'),
     completedOrderCount: document.getElementById('completedOrderCount'),
+    needsAttention: document.getElementById('needsAttentionList'),
+    recentOrders: document.getElementById('recentOrdersList'),
     retailTabCount: document.getElementById('retailTabCount'),
     wholesaleTabCount: document.getElementById('wholesaleTabCount'),
     prescriptionTabCount: document.getElementById('prescriptionTabCount'),
@@ -259,6 +261,79 @@
     notificationButton.setAttribute('aria-label', pending ? 'View ' + pending + ' pending items' : 'No pending items');
   }
 
+  function renderDashboard() {
+    elements.needsAttention.replaceChildren();
+    const pendingOrders = orders.filter((order) => order.status === 'pending' && order.type !== 'prescription');
+    const pendingPrescriptions = orders.filter((order) => order.type === 'prescription' && order.status === 'pending');
+    const lowStockItems = inventory.filter((item) => item.stock <= item.low_stock_at);
+
+    function addAttentionItem(iconName, title, detail, onClick) {
+      const button = make('button', 'attention-item');
+      button.type = 'button';
+      const icon = make('span', 'attention-item-icon');
+      const iconElement = make('i', iconName);
+      iconElement.setAttribute('aria-hidden', 'true');
+      icon.append(iconElement);
+      const copy = make('span', 'attention-item-copy');
+      copy.append(make('strong', '', title), make('small', '', detail));
+      const arrow = make('i', 'fa-solid fa-arrow-right attention-item-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(icon, copy, arrow);
+      button.addEventListener('click', onClick);
+      elements.needsAttention.append(button);
+    }
+
+    pendingOrders.forEach((order) => {
+      addAttentionItem(
+        'fa-solid fa-receipt',
+        'Pending order',
+        order.id + ' · ' + order.patient_name,
+        () => openOrder(order)
+      );
+    });
+    pendingPrescriptions.forEach((order) => {
+      addAttentionItem(
+        'fa-solid fa-prescription',
+        'Prescription awaiting review',
+        order.id + ' · ' + order.patient_name,
+        () => openOrder(order)
+      );
+    });
+    lowStockItems.forEach((item) => {
+      addAttentionItem(
+        'fa-solid fa-triangle-exclamation',
+        'Low stock',
+        item.name + ' · ' + item.stock + ' left',
+        () => {
+          showView('inventory');
+          document.getElementById('inventoryHeading').focus();
+        }
+      );
+    });
+    if (!elements.needsAttention.childElementCount) {
+      elements.needsAttention.append(make('p', 'dashboard-list-empty', 'No items need attention.'));
+    }
+
+    elements.recentOrders.replaceChildren();
+    const recent = orders.slice()
+      .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
+      .slice(0, 5);
+    recent.forEach((order) => {
+      const button = make('button', 'recent-order-item');
+      button.type = 'button';
+      const heading = make('span', 'recent-order-heading');
+      heading.append(make('strong', '', order.id), statusPill(order.status));
+      const details = make('span', 'recent-order-details');
+      details.append(
+        make('span', '', order.patient_name),
+        make('span', '', formatDateTime(order.created_at))
+      );
+      button.append(heading, details);
+      button.addEventListener('click', () => openOrder(order));
+      elements.recentOrders.append(button);
+    });
+  }
+
   function updateStatusFilter() {
     const previous = elements.statusFilter.value;
     const statuses = Array.from(new Set(orders.filter((order) => order.type === activeType).map((order) => order.status)));
@@ -372,6 +447,7 @@
   function setOrderStatus(order, status, message) {
     recordStatus(order, status);
     updateCounts();
+    renderDashboard();
     renderOrderList();
     renderOrderDetail();
     renderSales();
@@ -519,14 +595,14 @@
   }
 
   function showView(view) {
-    activeView = view === 'orders' ? 'dashboard' : view;
+    activeView = view;
     document.querySelectorAll('.pharmacy-view').forEach((section) => {
       const isActive = section.id === 'view-' + activeView;
       section.hidden = !isActive;
       section.classList.toggle('is-active', isActive);
     });
     document.querySelectorAll('.pharmacy-nav-item[data-view]').forEach((button) => {
-      const isActive = button.dataset.view === view || (view === 'orders' && button.dataset.view === 'orders');
+      const isActive = button.dataset.view === view;
       button.classList.toggle('is-active', isActive);
       if (isActive) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -536,6 +612,18 @@
     } else if (view !== 'dashboard') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+
+  function openOrder(order) {
+    elements.search.value = '';
+    selectedOrderId = null;
+    showView('orders');
+    chooseOrderType(order.type);
+    elements.statusFilter.value = 'all';
+    selectedOrderId = order.id;
+    renderOrderList();
+    renderOrderDetail();
+    elements.orderList.querySelector('[aria-pressed="true"]')?.focus();
   }
 
   function renderInventory() {
@@ -594,6 +682,7 @@
       }
       item[property] = property === 'stock' ? Math.floor(value) : Math.round(value * 100) / 100;
       renderInventory();
+      renderDashboard();
       showToast('Sample inventory updated. It resets on refresh.');
     });
     cell.append(input);
@@ -931,6 +1020,7 @@
     renderOrderList();
     renderOrderDetail();
     renderInventory();
+    renderDashboard();
     renderSales();
     renderPatientRecords();
     renderAnalytics();
@@ -1030,12 +1120,7 @@
   document.getElementById('notificationsButton').addEventListener('click', () => {
     const firstPendingPrescription = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
     if (firstPendingPrescription) {
-      showView('orders');
-      chooseOrderType('prescription');
-      selectedOrderId = firstPendingPrescription.id;
-      renderOrderList();
-      renderOrderDetail();
-      document.getElementById('orderDetail').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      openOrder(firstPendingPrescription);
     } else {
       showToast(pendingCount() ? pendingCount() + ' sample order(s) are pending.' : 'There are no pending sample items.');
     }
@@ -1051,13 +1136,11 @@
         showView('inventory');
         document.getElementById('inventoryHeading').focus?.();
       } else {
-        showView('orders');
-        chooseOrderType('prescription');
         const pending = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
-        if (pending) {
-          selectedOrderId = pending.id;
-          renderOrderList();
-          renderOrderDetail();
+        if (pending) openOrder(pending);
+        else {
+          showView('orders');
+          chooseOrderType('prescription', true);
         }
       }
     });
