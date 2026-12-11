@@ -436,6 +436,55 @@
   font-size: 9px !important;
 }
 
+.wholesale-page .store-shortcuts a:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid #ee9b00;
+  outline-offset: -3px;
+}
+
+.wholesale-picture-field {
+  display: grid;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.wholesale-quote-card input[type="file"] {
+  min-height: 38px;
+  padding: 6px;
+  border: 1px solid #d4dfeb;
+  border-radius: 7px;
+  background: #fff;
+  color: #17283a;
+  font: inherit;
+  font-size: 11px;
+}
+
+.wholesale-picture-help,
+.wholesale-picture-name,
+.wholesale-picture-error,
+.wholesale-picture-note {
+  margin: 0;
+  color: #17283a;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wholesale-picture-name:empty,
+.wholesale-picture-error:empty {
+  display: none;
+}
+
+.wholesale-picture-error {
+  color: #9c2439;
+  font-weight: 700;
+}
+
+.wholesale-picture-note {
+  font-weight: 700;
+}
+
 .wholesale-footer {
   margin-top: 0;
 }

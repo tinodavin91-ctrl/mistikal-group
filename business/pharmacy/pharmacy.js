@@ -1,0 +1,673 @@
+(function () {
+  'use strict';
+
+  const sample = window.MistikalPharmacySample;
+  if (!sample || !Array.isArray(sample.orders) || !Array.isArray(sample.inventory)) {
+    throw new Error('Pharmacy dashboard sample data is missing.');
+  }
+
+  const orders = sample.orders.map((order) => ({
+    ...order,
+    items: order.items.map((item) => ({ ...item })),
+    status_history: { received: order.created_at }
+  }));
+  const inventory = sample.inventory.map((item) => ({ ...item }));
+  const statusLabels = {
+    pending: 'Pending',
+    processing: 'Processing',
+    ready: 'Ready for collection',
+    dispatched: 'Dispatched',
+    completed: 'Completed',
+    cancelled: 'Cancelled'
+  };
+  const statusClasses = {
+    pending: 'status-pending',
+    processing: 'status-processing',
+    ready: 'status-ready',
+    dispatched: 'status-dispatched',
+    completed: 'status-completed',
+    cancelled: 'status-cancelled'
+  };
+  const typeLabels = {
+    retail: 'Retail',
+    wholesale: 'Wholesale',
+    prescription: 'Prescription'
+  };
+  const steps = [
+    { key: 'received', label: 'Order received' },
+    { key: 'processing', label: 'Processing' },
+    { key: 'ready', label: 'Ready for collection' },
+    { key: 'dispatched', label: 'Dispatched' }
+  ];
+  const elements = {
+    greeting: document.getElementById('greetingLine'),
+    date: document.getElementById('liveDate'),
+    time: document.getElementById('liveTime'),
+    onlineToggle: document.getElementById('onlineToggle'),
+    onlineLabel: document.getElementById('onlineLabel'),
+    notificationCount: document.getElementById('notificationCount'),
+    sidebarPendingCount: document.getElementById('sidebarPendingCount'),
+    todayRetailCount: document.getElementById('todayRetailCount'),
+    todayWholesaleCount: document.getElementById('todayWholesaleCount'),
+    pendingPrescriptionCount: document.getElementById('pendingPrescriptionCount'),
+    completedOrderCount: document.getElementById('completedOrderCount'),
+    retailTabCount: document.getElementById('retailTabCount'),
+    wholesaleTabCount: document.getElementById('wholesaleTabCount'),
+    prescriptionTabCount: document.getElementById('prescriptionTabCount'),
+    orderList: document.getElementById('orderList'),
+    orderListEmpty: document.getElementById('orderListEmpty'),
+    orderDetail: document.getElementById('orderDetail'),
+    search: document.getElementById('orderSearch'),
+    statusFilter: document.getElementById('statusFilter'),
+    inventoryAlerts: document.getElementById('inventoryAlerts'),
+    retailInventoryBody: document.getElementById('retailInventoryBody'),
+    wholesaleInventoryBody: document.getElementById('wholesaleInventoryBody'),
+    retailSalesList: document.getElementById('retailSalesList'),
+    wholesaleSalesList: document.getElementById('wholesaleSalesList'),
+    retailSalesTotal: document.getElementById('retailSalesTotal'),
+    wholesaleSalesTotal: document.getElementById('wholesaleSalesTotal'),
+    toast: document.getElementById('pharmacyToast'),
+    receipt: document.getElementById('printReceipt')
+  };
+  let activeType = 'retail';
+  let activeView = 'dashboard';
+  let selectedOrderId = null;
+  let toastTimer = 0;
+  let isOnline = true;
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+
+  function formatMoney(value) {
+    return 'GHS ' + Number(value || 0).toFixed(2);
+  }
+
+  function formatDateTime(value, options) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Time unavailable';
+    return new Intl.DateTimeFormat('en-GH', options || {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  }
+
+  function formatTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('en-GH', { hour: '2-digit', minute: '2-digit' }).format(date);
+  }
+
+  function orderSubtotal(order) {
+    return order.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unit_price), 0);
+  }
+
+  function orderTax(order) {
+    return Math.round((orderTotal(order) - orderSubtotal(order)) * 100) / 100;
+  }
+
+  function orderTotal(order) {
+    return Math.round(orderSubtotal(order) * 115) / 100;
+  }
+
+  function showToast(message) {
+    elements.toast.textContent = message;
+    elements.toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      elements.toast.hidden = true;
+    }, 3200);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
+    elements.greeting.textContent = greeting + ', Ama';
+    elements.date.textContent = new Intl.DateTimeFormat('en-GH', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(now);
+    elements.time.textContent = new Intl.DateTimeFormat('en-GH', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).format(now);
+  }
+
+  function todayOrders(type) {
+    const today = new Date();
+    return orders.filter((order) => {
+      const created = new Date(order.created_at);
+      return order.type === type &&
+        created.getFullYear() === today.getFullYear() &&
+        created.getMonth() === today.getMonth() &&
+        created.getDate() === today.getDate();
+    });
+  }
+
+  function pendingCount() {
+    return orders.filter((order) => order.status === 'pending').length;
+  }
+
+  function updateCounts() {
+    const pending = pendingCount();
+    elements.todayRetailCount.textContent = String(todayOrders('retail').length);
+    elements.todayWholesaleCount.textContent = String(todayOrders('wholesale').length);
+    elements.pendingPrescriptionCount.textContent = String(
+      orders.filter((order) => order.type === 'prescription' && order.status === 'pending').length
+    );
+    elements.completedOrderCount.textContent = String(
+      orders.filter((order) => order.status === 'completed').length
+    );
+    elements.notificationCount.textContent = String(pending);
+    elements.notificationCount.hidden = pending === 0;
+    elements.sidebarPendingCount.textContent = String(pending);
+    elements.sidebarPendingCount.hidden = pending === 0;
+    elements.retailTabCount.textContent = String(orders.filter((order) => order.type === 'retail').length);
+    elements.wholesaleTabCount.textContent = String(orders.filter((order) => order.type === 'wholesale').length);
+    elements.prescriptionTabCount.textContent = String(orders.filter((order) => order.type === 'prescription').length);
+    const notificationButton = document.getElementById('notificationsButton');
+    notificationButton.setAttribute('aria-label', pending ? 'View ' + pending + ' pending items' : 'No pending items');
+  }
+
+  function updateStatusFilter() {
+    const previous = elements.statusFilter.value;
+    const statuses = Array.from(new Set(orders.filter((order) => order.type === activeType).map((order) => order.status)));
+    elements.statusFilter.replaceChildren(new Option('All statuses', 'all'));
+    statuses.forEach((status) => {
+      elements.statusFilter.add(new Option(statusLabels[status] || status, status));
+    });
+    elements.statusFilter.value = statuses.includes(previous) ? previous : 'all';
+  }
+
+  function statusPill(status) {
+    return make('span', 'pharmacy-status ' + (statusClasses[status] || ''), statusLabels[status] || status);
+  }
+
+  function renderOrderList() {
+    const searchText = elements.search.value.trim().toLowerCase();
+    const status = elements.statusFilter.value;
+    const matching = orders.filter((order) => {
+      const hasSearch = !searchText ||
+        order.id.toLowerCase().includes(searchText) ||
+        order.patient_name.toLowerCase().includes(searchText);
+      return order.type === activeType && hasSearch && (status === 'all' || order.status === status);
+    });
+
+    elements.orderList.replaceChildren();
+    elements.orderListEmpty.hidden = matching.length > 0;
+    matching.forEach((order) => {
+      const card = make('button', 'pharmacy-order-card' + (order.id === selectedOrderId ? ' is-selected' : ''));
+      card.type = 'button';
+      card.setAttribute('aria-pressed', String(order.id === selectedOrderId));
+      card.setAttribute('aria-label', order.id + ', ' + order.patient_name + ', ' + statusLabels[order.status]);
+
+      const top = make('span', 'order-card-top');
+      top.append(make('strong', 'order-card-id', order.id));
+      top.append(make('span', 'order-card-type', typeLabels[order.type]));
+      const name = make('span', 'order-card-name', order.patient_name);
+      const bottom = make('span', 'order-card-bottom');
+      bottom.append(make('strong', '', formatMoney(orderTotal(order))));
+      bottom.append(make('span', '', formatDateTime(order.created_at)));
+      bottom.append(statusPill(order.status));
+      card.append(top, name, bottom);
+      card.addEventListener('click', () => {
+        selectedOrderId = order.id;
+        renderOrderList();
+        renderOrderDetail();
+      });
+      elements.orderList.append(card);
+    });
+  }
+
+  function infoPair(label, value) {
+    const wrapper = make('div');
+    wrapper.append(make('dt', '', label), make('dd', '', value));
+    return wrapper;
+  }
+
+  function itemTable(order) {
+    const wrapper = make('div', 'table-scroll detail-items-scroll');
+    const table = make('table', 'detail-items-table');
+    const head = make('thead');
+    const headerRow = make('tr');
+    ['Item', 'Qty', 'Unit price', 'Line total'].forEach((label) => headerRow.append(make('th', '', label)));
+    head.append(headerRow);
+    const body = make('tbody');
+    order.items.forEach((item) => {
+      const row = make('tr');
+      row.append(
+        make('td', '', item.name),
+        make('td', '', item.quantity),
+        make('td', '', formatMoney(item.unit_price)),
+        make('td', '', formatMoney(Number(item.quantity) * Number(item.unit_price)))
+      );
+      body.append(row);
+    });
+    table.append(head, body);
+    wrapper.append(table);
+    return wrapper;
+  }
+
+  function timelineFor(order) {
+    const currentStage = order.status === 'completed' ? 3 :
+      ({ pending: 0, processing: 1, ready: 2, dispatched: 3, cancelled: 0 }[order.status] || 0);
+    const list = make('ol', 'pharmacy-timeline');
+    steps.forEach((step, index) => {
+      const item = make('li', 'timeline-step' + (index <= currentStage && order.status !== 'cancelled' ? ' is-done' : ''));
+      item.append(make('span', '', step.label));
+      if (index <= currentStage && order.status !== 'cancelled') {
+        const recorded = order.status_history[step.key];
+        const fallback = new Date(new Date(order.created_at).getTime() + index * 7 * 60000).toISOString();
+        const time = make('time', '', formatTime(recorded || fallback));
+        item.append(time);
+      }
+      list.append(item);
+    });
+    return list;
+  }
+
+  function recordStatus(order, status) {
+    order.status = status;
+    const historyKey = status === 'ready' ? 'ready' : status;
+    order.status_history[historyKey] = new Date().toISOString();
+  }
+
+  function actionButton(label, className, onClick) {
+    const button = make('button', 'pharmacy-button ' + (className || ''), label);
+    button.type = 'button';
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function setOrderStatus(order, status, message) {
+    recordStatus(order, status);
+    updateCounts();
+    renderOrderList();
+    renderOrderDetail();
+    renderSales();
+    showToast(message);
+  }
+
+  function renderCancelConfirmation(order, host) {
+    const box = make('div', 'inline-confirm');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Confirm sample order cancellation');
+    box.append(make('p', '', 'Cancel this sample order? This only changes the preview and does not contact the customer.'));
+    const actions = make('div', 'inline-confirm-actions');
+    actions.append(
+      actionButton('Keep order', '', () => renderOrderDetail()),
+      actionButton('Confirm cancellation', 'pharmacy-button-danger', () => setOrderStatus(order, 'cancelled', 'Sample order cancelled. Nothing was sent.'))
+    );
+    box.append(actions);
+    host.append(box);
+    box.querySelector('button').focus();
+  }
+
+  function renderNoteForm(order, host) {
+    const form = make('form', 'inline-form');
+    const label = make('label', '', 'Add a note to this sample order');
+    const textarea = make('textarea');
+    textarea.name = 'orderNote';
+    textarea.maxLength = 500;
+    textarea.required = true;
+    textarea.placeholder = 'Write a short internal note';
+    textarea.value = order.note || '';
+    label.append(textarea);
+    const error = make('p', 'form-error');
+    error.hidden = true;
+    const actions = make('div', 'inline-form-actions');
+    const save = make('button', 'pharmacy-button pharmacy-button-primary', 'Save note');
+    save.type = 'submit';
+    const cancel = actionButton('Cancel', '', () => renderOrderDetail());
+    actions.append(save, cancel);
+    form.append(label, error, actions);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const note = textarea.value.trim();
+      if (!note) {
+        error.textContent = 'Enter a note, or cancel to close this form.';
+        error.hidden = false;
+        textarea.focus();
+        return;
+      }
+      order.note = note;
+      renderOrderDetail();
+      showToast('Sample note added. It resets on refresh.');
+    });
+    host.append(form);
+    textarea.focus();
+  }
+
+  function renderOrderDetail() {
+    const order = orders.find((item) => item.id === selectedOrderId);
+    elements.orderDetail.replaceChildren();
+    if (!order) {
+      const empty = make('div', 'pharmacy-detail-empty');
+      const icon = make('span');
+      const iconElement = make('i', 'fa-regular fa-clipboard');
+      iconElement.setAttribute('aria-hidden', 'true');
+      icon.append(iconElement);
+      empty.append(icon, make('h3', '', 'Select an order'), make('p', '', 'Choose an order from the list to view its details and sample actions.'));
+      elements.orderDetail.append(empty);
+      return;
+    }
+
+    const heading = make('div', 'detail-heading');
+    const title = make('div');
+    title.append(make('h3', '', order.id), make('p', '', typeLabels[order.type] + ' order'));
+    heading.append(title, statusPill(order.status));
+
+    const meta = make('dl', 'detail-meta-grid');
+    meta.append(
+      infoPair('Patient / customer', order.patient_name),
+      infoPair('Phone', order.phone),
+      infoPair('Order time', formatDateTime(order.created_at, { dateStyle: 'medium', timeStyle: 'short' })),
+      infoPair('Payment', order.payment),
+      infoPair('Branch', order.branch)
+    );
+
+    const itemsTitle = make('h4', 'detail-items-heading', 'Items');
+    const subtotal = orderSubtotal(order);
+    const tax = orderTax(order);
+    const totals = make('div', 'detail-totals');
+    [
+      ['Subtotal', formatMoney(subtotal)],
+      ['VAT (15%)', formatMoney(tax)],
+      ['Total', formatMoney(orderTotal(order))]
+    ].forEach(([label, amount], index) => {
+      const row = make('div', index === 2 ? 'total-row' : '');
+      row.append(make('span', '', label), make('strong', '', amount));
+      totals.append(row);
+    });
+
+    const statusBox = make('div', 'detail-status-box');
+    statusBox.append(make('strong', '', 'Current status'), statusPill(order.status));
+    const timelineHeading = make('h4', 'timeline-heading', 'Order progress');
+    const timeline = timelineFor(order);
+    const actions = make('div', 'detail-actions');
+    const interactive = make('div');
+
+    if (order.status === 'pending') {
+      actions.append(actionButton('Confirm order', 'pharmacy-button-primary', () => setOrderStatus(order, 'processing', 'Sample order moved to processing.')));
+    } else if (order.status === 'processing') {
+      actions.append(actionButton('Prepare for dispatch', 'pharmacy-button-primary', () => setOrderStatus(order, 'ready', 'Sample order marked ready for collection.')));
+    } else if (order.status === 'ready') {
+      actions.append(actionButton('Mark as dispatched', 'pharmacy-button-primary', () => setOrderStatus(order, 'dispatched', 'Sample order marked as dispatched.')));
+    } else if (order.status === 'dispatched') {
+      actions.append(actionButton('Mark complete', 'pharmacy-button-primary', () => setOrderStatus(order, 'completed', 'Sample order marked complete.')));
+    }
+    if (!['completed', 'cancelled', 'dispatched'].includes(order.status)) {
+      actions.append(actionButton('Cancel order', 'pharmacy-button-danger', () => renderCancelConfirmation(order, interactive)));
+    }
+    actions.append(
+      actionButton('Add note', '', () => renderNoteForm(order, interactive)),
+      actionButton('Print receipt', '', () => printReceipt(order))
+    );
+
+    elements.orderDetail.append(heading, meta, itemsTitle, itemTable(order), totals, statusBox, timelineHeading, timeline, actions, interactive);
+    if (order.note) elements.orderDetail.append(make('p', 'order-note', 'Note: ' + order.note));
+  }
+
+  function chooseOrderType(type, focusTab) {
+    activeType = type;
+    document.querySelectorAll('.pharmacy-order-tab').forEach((tab) => {
+      const isActive = tab.dataset.orderType === type;
+      tab.classList.toggle('is-active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+      if (isActive) {
+        document.getElementById('orderList').setAttribute('aria-labelledby', tab.id);
+        if (focusTab) tab.focus();
+      }
+    });
+    updateStatusFilter();
+    renderOrderList();
+    if (!orders.some((order) => order.id === selectedOrderId && order.type === activeType)) selectedOrderId = null;
+    renderOrderList();
+    renderOrderDetail();
+  }
+
+  function showView(view) {
+    activeView = view === 'orders' ? 'dashboard' : view;
+    document.querySelectorAll('.pharmacy-view').forEach((section) => {
+      const isActive = section.id === 'view-' + activeView;
+      section.hidden = !isActive;
+      section.classList.toggle('is-active', isActive);
+    });
+    document.querySelectorAll('.pharmacy-nav-item[data-view]').forEach((button) => {
+      const isActive = button.dataset.view === view || (view === 'orders' && button.dataset.view === 'orders');
+      button.classList.toggle('is-active', isActive);
+      if (isActive) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    if (view === 'orders') {
+      document.querySelector('.pharmacy-orders-panel').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (view !== 'dashboard') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function renderInventory() {
+    elements.retailInventoryBody.replaceChildren();
+    elements.wholesaleInventoryBody.replaceChildren();
+    elements.inventoryAlerts.replaceChildren();
+    const lowStock = inventory.filter((item) => item.stock <= item.low_stock_at);
+    if (lowStock.length === 0) {
+      const clear = make('p', 'inventory-alert', 'All sample stock levels are above their low-stock thresholds.');
+      elements.inventoryAlerts.append(clear);
+    } else {
+      lowStock.forEach((item) => {
+        const alert = make('p', 'inventory-alert');
+        const icon = make('i', 'fa-solid fa-triangle-exclamation');
+        icon.setAttribute('aria-hidden', 'true');
+        alert.append(icon, document.createTextNode(item.name + ': ' + item.stock + ' units remaining (low-stock threshold ' + item.low_stock_at + ').'));
+        elements.inventoryAlerts.append(alert);
+      });
+    }
+
+    inventory.forEach((item) => {
+      const retailRow = make('tr');
+      retailRow.append(make('td', '', item.name), make('td', '', item.sku));
+      retailRow.append(editableCell(item, 'retail_price', 'Retail price for ' + item.name, '0.01'));
+      retailRow.append(editableCell(item, 'stock', 'Stock count for ' + item.name, '1'));
+      const stockCell = make('td');
+      stockCell.append(make('span', 'stock-status' + (item.stock <= item.low_stock_at ? ' is-low' : ''), item.stock <= item.low_stock_at ? 'Low stock' : 'In stock'));
+      retailRow.append(stockCell);
+      elements.retailInventoryBody.append(retailRow);
+
+      const wholesaleRow = make('tr');
+      wholesaleRow.append(
+        make('td', '', item.name),
+        editableCell(item, 'wholesale_price', 'Wholesale unit price for ' + item.name, '0.01'),
+        make('td', '', item.moq + ' units'),
+        make('td', '', item.stock + ' units')
+      );
+      elements.wholesaleInventoryBody.append(wholesaleRow);
+    });
+  }
+
+  function editableCell(item, property, label, step) {
+    const cell = make('td');
+    const input = make('input', 'inventory-input');
+    input.type = 'number';
+    input.min = '0';
+    input.step = step;
+    input.value = String(item[property]);
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => {
+      const value = Number(input.value);
+      if (!Number.isFinite(value) || value < 0) {
+        input.value = String(item[property]);
+        showToast('Use a zero or higher number.');
+        return;
+      }
+      item[property] = property === 'stock' ? Math.floor(value) : Math.round(value * 100) / 100;
+      renderInventory();
+      showToast('Sample inventory updated. It resets on refresh.');
+    });
+    cell.append(input);
+    return cell;
+  }
+
+  function renderSales() {
+    const retailOrders = orders.filter((order) => order.type === 'retail' && order.status === 'completed');
+    const wholesaleOrders = orders.filter((order) => order.type === 'wholesale' && order.status === 'completed');
+    renderSalesRows(retailOrders, elements.retailSalesList);
+    renderSalesRows(wholesaleOrders, elements.wholesaleSalesList);
+    elements.retailSalesTotal.textContent = formatMoney(retailOrders.reduce((sum, order) => sum + orderTotal(order), 0));
+    elements.wholesaleSalesTotal.textContent = formatMoney(wholesaleOrders.reduce((sum, order) => sum + orderTotal(order), 0));
+  }
+
+  function renderSalesRows(sales, container) {
+    container.replaceChildren();
+    if (!sales.length) {
+      container.append(make('p', 'pharmacy-list-empty', 'No completed sample orders yet.'));
+      return;
+    }
+    sales.forEach((order) => {
+      const row = make('div', 'sales-row');
+      const label = make('span');
+      label.append(make('strong', '', order.id + ' · ' + order.patient_name));
+      label.append(make('small', '', formatDateTime(order.created_at)));
+      const link = make('button', 'pharmacy-button', 'View order');
+      link.type = 'button';
+      link.addEventListener('click', () => {
+        showView('orders');
+        chooseOrderType(order.type);
+        selectedOrderId = order.id;
+        renderOrderList();
+        renderOrderDetail();
+        document.getElementById('orderDetail').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      row.append(label, make('strong', '', formatMoney(orderTotal(order))), link);
+      container.append(row);
+    });
+  }
+
+  function printReceipt(order) {
+    elements.receipt.replaceChildren();
+    elements.receipt.setAttribute('aria-hidden', 'false');
+    const title = make('div', 'print-receipt-title');
+    title.append(make('h1', '', 'MISTIKAL Pharmacy'), make('p', '', 'Kumasi Branch · Sample receipt'));
+    const meta = make('div', 'print-receipt-meta');
+    [
+      ['Order', order.id],
+      ['Customer', order.patient_name],
+      ['Phone', order.phone],
+      ['Date', formatDateTime(order.created_at, { dateStyle: 'long', timeStyle: 'short' })],
+      ['Payment', order.payment]
+    ].forEach(([label, value]) => {
+      const row = make('div', 'print-receipt-row');
+      row.append(make('span', '', label), make('strong', '', value));
+      meta.append(row);
+    });
+    const table = itemTable(order);
+    const totals = make('div', 'print-receipt-totals');
+    [
+      ['Subtotal', formatMoney(orderSubtotal(order))],
+      ['VAT (15%)', formatMoney(orderTax(order))],
+      ['Total', formatMoney(orderTotal(order))]
+    ].forEach(([label, amount]) => {
+      const row = make('div', 'print-receipt-row');
+      row.append(make('span', '', label), make('strong', '', amount));
+      totals.append(row);
+    });
+    elements.receipt.append(title, meta, make('h2', '', 'Items'), table, totals, make('p', '', 'Preview with sample data. This receipt is not a proof of payment.'));
+    elements.receipt.focus?.();
+    window.print();
+  }
+
+  function renderAll() {
+    updateCounts();
+    updateStatusFilter();
+    renderOrderList();
+    renderOrderDetail();
+    renderInventory();
+    renderSales();
+  }
+
+  document.querySelectorAll('.pharmacy-nav-item[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.view;
+      if (view === 'orders') chooseOrderType(activeType);
+      showView(view);
+    });
+  });
+
+  document.querySelectorAll('.pharmacy-order-tab').forEach((tab) => {
+    tab.addEventListener('click', () => chooseOrderType(tab.dataset.orderType));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const tabs = Array.from(document.querySelectorAll('.pharmacy-order-tab'));
+      const currentIndex = tabs.indexOf(tab);
+      const offset = event.key === 'ArrowRight' ? 1 : -1;
+      const target = tabs[(currentIndex + offset + tabs.length) % tabs.length];
+      chooseOrderType(target.dataset.orderType, true);
+    });
+  });
+
+  elements.search.addEventListener('input', renderOrderList);
+  elements.statusFilter.addEventListener('change', renderOrderList);
+
+  elements.onlineToggle.addEventListener('click', () => {
+    isOnline = !isOnline;
+    elements.onlineToggle.classList.toggle('is-online', isOnline);
+    elements.onlineToggle.classList.toggle('is-offline', !isOnline);
+    elements.onlineToggle.setAttribute('aria-pressed', String(isOnline));
+    elements.onlineLabel.textContent = isOnline ? 'Online' : 'Offline';
+    showToast('Preview availability is now ' + (isOnline ? 'online' : 'offline') + '.');
+  });
+
+  document.getElementById('notificationsButton').addEventListener('click', () => {
+    const firstPendingPrescription = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
+    if (firstPendingPrescription) {
+      showView('orders');
+      chooseOrderType('prescription');
+      selectedOrderId = firstPendingPrescription.id;
+      renderOrderList();
+      renderOrderDetail();
+      document.getElementById('orderDetail').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else {
+      showToast(pendingCount() ? pendingCount() + ' sample order(s) are pending.' : 'There are no pending sample items.');
+    }
+  });
+
+  document.getElementById('supportButton').addEventListener('click', () => {
+    showToast('Help & Support is marked Soon in this sample preview.');
+  });
+
+  document.querySelectorAll('[data-quick-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.quickAction === 'inventory') {
+        showView('inventory');
+        document.getElementById('inventoryHeading').focus?.();
+      } else {
+        showView('orders');
+        chooseOrderType('prescription');
+        const pending = orders.find((order) => order.type === 'prescription' && order.status === 'pending');
+        if (pending) {
+          selectedOrderId = pending.id;
+          renderOrderList();
+          renderOrderDetail();
+        }
+      }
+    });
+  });
+
+  window.addEventListener('afterprint', () => {
+    elements.receipt.setAttribute('aria-hidden', 'true');
+  });
+
+  updateClock();
+  window.setInterval(updateClock, 1000);
+  renderAll();
+})();

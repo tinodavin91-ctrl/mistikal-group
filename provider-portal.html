@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="provider-portal.css">
   <script src="back-button.js" defer></script>
+  <link rel="stylesheet" href="dev-switch.css" data-dev-switch>
+  <script src="dev-switch.js" defer data-dev-switch></script>
 </head>
 <body class="provider-portal-page">
   <header class="provider-header">
@@ -26,10 +28,14 @@
       <a href="provider-diagnostics.html">Diagnostics</a>
       <a href="contact.html">Contact</a>
     </nav>
+    <nav class="provider-header-actions" aria-label="Site shortcuts">
+      <a class="provider-header-action provider-header-action-primary" href="home.html">Customer site</a>
+      <a class="provider-header-action" href="index.html">Welcome page</a>
+    </nav>
   </header>
 
   <div class="page-back-row provider-back-row">
-    <a class="page-back-button" href="pharmacy.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+    <a class="page-back-button" href="index.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
   </div>
 
   <main class="provider-shell">
@@ -37,6 +43,15 @@
       <i class="fas fa-circle-info" aria-hidden="true"></i>
       <p><strong>Workspace notice:</strong> information shown here is illustrative. Changes are not saved, and requests are not sent. Do not enter real business, customer, or patient information.</p>
     </div>
+    <section class="provider-builder-shortcuts" id="providerBuilderShortcuts" aria-labelledby="providerBuilderShortcutsHeading" data-dev-switch hidden> <!-- DEV-SWITCH: remove before launch -->
+      <div class="provider-builder-shortcuts-copy" data-dev-switch> <!-- DEV-SWITCH: remove before launch -->
+        <h2 id="providerBuilderShortcutsHeading" data-dev-switch>Builder shortcuts (temporary)</h2> <!-- DEV-SWITCH: remove before launch -->
+      </div> <!-- DEV-SWITCH: remove before launch -->
+      <div class="provider-builder-shortcuts-actions" data-dev-switch> <!-- DEV-SWITCH: remove before launch -->
+        <a class="provider-primary-button provider-builder-shortcut" href="business/pharmacy/index.html" data-dev-switch>Open Pharmacy dashboard</a> <!-- DEV-SWITCH: remove before launch -->
+        <button class="provider-secondary-button provider-builder-shortcut" type="button" disabled data-dev-switch>Diagnostics dashboard <span class="provider-builder-soon" data-dev-switch>Soon</span></button> <!-- DEV-SWITCH: remove before launch -->
+      </div> <!-- DEV-SWITCH: remove before launch -->
+    </section> <!-- DEV-SWITCH: remove before launch -->
 
     <div class="provider-layout">
       <aside class="provider-sidebar" aria-label="Provider workspace navigation">
@@ -498,5 +513,16 @@
       renderWorkspace();
     })();
   </script>
+  <script data-dev-switch> // DEV-SWITCH: remove before launch
+    document.addEventListener('DOMContentLoaded', function () { // DEV-SWITCH: remove before launch
+      try { // DEV-SWITCH: remove before launch
+        if (window.localStorage.getItem('mistikal_dev') === '1') { // DEV-SWITCH: remove before launch
+          document.getElementById('providerBuilderShortcuts').hidden = false; // DEV-SWITCH: remove before launch
+        } // DEV-SWITCH: remove before launch
+      } catch (error) { // DEV-SWITCH: remove before launch
+        console.warn('Unable to check temporary builder mode.', error); // DEV-SWITCH: remove before launch
+      } // DEV-SWITCH: remove before launch
+    }); // DEV-SWITCH: remove before launch
+  </script> <!-- DEV-SWITCH: remove before launch -->
 </body>
 </html>

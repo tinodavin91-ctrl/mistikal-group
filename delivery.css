@@ -1,0 +1,165 @@
+body.mistikal-delivery-open {
+  overflow: hidden;
+}
+
+.retail-delivery-overlay {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4, 20, 38, 0.62);
+}
+
+body .store-cart-overlay.retail-delivery-overlay,
+body .store-cart-overlay.retail-order-overlay {
+  z-index: 2200;
+}
+
+.retail-delivery-overlay[hidden] {
+  display: none;
+}
+
+.store-cart-panel.retail-delivery-dialog {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-height: min(90vh, 780px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  color: #0b2f52;
+  box-shadow: 0 18px 55px rgba(3, 24, 45, 0.3);
+}
+
+.retail-delivery-dialog h2 {
+  margin: 0 0 18px;
+  color: #0b2f52;
+  font-size: 22px;
+}
+
+.retail-delivery-dialog button,
+.retail-delivery-dialog input,
+.retail-delivery-dialog textarea {
+  font: inherit;
+}
+
+.retail-delivery-dialog button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #c8d6e3;
+  border-radius: 8px;
+  background: #f3f7fb;
+  color: #0b2f52;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retail-delivery-dialog button:hover {
+  background: #e4eef7;
+}
+
+.retail-delivery-dialog :focus-visible {
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
+}
+
+.retail-delivery-summary {
+  margin: 2px 0 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f3f7fb;
+}
+
+.retail-delivery-summary h3 {
+  margin: 0 0 8px;
+  color: #0b2f52;
+  font-size: 15px;
+}
+
+.retail-delivery-summary p,
+.retail-delivery-dialog #deliveryLocationStatus,
+.retail-delivery-dialog #deliveryFormStatus {
+  color: #334c64;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.retail-delivery-summary .delivery-summary-text {
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.retail-delivery-summary .delivery-storage-status {
+  min-height: 1.4em;
+  margin: 8px 0;
+}
+
+.retail-delivery-summary button {
+  min-height: 42px;
+}
+
+#deliveryForm label {
+  display: block;
+  margin: 12px 0 5px;
+  color: #173c5d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#deliveryForm input,
+#deliveryForm textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #b9c9d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #173c5d;
+}
+
+#deliveryForm textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+#useCurrentLocation {
+  margin-top: 14px;
+}
+
+#deliveryLocationStatus,
+#deliveryFormStatus {
+  min-height: 1.4em;
+  margin: 8px 0;
+}
+
+.retail-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.retail-dialog-actions button {
+  flex: 1 1 130px;
+}
+
+@media (max-width: 480px) {
+  .retail-delivery-overlay {
+    padding: 12px;
+  }
+
+  .store-cart-panel.retail-delivery-dialog {
+    padding: 22px 18px;
+  }
+
+  .retail-delivery-dialog h2 {
+    padding-right: 28px;
+    font-size: 20px;
+  }
+}

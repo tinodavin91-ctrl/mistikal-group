@@ -12,8 +12,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
   <link rel="stylesheet" href="wholesale.css">
+  <link rel="stylesheet" href="delivery.css">
   <script src="back-button.js" defer></script>
+  <link rel="stylesheet" href="dev-switch.css" data-dev-switch>
+  <script src="dev-switch.js" defer data-dev-switch></script>
 </head>
 <body class="retail-store-page wholesale-page">
   <header class="store-header">
@@ -27,15 +31,15 @@
       <a href="pharmacy.html"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
       <a href="retail-pharmacy.html">Retail Pharmacy</a>
       <a href="wholesale.html" class="is-current" aria-current="page">Wholesale</a>
-      <a href="provider-portal.html">Provider Portal</a>
       <a href="retail-pharmacy.html#shop-categories">Health Products</a>
       <a href="prescription-pharmacy.html">Prescription Services</a>
       <a href="contact.html#corporate-contact">Our Branches</a>
       <a href="contact.html#corporate-contact">Contact Us</a>
     </nav>
-    <a class="wholesale-header-contact" href="#wholesale-quote" aria-label="Request a wholesale quote">
-      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
-    </a>
+    <button class="store-cart-button" type="button" data-mistikal-cart-open aria-label="Open wholesale cart">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <span class="store-cart-count" data-mistikal-cart-count aria-live="polite">0</span>
+    </button>
   </header>
 
   <div class="page-back-row wholesale-back-row">
@@ -61,6 +65,13 @@
         <img src="assets/wholesale-warehouse.svg" alt="Illustration of bulk medical supplies stored in a warehouse">
       </div>
     </section>
+
+    <nav class="store-shortcuts" aria-label="Wholesale quick services">
+      <a href="#wholesale-pricing"><i class="fas fa-capsules"></i><span>Buy Medicines Online</span></a>
+      <a href="#wholesale-quote" id="wholesaleUploadPictureLink"><i class="fas fa-camera"></i><span>Upload a Picture</span></a>
+      <a href="#delivery-dialog" id="wholesaleDeliveryShortcut" data-delivery-open><i class="fas fa-truck-fast"></i><span>Delivery</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-headset"></i><span>Get Support</span></a>
+    </nav>
 
     <section class="wholesale-categories" aria-labelledby="wholesaleCategoriesTitle">
       <h2 id="wholesaleCategoriesTitle">Wholesale Product Categories</h2>
@@ -93,10 +104,10 @@
     </section>
 
     <section class="wholesale-pricing-area" aria-label="Wholesale pricing and quote request">
-      <div class="wholesale-pricing-panel">
+      <div class="wholesale-pricing-panel" id="wholesale-pricing">
         <div class="wholesale-section-heading">
           <h2>Bulk Pricing Overview</h2>
-          <p>Example pricing only. Contact us to confirm current availability and wholesale rates.</p>
+          <p>Prices are examples. Our wholesale team will confirm availability and final prices.</p>
         </div>
         <div class="wholesale-table-wrap">
           <table class="wholesale-pricing-table">
@@ -110,33 +121,33 @@
               </tr>
             </thead>
             <tbody>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="paracetamol-500mg-500-tablets" data-name="Paracetamol 500mg (500 Tablets Box)" data-moq="10" data-price="8.50">
                 <td>Paracetamol 500mg (500 Tablets Box)</td>
                 <td>Carton</td>
                 <td>10 Cartons</td>
                 <td>GHS 8.50 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="amoxicillin-500mg-1000-capsules" data-name="Amoxicillin 500mg (1000 Capsules Box)" data-moq="5" data-price="15.00">
                 <td>Amoxicillin 500mg (1000 Capsules Box)</td>
                 <td>Carton</td>
                 <td>5 Cartons</td>
                 <td>GHS 15.00 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="disposable-face-masks-50pcs" data-name="Disposable Face Masks (50pcs Box)" data-moq="20" data-price="2.20">
                 <td>Disposable Face Masks (50pcs Box)</td>
                 <td>Carton</td>
                 <td>20 Cartons</td>
                 <td>GHS 2.20 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
-              <tr data-wholesale-product>
+              <tr data-wholesale-product data-id="ors-powder-100-sachets" data-name="ORS Powder (100 Sachets Box)" data-moq="15" data-price="5.50">
                 <td>ORS Powder (100 Sachets Box)</td>
                 <td>Carton</td>
                 <td>15 Cartons</td>
                 <td>GHS 5.50 / unit</td>
-                <td><button class="wholesale-row-quote" type="button">Get Quote</button></td>
+                <td><button class="wholesale-row-quote wholesale-add-to-cart" data-cart-add type="button">Add to Cart</button></td>
               </tr>
             </tbody>
           </table>
@@ -144,8 +155,8 @@
       </div>
 
       <section class="wholesale-quote-card" id="wholesale-quote" aria-labelledby="wholesaleQuoteTitle">
-        <h2 id="wholesaleQuoteTitle">Partner With Us / Request a Quote</h2>
-        <p>Fill out the form and our wholesale team will contact you within 24 hours.</p>
+        <h2 id="wholesaleQuoteTitle">Place Order Request</h2>
+        <p>Review your sample wholesale cart and provide your business contact details. Nothing is sent from this demo.</p>
         <form id="wholesaleQuoteForm">
           <label for="wholesaleName">Full Name</label>
           <input id="wholesaleName" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
@@ -160,12 +171,21 @@
           <input id="wholesalePhone" name="phone" type="tel" placeholder="+233..." autocomplete="tel" required>
 
           <label for="wholesaleMessage">Message / Requirements</label>
-          <textarea id="wholesaleMessage" name="message" rows="2" placeholder="Tell us about your bulk needs, quantities, and products..." required></textarea>
+          <textarea id="wholesaleMessage" name="message" rows="4" placeholder="Add products to your cart to see the order summary here." readonly required></textarea>
 
-          <button class="wholesale-submit-button" type="submit">Submit Request <span aria-hidden="true">→</span></button>
+          <div class="wholesale-picture-field">
+            <label for="wholesaleOrderListPicture">Picture of your order list (optional)</label>
+            <input id="wholesaleOrderListPicture" name="order_list_picture" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-describedby="wholesalePictureHelp wholesalePictureName wholesalePictureError wholesalePictureNote">
+            <p class="wholesale-picture-help" id="wholesalePictureHelp">JPG, JPEG, PNG, or PDF. Maximum file size: 5 MB.</p>
+            <p class="wholesale-picture-name" id="wholesalePictureName" aria-live="polite"></p>
+            <p class="wholesale-picture-error" id="wholesalePictureError" role="alert"></p>
+            <p class="wholesale-picture-note" id="wholesalePictureNote">This demo does not upload files. The selected file name is shown for reference; no file is sent.</p>
+          </div>
+
+          <button class="wholesale-submit-button" type="submit">Place Order Request <span aria-hidden="true">→</span></button>
           <p class="wholesale-form-status" id="wholesaleFormStatus" role="status" aria-live="polite"></p>
         </form>
-        <p class="wholesale-privacy-note">We typically respond within 1 business day. All inquiries are confidential.</p>
+        <p class="wholesale-privacy-note">This demo does not send or store order requests. Sample prices and product availability must be confirmed by our wholesale team.</p>
       </section>
     </section>
   </main>
@@ -182,10 +202,70 @@
     </a>
   </footer>
 
+  <template id="wholesaleCartExtra">
+    <div data-delivery-summary></div>
+  </template>
+
+  <script src="cart.js"></script>
+  <script src="delivery.js"></script>
   <script>
     (function () {
       const menuToggle = document.getElementById('storeMenuToggle');
       const storeNav = document.querySelector('.store-nav');
+      const wholesaleCart = window.MistikalCart.init({
+        storeName: 'wholesale',
+        storageKey: 'mistikal_wholesale_cart',
+        minimumQuantity: function (product) { return Number(product.moq); },
+        currency: 'GHS',
+        extraContent: document.getElementById('wholesaleCartExtra')
+      });
+      window.MistikalDelivery.init();
+      const wholesaleMessage = document.getElementById('wholesaleMessage');
+      const pictureInput = document.getElementById('wholesaleOrderListPicture');
+      const pictureName = document.getElementById('wholesalePictureName');
+      const pictureError = document.getElementById('wholesalePictureError');
+      const maxPictureSize = 5 * 1024 * 1024;
+      const allowedPictureExtension = /\.(jpg|jpeg|png|pdf)$/i;
+
+      function updateCartSummary(items, total) {
+        if (items.length === 0) {
+          wholesaleMessage.value = 'Add wholesale products to your cart to prepare an order request.';
+          return;
+        }
+        wholesaleMessage.value = items.map(function (item) {
+          return item.name + ' × ' + item.quantity;
+        }).join('\n') + '\n\nExample total: ' + wholesaleCart.formatMoney(total);
+      }
+
+      window.addEventListener('mistikal-cart-change', function (event) {
+        if (event.detail.storeName === 'wholesale') {
+          updateCartSummary(event.detail.items, event.detail.total);
+        }
+      });
+      updateCartSummary(wholesaleCart.getItems(), wholesaleCart.getTotal());
+
+      function validatePicture() {
+        const file = pictureInput.files[0];
+        pictureName.textContent = file ? 'Selected file: ' + file.name : '';
+        pictureError.textContent = '';
+        pictureInput.setCustomValidity('');
+
+        if (!file) return true;
+        if (file.size > maxPictureSize) {
+          pictureError.textContent = 'The file is too large. Choose a file no larger than 5 MB.';
+        } else if (!allowedPictureExtension.test(file.name)) {
+          pictureError.textContent = 'Unsupported file type. Choose a JPG, JPEG, PNG, or PDF file.';
+        }
+
+        pictureInput.setCustomValidity(pictureError.textContent);
+        return !pictureError.textContent;
+      }
+
+      pictureInput.addEventListener('change', validatePicture);
+
+      document.getElementById('wholesaleUploadPictureLink').addEventListener('click', function () {
+        pictureInput.click();
+      });
 
       menuToggle.addEventListener('click', function () {
         const isOpen = storeNav.classList.toggle('is-open');
@@ -221,45 +301,37 @@
         window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 1000);
       });
 
-      document.querySelectorAll('.wholesale-row-quote').forEach(function (button) {
-        button.addEventListener('click', function () {
-          const row = button.closest('[data-wholesale-product]');
-          const product = row.cells[0].textContent.trim();
-          const minimumOrder = row.cells[2].textContent.trim();
-          const message = document.getElementById('wholesaleMessage');
-          const request = 'Please quote ' + product + ' (minimum order: ' + minimumOrder + ').';
-          if (!message.value.includes(product)) {
-            message.value = message.value.trim()
-              ? message.value.trim() + '\n' + request
-              : request;
-          }
-          document.getElementById('wholesale-quote').scrollIntoView({ behavior: 'smooth' });
-          window.setTimeout(function () { message.focus(); }, 350);
+      document.getElementById('wholesaleQuoteForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!validatePicture()) {
+          pictureInput.reportValidity();
+          return;
+        }
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const selectedPicture = pictureInput.files[0];
+        submitOrder({
+          items: wholesaleCart.getItems(),
+          total: wholesaleCart.getTotal(),
+          customer: {
+            name: formData.get('name'),
+            organization: formData.get('organization'),
+            email: formData.get('email'),
+            phone: formData.get('phone')
+          },
+          message: formData.get('message'),
+          pictureName: selectedPicture ? selectedPicture.name : null
         });
       });
 
-      document.getElementById('wholesaleQuoteForm').addEventListener('submit', function (event) {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const formData = new FormData(form);
-        const subject = 'Wholesale quote request - ' + formData.get('organization');
-        const body = [
-          'Wholesale quote request',
-          '',
-          'Full Name: ' + formData.get('name'),
-          'Organization: ' + formData.get('organization'),
-          'Email: ' + formData.get('email'),
-          'Phone: ' + formData.get('phone'),
-          '',
-          'Message / Requirements:',
-          formData.get('message')
-        ].join('\n');
-        const mailto = 'mailto:Mistikalgroup@gmail.com?subject='
-          + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      function submitOrder(order) {
         const status = document.getElementById('wholesaleFormStatus');
-        status.innerHTML = 'Your email app should open to send this request. If it doesn\'t, <a href="' + mailto + '">email the wholesale team</a>.';
-        window.location.href = mailto;
-      });
+        if (order.items.length === 0) {
+          status.textContent = 'Add products to your cart before preparing an order request.';
+          return;
+        }
+        status.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+      }
 
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {

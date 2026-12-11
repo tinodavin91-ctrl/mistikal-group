@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
   <script src="back-button.js" defer></script>
   <style>
     .rx-hero {
@@ -505,6 +506,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="dev-switch.css" data-dev-switch>
+  <script src="dev-switch.js" defer data-dev-switch></script>
 </head>
 <body class="retail-store-page">
   <header class="store-header">
@@ -518,16 +521,15 @@
       <a href="pharmacy.html"><i class="fas fa-house"></i> Home</a>
       <a href="retail-pharmacy.html">Retail Pharmacy</a>
       <a href="wholesale.html">Wholesale</a>
-      <a href="provider-portal.html">Provider Portal</a>
       <a href="retail-pharmacy.html#shop-categories">Health Products</a>
       <a href="prescription-pharmacy.html" class="is-current" aria-current="page">Prescription Services</a>
       <a href="contact.html#corporate-contact">Our Branches</a>
       <a href="contact.html#corporate-contact">Contact Us</a>
     </nav>
-    <a class="store-cart-button store-cart-link" href="retail-pharmacy.html#popular-products" aria-label="Go to retail pharmacy basket">
+    <button class="store-cart-button" type="button" data-mistikal-cart-open aria-label="Open retail cart">
       <i class="fas fa-cart-shopping" aria-hidden="true"></i>
-      <span class="store-cart-count">0</span>
-    </a>
+      <span class="store-cart-count" data-mistikal-cart-count aria-live="polite">0</span>
+    </button>
   </header>
 
   <div class="page-back-row">
@@ -545,7 +547,7 @@
         </div>
       </div>
       <div class="rx-hero-visual">
-        <img src="assets/pharmacist-retail.jpg" alt="Licensed pharmacist reviewing a prescription" loading="lazy" width="900" height="1260">
+        <img src="assets/prescription-hero.svg" alt="Illustration of a prescription, medicines, a pharmacy counter and a phone for uploading a file" loading="lazy" width="1000" height="560">
       </div>
     </section>
 
@@ -657,8 +659,15 @@
     </a>
   </footer>
 
+  <script src="cart.js"></script>
   <script>
     (function () {
+      window.MistikalCart.init({
+        storeName: 'retail',
+        storageKey: 'mistikal_retail_cart',
+        minimumQuantity: 1,
+        currency: 'GHS'
+      });
       const storeMenuToggle = document.getElementById('storeMenuToggle');
       const storeNav = document.querySelector('.store-nav');
 
