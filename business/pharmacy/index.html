@@ -35,17 +35,17 @@
         <button class="pharmacy-nav-item" type="button" data-view="inventory">
           <i class="fa-solid fa-capsules" aria-hidden="true"></i><span>Inventory</span>
         </button>
-        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
-          <i class="fa-solid fa-address-card" aria-hidden="true"></i><span>Patient records</span><span class="pharmacy-soon">Soon</span>
+        <button class="pharmacy-nav-item" type="button" data-view="patient-records">
+          <i class="fa-solid fa-address-card" aria-hidden="true"></i><span>Patient records</span>
         </button>
-        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
-          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Reports &amp; analytics</span><span class="pharmacy-soon">Soon</span>
+        <button class="pharmacy-nav-item" type="button" data-view="reports">
+          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Reports &amp; analytics</span>
         </button>
-        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
-          <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span><span class="pharmacy-soon">Soon</span>
+        <button class="pharmacy-nav-item" type="button" data-view="settings">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span>
         </button>
-        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
-          <i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>Help &amp; support</span><span class="pharmacy-soon">Soon</span>
+        <button class="pharmacy-nav-item" type="button" data-view="help">
+          <i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>Help &amp; support</span>
         </button>
       </nav>
       <section class="pharmacy-sidebar-promise" aria-label="Our promise">
@@ -173,6 +173,125 @@
         <section class="pharmacy-view pharmacy-panel" id="view-wholesale-sales" aria-labelledby="wholesaleSalesHeading" hidden>
           <div class="pharmacy-panel-heading"><div><p class="pharmacy-eyebrow">Sales overview</p><h2 id="wholesaleSalesHeading">Wholesale sales</h2><p class="panel-subtitle">Completed sample wholesale orders only.</p></div><strong class="sales-total" id="wholesaleSalesTotal">GHS 0.00</strong></div>
           <div id="wholesaleSalesList" class="sales-list"></div>
+        </section>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-patient-records" aria-labelledby="patientRecordsHeading" hidden>
+          <div class="pharmacy-panel-heading">
+            <div><p class="pharmacy-eyebrow">Sample records</p><h2 id="patientRecordsHeading">Patient records</h2><p class="panel-subtitle">Sample patients and order history only. Nothing is saved.</p></div>
+            <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
+          </div>
+          <div class="patient-records-layout">
+            <section class="patient-list-panel" aria-label="Sample patient list">
+              <label class="patient-search" for="patientSearch">Search sample patients
+                <input id="patientSearch" type="search" placeholder="Name, phone or order number">
+              </label>
+              <div class="table-scroll">
+                <table class="pharmacy-table patient-table">
+                  <thead><tr><th>Patient</th><th>Phone</th><th>Last order</th><th>Orders</th></tr></thead>
+                  <tbody id="patientTableBody"></tbody>
+                </table>
+              </div>
+              <p class="pharmacy-list-empty" id="patientListEmpty" hidden>No sample patients match this search.</p>
+            </section>
+            <section class="patient-detail" id="patientDetail" aria-label="Selected sample patient details">
+              <div class="pharmacy-detail-empty">
+                <span><i class="fa-regular fa-address-card" aria-hidden="true"></i></span>
+                <h3>Select a sample patient</h3>
+                <p>Choose a patient record to view sample orders.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-reports" aria-labelledby="reportsHeading" hidden>
+          <div class="pharmacy-panel-heading">
+            <div><p class="pharmacy-eyebrow">Sample performance</p><h2 id="reportsHeading">Reports &amp; analytics</h2><p class="panel-subtitle">Illustrative sales summaries from completed sample retail and wholesale orders.</p></div>
+            <label class="report-range-label" for="analyticsDateRange">Sample date range
+              <select id="analyticsDateRange">
+                <option value="1">Today</option>
+                <option value="2">Last 2 days</option>
+                <option value="all">All sample orders</option>
+              </select>
+            </label>
+          </div>
+          <div class="analytics-summary" id="analyticsSummary" aria-label="Sample sales summary"></div>
+          <div class="report-chart-grid">
+            <section class="report-chart-panel" aria-labelledby="salesByDayHeading">
+              <h3 id="salesByDayHeading">Sales by day</h3>
+              <p class="report-chart-caption">Completed retail and wholesale sales in GHS.</p>
+              <div class="sales-by-day-chart" id="salesByDayChart" aria-live="polite"></div>
+            </section>
+            <section class="report-chart-panel" aria-labelledby="salesSplitHeading">
+              <h3 id="salesSplitHeading">Retail vs wholesale split</h3>
+              <p class="report-chart-caption">Completed sample sales by order type.</p>
+              <div class="sales-split-chart" id="salesSplitChart" aria-live="polite"></div>
+            </section>
+            <section class="report-chart-panel report-chart-panel-wide" aria-labelledby="topProductsHeading">
+              <h3 id="topProductsHeading">Top products</h3>
+              <p class="report-chart-caption">Top items by sample units sold.</p>
+              <ol class="top-products-chart" id="topProductsChart" aria-live="polite"></ol>
+            </section>
+          </div>
+        </section>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-settings" aria-labelledby="settingsHeading" hidden>
+          <div class="pharmacy-panel-heading">
+            <div><p class="pharmacy-eyebrow">Preview preferences</p><h2 id="settingsHeading">Settings</h2><p class="panel-subtitle">Edit sample preferences to preview the form. Nothing is saved.</p></div>
+            <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Preview only</span>
+          </div>
+          <form class="pharmacy-settings-form" id="pharmacySettingsForm" novalidate>
+            <label>Pharmacy name
+              <input id="settingsPharmacyName" name="pharmacyName" type="text" value="MISTIKAL Pharmacy" maxlength="80" required>
+            </label>
+            <div class="settings-time-fields">
+              <label>Opening time
+                <input id="settingsOpeningTime" name="openingTime" type="time" value="08:00" required>
+              </label>
+              <label>Closing time
+                <input id="settingsClosingTime" name="closingTime" type="time" value="20:00" required>
+              </label>
+            </div>
+            <label>Delivery areas
+              <textarea id="settingsDeliveryAreas" name="deliveryAreas" rows="3" required>Kumasi Central, Asokwa, Bantama</textarea>
+            </label>
+            <label>Branch (fixed)
+              <input type="text" value="MISTIKAL Pharmacy - Kumasi Branch" readonly>
+            </label>
+            <fieldset class="settings-notifications">
+              <legend>Notification switches</legend>
+              <label><input type="checkbox" checked> New sample order alerts</label>
+              <label><input type="checkbox" checked> Sample prescription alerts</label>
+            </fieldset>
+            <div class="settings-actions">
+              <button class="pharmacy-button pharmacy-button-primary" type="submit">Save</button>
+              <p class="settings-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-help" aria-labelledby="helpHeading" hidden>
+          <div class="pharmacy-panel-heading">
+            <div><p class="pharmacy-eyebrow">Sample support</p><h2 id="helpHeading">Help &amp; support</h2><p class="panel-subtitle">Answers for this front-end preview.</p></div>
+            <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
+          </div>
+          <div class="pharmacy-faq" aria-label="Frequently asked questions">
+            <details>
+              <summary>Are these real patient or order records?</summary>
+              <p>No. All names, contact details, orders and figures are sample data. Nothing is saved or sent.</p>
+            </details>
+            <details>
+              <summary>Will changes to orders or settings persist?</summary>
+              <p>No. Preview changes stay in this page only and reset when it is refreshed.</p>
+            </details>
+            <details>
+              <summary>How can I contact Mistikal Group?</summary>
+              <p>Use either contact option below to open the existing contact page.</p>
+            </details>
+          </div>
+          <div class="pharmacy-support-actions" aria-label="Contact options">
+            <a class="pharmacy-button pharmacy-button-primary" href="../../contact.html">Contact support</a>
+            <a class="pharmacy-button" href="../../contact.html">Contact the pharmacy team</a>
+          </div>
         </section>
       </div>
     </main>

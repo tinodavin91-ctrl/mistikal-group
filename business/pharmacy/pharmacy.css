@@ -1551,3 +1551,491 @@ textarea:focus-visible {
     margin-top: 0;
   }
 }
+
+.patient-records-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 15px;
+}
+
+.patient-list-panel,
+.patient-detail,
+.report-chart-panel {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--pharmacy-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.patient-search,
+.report-range-label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #64788c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.patient-search input,
+.report-range-label select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #d5e0ea;
+  border-radius: 7px;
+  background: #fff;
+  color: #173753;
+}
+
+.patient-table {
+  min-width: 660px;
+}
+
+.patient-name-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #174b78;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.patient-name-button:hover,
+.patient-name-button[aria-pressed="true"] {
+  color: #0c2d50;
+  text-decoration: underline;
+}
+
+.patient-table tr.is-selected td {
+  background: #edf5fc;
+}
+
+.patient-detail-heading h3 {
+  margin: 0 0 5px;
+  color: var(--pharmacy-navy);
+  font-size: 15px;
+}
+
+.patient-detail-heading p,
+.patient-last-order {
+  margin: 0 0 12px;
+  color: var(--pharmacy-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.patient-last-order strong {
+  color: #30475d;
+}
+
+.patient-detail h4 {
+  margin: 15px 0 9px;
+  color: #30475d;
+  font-size: 12px;
+}
+
+.patient-order-history {
+  display: grid;
+  gap: 9px;
+}
+
+.patient-order-card {
+  padding: 11px;
+  border: 1px solid #e1e9f0;
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.patient-order-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.patient-order-title strong,
+.patient-order-total {
+  color: #30475d;
+  font-size: 11px;
+}
+
+.patient-order-card p {
+  margin: 6px 0 0;
+  color: #758598;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.patient-order-card .patient-order-items {
+  color: #435b72;
+}
+
+.patient-order-total {
+  display: block;
+  margin-top: 8px;
+}
+
+.report-range-label {
+  min-width: 165px;
+  margin: 0;
+}
+
+.analytics-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.analytics-summary-card {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--pharmacy-border);
+  border-radius: 9px;
+  background: #f9fbfd;
+}
+
+.analytics-summary-card span {
+  color: #718397;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.analytics-summary-card strong {
+  overflow-wrap: anywhere;
+  color: var(--pharmacy-navy);
+  font-size: 16px;
+}
+
+.report-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.report-chart-panel h3 {
+  margin: 0;
+  color: #30475d;
+  font-size: 13px;
+}
+
+.report-chart-caption {
+  margin: 5px 0 12px;
+  color: #758598;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.report-chart-panel-wide {
+  grid-column: 1 / -1;
+}
+
+.sales-by-day-chart {
+  display: flex;
+  min-height: 185px;
+  align-items: flex-end;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 3px 2px;
+}
+
+.sales-day-column {
+  display: grid;
+  flex: 0 0 84px;
+  justify-items: center;
+  gap: 7px;
+}
+
+.sales-day-value {
+  color: #50677d;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.sales-day-track {
+  display: flex;
+  width: 38px;
+  height: 118px;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 6px 6px 2px 2px;
+  background: #edf2f7;
+}
+
+.sales-day-fill {
+  display: block;
+  width: 100%;
+  min-height: 4px;
+  border-radius: 6px 6px 0 0;
+  background: #2867a0;
+}
+
+.sales-day-label {
+  color: #758598;
+  font-size: 10px;
+}
+
+.sales-split-chart {
+  display: grid;
+  gap: 15px;
+  padding-top: 5px;
+}
+
+.sales-split-row {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.7fr) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.sales-split-label {
+  display: grid;
+  gap: 3px;
+}
+
+.sales-split-label strong,
+.sales-split-total {
+  color: #30475d;
+  font-size: 10px;
+}
+
+.sales-split-label span {
+  color: #758598;
+  font-size: 9px;
+}
+
+.sales-split-track,
+.top-product-track {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf2f7;
+}
+
+.sales-split-fill,
+.top-product-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2867a0;
+}
+
+.sales-split-row:nth-child(2) .sales-split-fill {
+  background: #4a8f78;
+}
+
+.top-products-chart {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-product-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.1fr) minmax(50px, 2fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-product-name {
+  overflow: hidden;
+  color: #435b72;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-product-row strong {
+  color: #30475d;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.top-product-fill {
+  background: #4a8f78;
+}
+
+.pharmacy-settings-form {
+  display: grid;
+  max-width: 760px;
+  gap: 15px;
+}
+
+.pharmacy-settings-form > label,
+.settings-time-fields label {
+  display: grid;
+  gap: 6px;
+  color: #425a72;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pharmacy-settings-form input:not([type="checkbox"]),
+.pharmacy-settings-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid #d7e1eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #193753;
+}
+
+.pharmacy-settings-form input[readonly] {
+  background: #f0f3f6;
+  color: #687d91;
+}
+
+.pharmacy-settings-form textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.settings-time-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.settings-notifications {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid var(--pharmacy-border);
+  border-radius: 8px;
+}
+
+.settings-notifications legend {
+  padding: 0 5px;
+  color: #30475d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.settings-notifications label {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 9px;
+  color: #435b72;
+  font-size: 11px;
+}
+
+.settings-notifications input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2867a0;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-feedback {
+  margin: 0;
+  color: #286044;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.pharmacy-settings-form [aria-invalid="true"] {
+  border-color: #a73535 !important;
+}
+
+.pharmacy-faq {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 17px;
+}
+
+.pharmacy-faq details {
+  border: 1px solid #dfe7ef;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.pharmacy-faq summary {
+  min-height: 48px;
+  padding: 13px 15px;
+  color: #30475d;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pharmacy-faq details[open] summary {
+  border-bottom: 1px solid #e8edf2;
+}
+
+.pharmacy-faq details p {
+  margin: 0;
+  padding: 12px 15px;
+  color: #64788c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.pharmacy-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+@media (max-width: 760px) {
+  .patient-records-layout,
+  .report-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-chart-panel-wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .patient-list-panel,
+  .patient-detail,
+  .report-chart-panel {
+    padding: 11px;
+  }
+
+  .sales-split-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .sales-split-total {
+    text-align: right;
+  }
+
+  .top-product-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .top-product-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .settings-time-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
