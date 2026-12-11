@@ -243,13 +243,32 @@
             <label>Pharmacy name
               <input id="settingsPharmacyName" name="pharmacyName" type="text" value="MISTIKAL Pharmacy" maxlength="80" required>
             </label>
-            <div class="settings-time-fields">
+            <fieldset class="opening-days-fieldset" id="settingsOpeningDays" aria-describedby="settingsDaysError">
+              <legend>Opening days</legend>
+              <div class="opening-days-presets">
+                <button class="pharmacy-button" type="button" data-opening-preset="weekdays">Weekdays</button>
+                <button class="pharmacy-button" type="button" data-opening-preset="everyday">Every day</button>
+                <button class="pharmacy-button" type="button" data-opening-preset="clear">Clear</button>
+              </div>
+              <div class="opening-days-options">
+                <label><input name="openingDays" type="checkbox" value="1" checked> Monday</label>
+                <label><input name="openingDays" type="checkbox" value="2" checked> Tuesday</label>
+                <label><input name="openingDays" type="checkbox" value="3" checked> Wednesday</label>
+                <label><input name="openingDays" type="checkbox" value="4" checked> Thursday</label>
+                <label><input name="openingDays" type="checkbox" value="5" checked> Friday</label>
+                <label><input name="openingDays" type="checkbox" value="6" checked> Saturday</label>
+                <label><input name="openingDays" type="checkbox" value="0"> Sunday</label>
+              </div>
+              <p class="settings-inline-error" id="settingsDaysError" role="alert" hidden>Choose at least one opening day.</p>
+            </fieldset>
+            <div class="settings-time-fields" aria-describedby="settingsTimeError">
               <label>Opening time
                 <input id="settingsOpeningTime" name="openingTime" type="time" value="08:00" required>
               </label>
               <label>Closing time
                 <input id="settingsClosingTime" name="closingTime" type="time" value="20:00" required>
               </label>
+              <p class="settings-inline-error" id="settingsTimeError" role="alert" hidden>Closing time must be later than opening time.</p>
             </div>
             <label>Delivery areas
               <textarea id="settingsDeliveryAreas" name="deliveryAreas" rows="3" required>Kumasi Central, Asokwa, Bantama</textarea>

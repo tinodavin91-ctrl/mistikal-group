@@ -1906,6 +1906,70 @@ textarea:focus-visible {
   gap: 12px;
 }
 
+.opening-days-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--pharmacy-border);
+  border-radius: 8px;
+}
+
+.opening-days-fieldset legend {
+  padding: 0 5px;
+  color: #30475d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.opening-days-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opening-days-presets .pharmacy-button {
+  min-height: 44px;
+}
+
+.opening-days-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.opening-days-options label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid #dfe7ef;
+  border-radius: 7px;
+  color: #435b72;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opening-days-options input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #2867a0;
+}
+
+.settings-inline-error {
+  margin: 0;
+  color: #a73535;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.settings-time-fields .settings-inline-error {
+  grid-column: 1 / -1;
+}
+
 .settings-notifications {
   display: grid;
   gap: 10px;
@@ -2014,6 +2078,10 @@ textarea:focus-visible {
   .patient-detail,
   .report-chart-panel {
     padding: 11px;
+  }
+
+  .opening-days-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sales-split-row {

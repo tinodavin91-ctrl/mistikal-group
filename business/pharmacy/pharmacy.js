@@ -79,6 +79,9 @@
     settingsPharmacyName: document.getElementById('settingsPharmacyName'),
     settingsOpeningTime: document.getElementById('settingsOpeningTime'),
     settingsClosingTime: document.getElementById('settingsClosingTime'),
+    settingsOpeningDays: document.getElementById('settingsOpeningDays'),
+    settingsDaysError: document.getElementById('settingsDaysError'),
+    settingsTimeError: document.getElementById('settingsTimeError'),
     settingsDeliveryAreas: document.getElementById('settingsDeliveryAreas'),
     settingsFeedback: document.getElementById('settingsFeedback'),
     toast: document.getElementById('pharmacyToast'),
@@ -784,13 +787,34 @@
   function updateClosingTimeValidity() {
     const opening = elements.settingsOpeningTime.value;
     const closing = elements.settingsClosingTime.value;
+    const invalid = Boolean(opening && closing && closing <= opening);
     elements.settingsClosingTime.setCustomValidity(
-      opening && closing && closing <= opening ? 'Closing time must be later than opening time.' : ''
+      invalid ? 'Closing time must be later than opening time.' : ''
     );
+    elements.settingsTimeError.hidden = !invalid;
+    if (invalid) {
+      elements.settingsOpeningTime.setAttribute('aria-invalid', 'true');
+      elements.settingsClosingTime.setAttribute('aria-invalid', 'true');
+    } else {
+      if (elements.settingsOpeningTime.checkValidity()) elements.settingsOpeningTime.removeAttribute('aria-invalid');
+      if (elements.settingsClosingTime.checkValidity()) elements.settingsClosingTime.removeAttribute('aria-invalid');
+    }
+    return invalid;
+  }
+
+  function updateOpeningDaysValidity(showError) {
+    const dayInputs = Array.from(document.querySelectorAll('input[name="openingDays"]'));
+    const invalid = !dayInputs.some((input) => input.checked);
+    const shouldShowError = invalid && (showError || !elements.settingsDaysError.hidden);
+    elements.settingsDaysError.hidden = !shouldShowError;
+    if (shouldShowError) elements.settingsOpeningDays.setAttribute('aria-invalid', 'true');
+    else if (!invalid) elements.settingsOpeningDays.removeAttribute('aria-invalid');
+    return invalid;
   }
 
   function validateSettings() {
-    updateClosingTimeValidity();
+    const daysInvalid = updateOpeningDaysValidity(true);
+    const timesInvalid = updateClosingTimeValidity();
     const fields = [
       elements.settingsPharmacyName,
       elements.settingsOpeningTime,
@@ -801,6 +825,8 @@
       if (field.checkValidity()) field.removeAttribute('aria-invalid');
       else field.setAttribute('aria-invalid', 'true');
     });
+    if (daysInvalid) return document.querySelector('input[name="openingDays"]');
+    if (timesInvalid) return elements.settingsClosingTime;
     return fields.find((field) => !field.checkValidity());
   }
 
@@ -880,6 +906,25 @@
     elements.settingsClosingTime,
     elements.settingsDeliveryAreas
   ];
+  const openingDayInputs = Array.from(document.querySelectorAll('input[name="openingDays"]'));
+  openingDayInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+      updateOpeningDaysValidity(false);
+      elements.settingsFeedback.textContent = '';
+    });
+  });
+  document.querySelectorAll('[data-opening-preset]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const preset = button.dataset.openingPreset;
+      openingDayInputs.forEach((input) => {
+        const day = Number(input.value);
+        input.checked = preset === 'everyday' ||
+          (preset === 'weekdays' && day >= 1 && day <= 5);
+      });
+      updateOpeningDaysValidity(preset === 'clear');
+      elements.settingsFeedback.textContent = '';
+    });
+  });
   settingsFields.forEach((field) => {
     ['input', 'change'].forEach((eventName) => {
       field.addEventListener(eventName, () => {
@@ -896,11 +941,14 @@
     event.preventDefault();
     const invalidField = validateSettings();
     if (invalidField) {
-      elements.settingsFeedback.textContent = invalidField.validationMessage || 'Please complete the required settings fields.';
+      elements.settingsFeedback.textContent =
+        invalidField === openingDayInputs[0] || !elements.settingsTimeError.hidden
+          ? ''
+          : invalidField.validationMessage || 'Please complete the required settings fields.';
       invalidField.focus();
       return;
     }
-    elements.settingsFeedback.textContent = 'Preview only: nothing was saved. Changes reset on refresh.';
+    elements.settingsFeedback.textContent = 'Preview only: nothing is saved.';
   });
 
   elements.onlineToggle.addEventListener('click', () => {
