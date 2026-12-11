@@ -11,7 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="../../dev-switch.css" data-dev-switch>
+  <link rel="stylesheet" href="../back-button.css" data-business-back>
   <link rel="stylesheet" href="pharmacy.css">
+  <script src="../../back-button.js" defer data-business-back></script>
 </head>
 <body class="pharmacy-dashboard-page">
   <div class="pharmacy-dashboard">
@@ -58,6 +60,11 @@
     </aside>
 
     <main class="pharmacy-main">
+      <div class="business-back-row" data-business-back>
+        <a class="business-back-button" href="../index.html" data-history-back data-business-back>
+          <i class="fas fa-arrow-left" aria-hidden="true" data-business-back></i> Back
+        </a>
+      </div>
       <div class="pharmacy-preview-note" role="note">
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
         <span>Preview with sample data. Nothing is saved or sent. Resets on refresh.</span>
