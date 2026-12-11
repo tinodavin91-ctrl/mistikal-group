@@ -2,7 +2,7 @@
   min-height: 100vh;
   background: #edf3fa;
   color: #122e4b;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lab-sidebar {
@@ -45,7 +45,7 @@
   gap: 11px;
   padding: 8px 14px;
   color: #e4edf7;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -78,7 +78,7 @@
   border-radius: 50%;
   background: #db3745;
   color: #fff;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-support {
@@ -100,11 +100,11 @@
 }
 
 .lab-support strong {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lab-support span {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lab-app {
@@ -156,13 +156,13 @@
 
 .lab-user strong {
   color: #14283e;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .lab-user div > span {
   margin-top: 2px;
   color: #5f6c7b;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lab-top-actions {
@@ -177,7 +177,7 @@
   border-radius: 20px;
   background: #125897;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -194,7 +194,7 @@
   border-radius: 20px;
   background: #f4f9fd;
   color: #315d82;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -204,7 +204,7 @@
   padding-left: 12px;
   border-left: 1px solid #d5dce4;
   color: #1d2c3d;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -234,13 +234,13 @@
   border-radius: 50%;
   background: #e73542;
   color: #fff;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-logout {
   gap: 7px;
   color: #172b42;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -295,18 +295,18 @@
 .lab-stat p {
   margin-bottom: 3px;
   color: #304054;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .lab-stat strong {
   color: #182b41;
-  font-size: 21px;
+  font-size: 23px;
 }
 
 .lab-stat small {
   margin-left: 4px;
-  font-size: 9px;
+  font-size: 10px;
   white-space: nowrap;
 }
 
@@ -359,7 +359,7 @@
 .lab-card > h2 {
   margin: 0;
   color: #182638;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -373,7 +373,7 @@
 .lab-view-link {
   flex: 0 0 auto;
   color: #1762a1;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -396,16 +396,16 @@
 
 .lab-orders th,
 .lab-orders td {
-  padding: 4px 6px;
+  padding: 6px 7px;
   border-bottom: 1px solid #e6ebf0;
   color: #243248;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-orders th {
   background: #f0f4f8;
   color: #25354a;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -427,7 +427,7 @@
   border-radius: 20px;
   background: #d7f0fb;
   color: #27628b;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -456,7 +456,7 @@
   border-radius: 4px;
   background: #0e4b83;
   color: #fff;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -499,7 +499,7 @@
 }
 
 .lab-performance-meter strong {
-  font-size: 19px;
+  font-size: 21px;
 }
 
 .lab-performance > p {
@@ -511,12 +511,12 @@
 }
 
 .lab-performance > p strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lab-performance > p span {
   color: #d0e0ee;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-performance-footer {
@@ -526,7 +526,7 @@
   gap: 5px;
   padding: 9px 11px;
   background: #092947;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .lab-performance-footer span,
@@ -591,12 +591,12 @@
 }
 
 .lab-steps li strong {
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-steps li small {
   color: #667b8f;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .lab-referrals {
@@ -642,7 +642,7 @@
 .lab-referral-list strong {
   overflow: hidden;
   color: #283c50;
-  font-size: 7px;
+  font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -650,7 +650,7 @@
 .lab-referral-list span,
 .lab-referral-list b {
   color: #667b8f;
-  font-size: 6px;
+  font-size: 8px;
   white-space: nowrap;
 }
 
@@ -680,7 +680,7 @@
   min-width: 0;
   padding: 5px 5px 5px 10px;
   color: #394d60;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .lab-activity-list li::before {
@@ -697,7 +697,7 @@
 .lab-activity-list time {
   flex: 0 0 auto;
   color: #77899a;
-  font-size: 7px;
+  font-size: 9px;
 }
 
 .lab-activity-list li span {
@@ -731,7 +731,7 @@
   border-radius: 7px;
   background: #f5f8fb;
   color: #1e3e5a;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -744,7 +744,7 @@
 
 .lab-action-list a i {
   color: #17619d;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .lab-update {
@@ -768,12 +768,12 @@
 }
 
 .lab-update strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .lab-update p {
   margin: 3px 0 7px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
 }
 
@@ -783,7 +783,7 @@
   border-radius: 5px;
   background: #0b3158;
   color: #fff;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -805,7 +805,7 @@
   background: #0b3158;
   box-shadow: 0 4px 15px rgba(8, 36, 64, 0.2);
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -864,7 +864,7 @@
     gap: 6px;
     padding: 6px;
     border-radius: 5px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .lab-side-nav a > i {
@@ -876,7 +876,7 @@
   .lab-side-nav a > b {
     width: 17px;
     height: 17px;
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .lab-support {
@@ -927,7 +927,7 @@
 
   .lab-date {
     padding-left: 7px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .lab-logout {
@@ -951,17 +951,17 @@
   }
 
   .lab-stat p {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .lab-stat strong {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .lab-stat small {
     display: block;
     margin: 1px 0 0;
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .lab-card {
@@ -971,15 +971,15 @@
   .lab-card-heading h1,
   .lab-card-heading h2,
   .lab-card > h2 {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .lab-steps li strong {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .lab-steps li small {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .lab-action-list {
@@ -1002,7 +1002,7 @@
 .lab-page-heading h1 {
   margin: 0 0 4px;
   color: #0c2d50;
-  font-size: clamp(23px, 2.8vw, 30px);
+  font-size: clamp(25px, 2.8vw, 32px);
   font-weight: 800;
   letter-spacing: -0.5px;
 }
@@ -1010,13 +1010,13 @@
 .lab-page-heading p:last-child {
   margin: 0;
   color: #6a7d91;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .lab-eyebrow {
   margin: 0 0 5px;
   color: #71859a;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.11em;
 }
@@ -1042,17 +1042,17 @@
 
 .lab-page-stat > span {
   color: #6a7d91;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 .lab-page-stat > strong {
   color: #173a5d;
-  font-size: 21px;
+  font-size: 23px;
 }
 
 .lab-page-stat > strong.is-small {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .lab-page-stat.is-warning {
@@ -1071,7 +1071,7 @@
 .lab-screen-card .lab-card-heading p {
   margin: 4px 0 0;
   color: #7a8b9d;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -1084,17 +1084,17 @@
 
 .lab-data-table th,
 .lab-data-table td {
-  padding: 9px 10px;
+  padding: 10px 11px;
   border-bottom: 1px solid #e8eef4;
   color: #36516c;
-  font-size: 9px;
+  font-size: 11px;
   vertical-align: middle;
 }
 
 .lab-data-table th {
   background: #f3f7fa;
   color: #60758b;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -1104,7 +1104,7 @@
 
 .lab-data-table a {
   color: #1762a1;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -1131,7 +1131,7 @@
   outline: 0;
   color: #173753;
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lab-search:focus-within {
@@ -1142,7 +1142,7 @@
 .lab-table-empty {
   margin: 12px 0 0;
   color: #73869a;
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
 }
 
@@ -1160,7 +1160,7 @@
   border-radius: 8px;
   background: #f4f9fd;
   color: #49647d;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -1187,7 +1187,7 @@
 
 .lab-record-id {
   color: #71869b;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -1195,13 +1195,13 @@
 .lab-tracking-heading h2 {
   margin: 4px 0 0;
   color: #1c3c59;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .lab-tracking-heading h2 small {
   margin-left: 5px;
   color: #7b8b9b;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -1229,7 +1229,7 @@
   position: relative;
   padding-top: 17px;
   color: #667b8f;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
   text-align: center;
 }
@@ -1261,7 +1261,7 @@
   display: block;
   margin-top: 3px;
   color: #8a9aaa;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 500;
 }
 
@@ -1300,12 +1300,12 @@
 
 .lab-chart small {
   color: #718398;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .lab-chart b {
   color: #315d82;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .lab-metric-list,
@@ -1322,7 +1322,7 @@
   grid-template-columns: 1fr auto;
   gap: 6px 10px;
   color: #425a72;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-metric-list b {
@@ -1357,7 +1357,7 @@
   gap: 12px;
   padding: 11px 0;
   border-bottom: 1px solid #edf1f5;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-settings-list > div:last-child {
@@ -1397,17 +1397,17 @@
 
 .lab-preference-list strong {
   color: #294762;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-preference-list small {
   color: #8392a1;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .lab-preference-list b {
   color: #317fb5;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .lab-help-grid {
@@ -1436,13 +1436,13 @@
 .lab-help-card h2 {
   margin: 0 0 5px;
   color: #183a59;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .lab-help-card p {
   margin: 0 0 10px;
   color: #718398;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -1457,7 +1457,7 @@
   align-items: center;
   gap: 6px;
   color: #1762a1;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   text-decoration: none;
 }
@@ -1466,7 +1466,7 @@
   padding: 11px 0;
   border-bottom: 1px solid #e8eef4;
   color: #36516c;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lab-faq details:last-child {
@@ -1512,7 +1512,7 @@
   }
 
   .lab-page-stat > strong {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .lab-card-heading {
@@ -1534,7 +1534,7 @@
   }
 
   .lab-tracking-steps li {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .lab-chart {
