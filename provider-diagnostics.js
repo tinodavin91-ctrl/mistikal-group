@@ -529,6 +529,16 @@
 
   function installSettings() {
     const feedback = document.getElementById('labSettingsFeedback');
+    const openingTime = document.getElementById('labOpeningTime');
+    const closingTime = document.getElementById('labClosingTime');
+    const hoursError = document.getElementById('labHoursError');
+    const serviceAreas = document.getElementById('labServiceAreas');
+    const areasError = document.getElementById('labAreasError');
+    [openingTime, closingTime, serviceAreas].forEach(function (field) {
+      field.addEventListener('input', function () {
+        feedback.textContent = 'Unsaved sample preference changes. Nothing is saved.';
+      });
+    });
     document.querySelectorAll('.lab-toggle').forEach(function (button) {
       button.addEventListener('click', function () {
         const enabled = button.getAttribute('aria-pressed') !== 'true';
@@ -540,6 +550,25 @@
     const save = document.getElementById('labSaveSettings');
     if (save && feedback) {
       save.addEventListener('click', function () {
+        const validHours = openingTime.value && closingTime.value && closingTime.value > openingTime.value;
+        const validAreas = serviceAreas.value.trim().length > 0;
+        openingTime.setAttribute('aria-invalid', String(!openingTime.value));
+        closingTime.setAttribute('aria-invalid', String(!closingTime.value || (openingTime.value && closingTime.value <= openingTime.value)));
+        hoursError.hidden = validHours;
+        serviceAreas.setAttribute('aria-invalid', String(!validAreas));
+        areasError.hidden = validAreas;
+        if (!validHours) {
+          feedback.textContent = openingTime.value
+            ? 'Closing time must be later than opening time.'
+            : 'Choose an opening time and a later closing time.';
+          (openingTime.value ? closingTime : openingTime).focus();
+          return;
+        }
+        if (!validAreas) {
+          feedback.textContent = 'Enter at least one service area.';
+          serviceAreas.focus();
+          return;
+        }
         feedback.textContent = 'Preview only: settings were not saved and will reset on refresh.';
         showToast('Settings preview updated. Nothing was saved.');
       });

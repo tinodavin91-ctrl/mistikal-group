@@ -1464,6 +1464,95 @@
   text-align: right;
 }
 
+.lab-hours-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid #edf1f5;
+}
+
+.lab-hours-fields legend {
+  padding: 0 5px 0 0;
+  color: #294762;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lab-hours-fields label {
+  display: grid;
+  gap: 5px;
+  color: #718398;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lab-hours-fields input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #dce5ee;
+  border-radius: 6px;
+  background: #fff;
+  color: #294762;
+  font: inherit;
+  font-weight: 700;
+}
+
+.lab-hours-fields input[aria-invalid="true"] {
+  border-color: #b43a3a;
+}
+
+.lab-hours-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #a73535;
+  font-size: 10px;
+}
+
+.lab-settings-fields {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lab-settings-fields label {
+  display: grid;
+  gap: 5px;
+  color: #718398;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lab-settings-fields input,
+.lab-settings-fields textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 1px solid #dce5ee;
+  border-radius: 6px;
+  background: #fff;
+  color: #294762;
+  font: inherit;
+  font-weight: 700;
+}
+
+.lab-settings-fields textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.lab-settings-fields input[readonly] {
+  background: #f0f3f6;
+  color: #718398;
+}
+
+.lab-settings-fields [aria-invalid="true"] {
+  border-color: #b43a3a;
+}
+
 .lab-preference-list li {
   display: flex;
   align-items: center;
