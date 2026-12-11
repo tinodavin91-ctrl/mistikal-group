@@ -69,9 +69,12 @@
           <h1>MISTIKAL Pharmacy <span>- Kumasi Branch</span></h1>
         </div>
         <div class="pharmacy-topbar-tools">
-          <button class="pharmacy-online-toggle is-online" id="onlineToggle" type="button" aria-pressed="true">
-            <span class="online-dot" aria-hidden="true"></span><span id="onlineLabel">Online</span>
-          </button>
+          <div class="pharmacy-availability">
+            <button class="pharmacy-online-toggle is-online" id="onlineToggle" type="button" aria-pressed="true">
+              <span class="online-dot" aria-hidden="true"></span><span id="onlineLabel">Online</span>
+            </button>
+            <span class="pharmacy-operating-status" id="operatingStatus" aria-live="polite">Checking hours...</span>
+          </div>
           <div class="pharmacy-clock" aria-label="Current date and time">
             <span id="liveDate">--</span><strong id="liveTime">--:--</strong>
           </div>
@@ -106,7 +109,34 @@
             </article>
           </section>
 
-          <section class="pharmacy-panel pharmacy-orders-panel" aria-labelledby="ordersHeading">
+          <div class="dashboard-summary-grid">
+            <section class="pharmacy-panel" aria-labelledby="needsAttentionHeading">
+              <div class="pharmacy-panel-heading">
+                <div><p class="pharmacy-eyebrow">Action required</p><h2 id="needsAttentionHeading">Needs attention</h2></div>
+              </div>
+              <div class="needs-attention-list" id="needsAttentionList" aria-live="polite"></div>
+            </section>
+            <section class="pharmacy-panel" aria-labelledby="recentOrdersHeading">
+              <div class="pharmacy-panel-heading">
+                <div><p class="pharmacy-eyebrow">Latest activity</p><h2 id="recentOrdersHeading">Recent orders</h2><p class="panel-subtitle">Latest five sample orders.</p></div>
+              </div>
+              <div class="recent-orders-list" id="recentOrdersList"></div>
+            </section>
+          </div>
+
+          <section class="pharmacy-quick-actions" aria-label="Quick actions">
+            <h2>Quick actions</h2>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action" data-quick-action="prescriptions"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span><strong>Verify prescription</strong><small>Review pending requests</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
+              <button type="button" class="quick-action" data-quick-action="inventory"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span><strong>Check stock</strong><small>View inventory levels</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
+              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-receipt" aria-hidden="true"></i><span><strong>Bill customer</strong><small>Soon · Requires backend</small></span></button>
+              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span><strong>Schedule delivery</strong><small>Soon · Requires backend</small></span></button>
+            </div>
+          </section>
+        </div>
+
+        <section class="pharmacy-view" id="view-orders" aria-labelledby="ordersHeading" hidden>
+          <section class="pharmacy-panel pharmacy-orders-panel">
             <div class="pharmacy-panel-heading">
               <div><p class="pharmacy-eyebrow">Order management</p><h2 id="ordersHeading">Orders &amp; prescriptions</h2></div>
               <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
@@ -138,21 +168,11 @@
               </section>
             </div>
           </section>
-
-          <section class="pharmacy-quick-actions" aria-label="Quick actions">
-            <h2>Quick actions</h2>
-            <div class="quick-actions-grid">
-              <button type="button" class="quick-action" data-quick-action="prescriptions"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span><strong>Verify prescription</strong><small>Review pending requests</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
-              <button type="button" class="quick-action" data-quick-action="inventory"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span><strong>Check stock</strong><small>View inventory levels</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
-              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-receipt" aria-hidden="true"></i><span><strong>Bill customer</strong><small>Soon · Requires backend</small></span></button>
-              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span><strong>Schedule delivery</strong><small>Soon · Requires backend</small></span></button>
-            </div>
-          </section>
-        </div>
+        </section>
 
         <section class="pharmacy-view pharmacy-panel" id="view-inventory" aria-labelledby="inventoryHeading" hidden>
           <div class="pharmacy-panel-heading">
-            <div><p class="pharmacy-eyebrow">Sample catalogue</p><h2 id="inventoryHeading">Inventory</h2><p class="panel-subtitle">Edit sample prices and stock. Changes reset on refresh.</p></div>
+            <div><p class="pharmacy-eyebrow">Sample catalogue</p><h2 id="inventoryHeading" tabindex="-1">Inventory</h2><p class="panel-subtitle">Edit sample prices and stock. Changes reset on refresh.</p></div>
             <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
           </div>
           <div class="inventory-alerts" id="inventoryAlerts" aria-live="polite"></div>
@@ -243,13 +263,32 @@
             <label>Pharmacy name
               <input id="settingsPharmacyName" name="pharmacyName" type="text" value="MISTIKAL Pharmacy" maxlength="80" required>
             </label>
-            <div class="settings-time-fields">
+            <fieldset class="opening-days-fieldset" id="settingsOpeningDays" aria-describedby="settingsDaysError">
+              <legend>Opening days</legend>
+              <div class="opening-days-presets">
+                <button class="pharmacy-button" type="button" data-opening-preset="weekdays">Weekdays</button>
+                <button class="pharmacy-button" type="button" data-opening-preset="everyday">Every day</button>
+                <button class="pharmacy-button" type="button" data-opening-preset="clear">Clear</button>
+              </div>
+              <div class="opening-days-options">
+                <label><input name="openingDays" type="checkbox" value="1" checked> Monday</label>
+                <label><input name="openingDays" type="checkbox" value="2" checked> Tuesday</label>
+                <label><input name="openingDays" type="checkbox" value="3" checked> Wednesday</label>
+                <label><input name="openingDays" type="checkbox" value="4" checked> Thursday</label>
+                <label><input name="openingDays" type="checkbox" value="5" checked> Friday</label>
+                <label><input name="openingDays" type="checkbox" value="6" checked> Saturday</label>
+                <label><input name="openingDays" type="checkbox" value="0"> Sunday</label>
+              </div>
+              <p class="settings-inline-error" id="settingsDaysError" role="alert" hidden>Choose at least one opening day.</p>
+            </fieldset>
+            <div class="settings-time-fields" aria-describedby="settingsTimeError">
               <label>Opening time
                 <input id="settingsOpeningTime" name="openingTime" type="time" value="08:00" required>
               </label>
               <label>Closing time
                 <input id="settingsClosingTime" name="closingTime" type="time" value="20:00" required>
               </label>
+              <p class="settings-inline-error" id="settingsTimeError" role="alert" hidden>Closing time must be later than opening time.</p>
             </div>
             <label>Delivery areas
               <textarea id="settingsDeliveryAreas" name="deliveryAreas" rows="3" required>Kumasi Central, Asokwa, Bantama</textarea>
@@ -267,6 +306,7 @@
               <p class="settings-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
             </div>
           </form>
+          <p class="settings-hours-preview-note">Preview only. Customers do not see these hours yet.</p>
         </section>
 
         <section class="pharmacy-view pharmacy-panel" id="view-help" aria-labelledby="helpHeading" hidden>
