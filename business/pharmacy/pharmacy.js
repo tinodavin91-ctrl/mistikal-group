@@ -66,12 +66,28 @@
     wholesaleSalesList: document.getElementById('wholesaleSalesList'),
     retailSalesTotal: document.getElementById('retailSalesTotal'),
     wholesaleSalesTotal: document.getElementById('wholesaleSalesTotal'),
+    patientSearch: document.getElementById('patientSearch'),
+    patientTableBody: document.getElementById('patientTableBody'),
+    patientListEmpty: document.getElementById('patientListEmpty'),
+    patientDetail: document.getElementById('patientDetail'),
+    analyticsDateRange: document.getElementById('analyticsDateRange'),
+    analyticsSummary: document.getElementById('analyticsSummary'),
+    salesByDayChart: document.getElementById('salesByDayChart'),
+    salesSplitChart: document.getElementById('salesSplitChart'),
+    topProductsChart: document.getElementById('topProductsChart'),
+    settingsForm: document.getElementById('pharmacySettingsForm'),
+    settingsPharmacyName: document.getElementById('settingsPharmacyName'),
+    settingsOpeningTime: document.getElementById('settingsOpeningTime'),
+    settingsClosingTime: document.getElementById('settingsClosingTime'),
+    settingsDeliveryAreas: document.getElementById('settingsDeliveryAreas'),
+    settingsFeedback: document.getElementById('settingsFeedback'),
     toast: document.getElementById('pharmacyToast'),
     receipt: document.getElementById('printReceipt')
   };
   let activeType = 'retail';
   let activeView = 'dashboard';
   let selectedOrderId = null;
+  let selectedPatientKey = null;
   let toastTimer = 0;
   let isOnline = true;
 
@@ -294,6 +310,8 @@
     renderOrderList();
     renderOrderDetail();
     renderSales();
+    renderPatientRecords();
+    renderAnalytics();
     showToast(message);
   }
 
@@ -552,6 +570,240 @@
     });
   }
 
+  function patientRecords() {
+    const records = new Map();
+    orders.filter((order) => order.type !== 'wholesale').forEach((order) => {
+      const key = order.patient_name + '|' + order.phone;
+      if (!records.has(key)) {
+        records.set(key, { key, name: order.patient_name, phone: order.phone, orders: [] });
+      }
+      records.get(key).orders.push(order);
+    });
+    return Array.from(records.values()).map((patient) => {
+      patient.orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      patient.lastOrder = patient.orders[0];
+      return patient;
+    }).sort((a, b) => new Date(b.lastOrder.created_at) - new Date(a.lastOrder.created_at));
+  }
+
+  function renderPatientRecords() {
+    const query = elements.patientSearch.value.trim().toLowerCase();
+    const matching = patientRecords().filter((patient) => {
+      return (patient.name + ' ' + patient.phone + ' ' + patient.orders.map((order) => order.id).join(' '))
+        .toLowerCase().includes(query);
+    });
+    if (!matching.some((patient) => patient.key === selectedPatientKey)) {
+      selectedPatientKey = matching.length ? matching[0].key : null;
+    }
+
+    elements.patientTableBody.replaceChildren();
+    matching.forEach((patient) => {
+      const row = make('tr', patient.key === selectedPatientKey ? 'is-selected' : '');
+      const nameCell = make('td');
+      const select = make('button', 'patient-name-button', 'Sample patient: ' + patient.name);
+      select.type = 'button';
+      select.setAttribute('aria-pressed', String(patient.key === selectedPatientKey));
+      select.addEventListener('click', () => {
+        selectedPatientKey = patient.key;
+        renderPatientRecords();
+      });
+      nameCell.append(select);
+      row.append(
+        nameCell,
+        make('td', '', patient.phone),
+        make('td', '', patient.lastOrder.id + ' · ' + formatDateTime(patient.lastOrder.created_at)),
+        make('td', '', String(patient.orders.length))
+      );
+      elements.patientTableBody.append(row);
+    });
+    elements.patientListEmpty.hidden = matching.length > 0;
+    renderPatientDetail(matching.find((patient) => patient.key === selectedPatientKey));
+  }
+
+  function renderPatientDetail(patient) {
+    elements.patientDetail.replaceChildren();
+    if (!patient) {
+      const empty = make('div', 'pharmacy-detail-empty');
+      empty.append(
+        make('span', '', '—'),
+        make('h3', '', 'No sample patient selected'),
+        make('p', '', 'Search for another sample patient or clear the search.')
+      );
+      elements.patientDetail.append(empty);
+      return;
+    }
+
+    const heading = make('div', 'patient-detail-heading');
+    heading.append(
+      make('h3', '', 'Sample patient: ' + patient.name),
+      make('p', '', patient.phone + ' · ' + patient.orders.length + ' sample order(s)')
+    );
+    const lastOrder = make('p', 'patient-last-order');
+    lastOrder.append(
+      make('strong', '', 'Last order: '),
+      document.createTextNode(patient.lastOrder.id + ' · ' + formatDateTime(patient.lastOrder.created_at))
+    );
+    const historyHeading = make('h4', '', 'Sample orders');
+    const history = make('div', 'patient-order-history');
+    patient.orders.forEach((order) => {
+      const card = make('article', 'patient-order-card');
+      const title = make('div', 'patient-order-title');
+      title.append(make('strong', '', order.id), statusPill(order.status));
+      const items = order.items.map((item) => item.quantity + ' × ' + item.name).join(', ');
+      card.append(
+        title,
+        make('p', '', formatDateTime(order.created_at) + ' · ' + typeLabels[order.type]),
+        make('p', 'patient-order-items', items),
+        make('strong', 'patient-order-total', formatMoney(orderTotal(order)))
+      );
+      history.append(card);
+    });
+    elements.patientDetail.append(heading, lastOrder, historyHeading, history);
+  }
+
+  function completedSalesInRange() {
+    const range = elements.analyticsDateRange.value;
+    const cutoff = range === 'all' ? null : new Date();
+    if (cutoff) {
+      cutoff.setHours(0, 0, 0, 0);
+      cutoff.setDate(cutoff.getDate() - Number(range) + 1);
+    }
+    return orders.filter((order) => {
+      if (order.status !== 'completed' || !['retail', 'wholesale'].includes(order.type)) return false;
+      return !cutoff || new Date(order.created_at) >= cutoff;
+    });
+  }
+
+  function renderAnalytics() {
+    const sales = completedSalesInRange();
+    const retailSales = sales.filter((order) => order.type === 'retail');
+    const wholesaleSales = sales.filter((order) => order.type === 'wholesale');
+    const total = sales.reduce((sum, order) => sum + orderTotal(order), 0);
+    const summaries = [
+      ['Completed sales', formatMoney(total)],
+      ['Completed orders', String(sales.length)],
+      ['Average order value', formatMoney(sales.length ? total / sales.length : 0)],
+      ['Retail / wholesale', retailSales.length + ' / ' + wholesaleSales.length]
+    ];
+    elements.analyticsSummary.replaceChildren();
+    summaries.forEach(([label, value]) => {
+      const card = make('article', 'analytics-summary-card');
+      card.append(make('span', '', label), make('strong', '', value));
+      elements.analyticsSummary.append(card);
+    });
+    renderSalesByDay(sales);
+    renderSalesSplit(retailSales, wholesaleSales);
+    renderTopProducts(sales);
+  }
+
+  function renderSalesByDay(sales) {
+    elements.salesByDayChart.replaceChildren();
+    const grouped = new Map();
+    sales.forEach((order) => {
+      const date = new Date(order.created_at);
+      const key = [date.getFullYear(), date.getMonth(), date.getDate()].join('-');
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          date,
+          label: formatDateTime(order.created_at, { day: '2-digit', month: 'short' }),
+          total: 0
+        });
+      }
+      grouped.get(key).total += orderTotal(order);
+    });
+    const days = Array.from(grouped.values()).sort((a, b) => a.date - b.date);
+    if (!days.length) {
+      elements.salesByDayChart.append(make('p', 'pharmacy-list-empty', 'No completed sample sales in this date range.'));
+      return;
+    }
+    const max = Math.max(...days.map((day) => day.total), 0);
+    days.forEach((day) => {
+      const column = make('div', 'sales-day-column');
+      const track = make('span', 'sales-day-track');
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', day.label + ': ' + formatMoney(day.total));
+      const fill = make('span', 'sales-day-fill');
+      fill.style.height = (max ? Math.max(5, day.total / max * 100) : 0) + '%';
+      track.append(fill);
+      column.append(make('strong', 'sales-day-value', formatMoney(day.total)), track, make('span', 'sales-day-label', day.label));
+      elements.salesByDayChart.append(column);
+    });
+  }
+
+  function renderSalesSplit(retailSales, wholesaleSales) {
+    elements.salesSplitChart.replaceChildren();
+    const entries = [
+      { label: 'Retail', orders: retailSales, total: retailSales.reduce((sum, order) => sum + orderTotal(order), 0) },
+      { label: 'Wholesale', orders: wholesaleSales, total: wholesaleSales.reduce((sum, order) => sum + orderTotal(order), 0) }
+    ];
+    const max = Math.max(...entries.map((entry) => entry.total), 0);
+    entries.forEach((entry) => {
+      const row = make('div', 'sales-split-row');
+      const label = make('div', 'sales-split-label');
+      label.append(make('strong', '', entry.label), make('span', '', entry.orders.length + ' completed order(s)'));
+      const track = make('span', 'sales-split-track');
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', entry.label + ': ' + formatMoney(entry.total));
+      const fill = make('span', 'sales-split-fill');
+      fill.style.width = (max ? entry.total / max * 100 : 0) + '%';
+      track.append(fill);
+      row.append(label, track, make('strong', 'sales-split-total', formatMoney(entry.total)));
+      elements.salesSplitChart.append(row);
+    });
+  }
+
+  function renderTopProducts(sales) {
+    elements.topProductsChart.replaceChildren();
+    const products = new Map();
+    sales.forEach((order) => {
+      order.items.forEach((item) => {
+        if (!products.has(item.name)) products.set(item.name, { name: item.name, quantity: 0 });
+        products.get(item.name).quantity += Number(item.quantity);
+      });
+    });
+    const topProducts = Array.from(products.values()).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
+    if (!topProducts.length) {
+      elements.topProductsChart.append(make('li', 'pharmacy-list-empty', 'No completed sample products in this date range.'));
+      return;
+    }
+    const max = Math.max(...topProducts.map((product) => product.quantity), 0);
+    topProducts.forEach((product) => {
+      const row = make('li', 'top-product-row');
+      const label = make('span', 'top-product-name', product.name);
+      const track = make('span', 'top-product-track');
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', product.name + ': ' + product.quantity + ' units');
+      const fill = make('span', 'top-product-fill');
+      fill.style.width = (max ? product.quantity / max * 100 : 0) + '%';
+      track.append(fill);
+      row.append(label, track, make('strong', '', product.quantity + ' units'));
+      elements.topProductsChart.append(row);
+    });
+  }
+
+  function updateClosingTimeValidity() {
+    const opening = elements.settingsOpeningTime.value;
+    const closing = elements.settingsClosingTime.value;
+    elements.settingsClosingTime.setCustomValidity(
+      opening && closing && closing <= opening ? 'Closing time must be later than opening time.' : ''
+    );
+  }
+
+  function validateSettings() {
+    updateClosingTimeValidity();
+    const fields = [
+      elements.settingsPharmacyName,
+      elements.settingsOpeningTime,
+      elements.settingsClosingTime,
+      elements.settingsDeliveryAreas
+    ];
+    fields.forEach((field) => {
+      if (field.checkValidity()) field.removeAttribute('aria-invalid');
+      else field.setAttribute('aria-invalid', 'true');
+    });
+    return fields.find((field) => !field.checkValidity());
+  }
+
   function printReceipt(order) {
     elements.receipt.replaceChildren();
     elements.receipt.setAttribute('aria-hidden', 'false');
@@ -592,6 +844,8 @@
     renderOrderDetail();
     renderInventory();
     renderSales();
+    renderPatientRecords();
+    renderAnalytics();
   }
 
   document.querySelectorAll('.pharmacy-nav-item[data-view]').forEach((button) => {
@@ -617,6 +871,37 @@
 
   elements.search.addEventListener('input', renderOrderList);
   elements.statusFilter.addEventListener('change', renderOrderList);
+  elements.patientSearch.addEventListener('input', renderPatientRecords);
+  elements.analyticsDateRange.addEventListener('change', renderAnalytics);
+
+  const settingsFields = [
+    elements.settingsPharmacyName,
+    elements.settingsOpeningTime,
+    elements.settingsClosingTime,
+    elements.settingsDeliveryAreas
+  ];
+  settingsFields.forEach((field) => {
+    ['input', 'change'].forEach((eventName) => {
+      field.addEventListener(eventName, () => {
+        updateClosingTimeValidity();
+        settingsFields.forEach((setting) => {
+          if (setting.checkValidity()) setting.removeAttribute('aria-invalid');
+          else if (setting.hasAttribute('aria-invalid')) setting.setAttribute('aria-invalid', 'true');
+        });
+        elements.settingsFeedback.textContent = '';
+      });
+    });
+  });
+  elements.settingsForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const invalidField = validateSettings();
+    if (invalidField) {
+      elements.settingsFeedback.textContent = invalidField.validationMessage || 'Please complete the required settings fields.';
+      invalidField.focus();
+      return;
+    }
+    elements.settingsFeedback.textContent = 'Preview only: nothing was saved. Changes reset on refresh.';
+  });
 
   elements.onlineToggle.addEventListener('click', () => {
     isOnline = !isOnline;
