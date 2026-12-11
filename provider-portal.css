@@ -947,3 +947,69 @@
     flex-basis: auto;
   }
 }
+
+.provider-builder-shortcuts[hidden] { /* DEV-SWITCH: remove before launch */
+  display: none !important; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcuts { /* DEV-SWITCH: remove before launch */
+  display: grid; /* DEV-SWITCH: remove before launch */
+  grid-template-columns: minmax(0, 1fr) auto; /* DEV-SWITCH: remove before launch */
+  align-items: center; /* DEV-SWITCH: remove before launch */
+  gap: 16px; /* DEV-SWITCH: remove before launch */
+  margin-bottom: 18px; /* DEV-SWITCH: remove before launch */
+  padding: 18px 20px; /* DEV-SWITCH: remove before launch */
+  border: 1px solid #a9c5df; /* DEV-SWITCH: remove before launch */
+  border-radius: 12px; /* DEV-SWITCH: remove before launch */
+  background: #eaf3fb; /* DEV-SWITCH: remove before launch */
+  box-shadow: 0 5px 16px rgba(17, 47, 78, 0.06); /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcuts-copy h2 { /* DEV-SWITCH: remove before launch */
+  margin: 0; /* DEV-SWITCH: remove before launch */
+  color: #123d67; /* DEV-SWITCH: remove before launch */
+  font-size: 17px; /* DEV-SWITCH: remove before launch */
+  font-weight: 800; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcuts-actions { /* DEV-SWITCH: remove before launch */
+  display: flex; /* DEV-SWITCH: remove before launch */
+  flex-wrap: wrap; /* DEV-SWITCH: remove before launch */
+  align-items: center; /* DEV-SWITCH: remove before launch */
+  gap: 9px; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcut { /* DEV-SWITCH: remove before launch */
+  display: inline-flex; /* DEV-SWITCH: remove before launch */
+  min-height: 48px; /* DEV-SWITCH: remove before launch */
+  align-items: center; /* DEV-SWITCH: remove before launch */
+  justify-content: center; /* DEV-SWITCH: remove before launch */
+  padding: 10px 16px; /* DEV-SWITCH: remove before launch */
+  font-size: 12px; /* DEV-SWITCH: remove before launch */
+  text-decoration: none; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcut:focus-visible { /* DEV-SWITCH: remove before launch */
+  outline: 3px solid #65a8d1; /* DEV-SWITCH: remove before launch */
+  outline-offset: 3px; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-shortcut[disabled] { /* DEV-SWITCH: remove before launch */
+  cursor: not-allowed; /* DEV-SWITCH: remove before launch */
+  opacity: 0.65; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+.provider-builder-soon { /* DEV-SWITCH: remove before launch */
+  margin-left: 8px; /* DEV-SWITCH: remove before launch */
+  padding: 3px 7px; /* DEV-SWITCH: remove before launch */
+  border-radius: 999px; /* DEV-SWITCH: remove before launch */
+  background: #e9f0f7; /* DEV-SWITCH: remove before launch */
+  color: #496079; /* DEV-SWITCH: remove before launch */
+  font-size: 10px; /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
+@media (max-width: 620px) { /* DEV-SWITCH: remove before launch */
+  .provider-builder-shortcuts { /* DEV-SWITCH: remove before launch */
+    grid-template-columns: minmax(0, 1fr); /* DEV-SWITCH: remove before launch */
+    gap: 12px; /* DEV-SWITCH: remove before launch */
+    padding: 15px; /* DEV-SWITCH: remove before launch */
+  } /* DEV-SWITCH: remove before launch */
+  .provider-builder-shortcuts-actions { /* DEV-SWITCH: remove before launch */
+    width: 100%; /* DEV-SWITCH: remove before launch */
+  } /* DEV-SWITCH: remove before launch */
+  .provider-builder-shortcut { /* DEV-SWITCH: remove before launch */
+    flex: 1 1 100%; /* DEV-SWITCH: remove before launch */
+  } /* DEV-SWITCH: remove before launch */
+} /* DEV-SWITCH: remove before launch */
