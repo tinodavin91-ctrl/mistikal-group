@@ -12,6 +12,7 @@ const appointmentStatuses = {
   pending: "Awaiting branch approval",
   approved: "Approved",
   rejected: "Not approved",
+  result_pending_review: "Awaiting authorised verification",
   results_ready: "Results ready"
 };
 const supabase = config.url && config.anonKey
@@ -248,6 +249,50 @@ function actionButton(label, action, bookingId) {
   return button;
 }
 
+function resultReviewActions(booking) {
+  const actions = document.createElement("div");
+  actions.className = "branch-booking-actions";
+
+  const openButton = document.createElement("button");
+  openButton.type = "button";
+  openButton.className = "map-locate-btn";
+  openButton.textContent = "Open report for review";
+
+  const verifyButton = actionButton("Verify and release result", "verify_result", booking.id);
+  verifyButton.disabled = true;
+
+  openButton.addEventListener("click", async () => {
+    openButton.disabled = true;
+    showMessage(branchMessage, "Preparing a secure report link…");
+    try {
+      const data = await manageBooking(booking.id, "get_pending_result");
+      if (!data || typeof data.resultUrl !== "string") {
+        throw new Error("The report link was not returned. Please refresh and try again.");
+      }
+
+      const reportLink = document.createElement("a");
+      reportLink.href = data.resultUrl;
+      reportLink.target = "_blank";
+      reportLink.rel = "noopener noreferrer";
+      reportLink.className = "map-locate-btn";
+      reportLink.textContent = "View secure report (expires in 5 minutes)";
+      reportLink.addEventListener("click", () => {
+        verifyButton.disabled = false;
+        showMessage(branchMessage, "Review the report, then confirm verification to release it.");
+      }, { once: true });
+      actions.insertBefore(reportLink, verifyButton);
+      showMessage(branchMessage, "Report access recorded. Open the secure link to review the PDF.");
+    } catch (error) {
+      showMessage(branchMessage, error.message || "The report could not be opened.");
+    } finally {
+      openButton.disabled = false;
+    }
+  });
+
+  actions.append(openButton, verifyButton);
+  return actions;
+}
+
 function scheduleQueueRefresh() {
   window.clearInterval(queueRefreshTimer);
   queueRefreshTimer = window.setInterval(() => {
@@ -257,7 +302,7 @@ function scheduleQueueRefresh() {
   }, 30000);
 }
 
-async function publishResult(booking, file, button) {
+async function submitResult(booking, file, button, action) {
   if (!file || file.type !== "application/pdf" || file.size > 10 * 1024 * 1024) {
     showMessage(branchMessage, "Choose a PDF report smaller than 10 MB.");
     return;
@@ -271,45 +316,112 @@ async function publishResult(booking, file, button) {
       .from("diagnostic-results")
       .upload(path, file, { upsert: true, contentType: "application/pdf" });
     if (uploadError) throw uploadError;
-    await manageBooking(booking.id, "publish_result", path);
-    showMessage(branchMessage, "Result published. The patient can now use their booking code to access it.");
+    await manageBooking(booking.id, action, path);
+    showMessage(branchMessage, "Report submitted for authorised verification. It is not yet available to the patient.");
     await loadBranchQueue();
   } catch (error) {
-    showMessage(branchMessage, error.message || "The report could not be published.");
+    showMessage(branchMessage, error.message || "The report could not be submitted for verification.");
     button.disabled = false;
   }
+}
+
+function qualityControlForm(booking) {
+  const form = document.createElement("form");
+  form.className = "branch-booking-actions";
+
+  const status = document.createElement("select");
+  status.setAttribute("aria-label", `Quality-control status for ${booking.test_name}`);
+  status.required = true;
+  status.append(
+    new Option("Select QC result", ""),
+    new Option("Passed", "passed"),
+    new Option("Failed", "failed")
+  );
+
+  const instrument = document.createElement("input");
+  instrument.type = "text";
+  instrument.required = true;
+  instrument.maxLength = 120;
+  instrument.placeholder = "Instrument/model";
+  instrument.setAttribute("aria-label", `Instrument or model for ${booking.test_name}`);
+
+  const controlLot = document.createElement("input");
+  controlLot.type = "text";
+  controlLot.required = true;
+  controlLot.maxLength = 120;
+  controlLot.placeholder = "Control lot";
+  controlLot.setAttribute("aria-label", `Control lot for ${booking.test_name}`);
+
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "map-locate-btn";
+  save.textContent = "Record QC";
+  addText(form, "p", "Manual QC record only; analyser readings are not imported or validated here.");
+  form.append(status, instrument, controlLot, save);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    showMessage(branchMessage, "Recording quality-control result…");
+    try {
+      const { error } = await supabase.functions.invoke("manage-booking", {
+        body: {
+          booking_id: booking.id,
+          action: "record_qc",
+          qc_status: status.value,
+          instrument_name: instrument.value.trim(),
+          control_lot: controlLot.value.trim()
+        }
+      });
+      if (error) throw new Error(await functionErrorMessage(error));
+      showMessage(branchMessage, "Quality-control result recorded. A failed or outdated QC blocks result release.");
+      await loadBranchQueue();
+    } catch (error) {
+      showMessage(branchMessage, error.message || "The quality-control result could not be recorded.");
+      save.disabled = false;
+    }
+  });
+
+  return form;
+}
+
+function addQualityControlSummary(card, booking) {
+  const qc = booking.latestQc;
+  if (!qc) {
+    addText(card, "p", "Quality control: no run recorded.");
+    return;
+  }
+  const timestamp = new Date(qc.created_at).toLocaleString();
+  addText(card, "p", `Latest QC: ${qc.status} · ${qc.instrument_name} · control lot ${qc.control_lot} · ${timestamp}`);
 }
 
 async function loadBranchQueue() {
   if (!supabase) return;
   showMessage(branchMessage, "Loading branch bookings…");
-  const { data: staff, error: staffError } = await supabase
-    .from("diagnostic_branch_staff")
-    .select("branch_id")
-    .maybeSingle();
-  if (staffError) {
+  const { data, error } = await supabase.functions.invoke("manage-booking", {
+    body: { action: "load_queue" }
+  });
+  if (error) {
     branchWorkspace.hidden = true;
-    showMessage(branchMessage, "Your branch assignment could not be loaded.");
+    showMessage(branchMessage, await functionErrorMessage(error));
     return;
   }
-  if (!staff) {
+  if (!data || !Array.isArray(data.bookings) || !Array.isArray(data.roles)) {
     branchWorkspace.hidden = true;
-    showMessage(branchMessage, "This account has no assigned branch. Ask the diagnostics administrator to grant access.");
+    showMessage(branchMessage, "The branch queue returned an invalid response. Please refresh and try again.");
     return;
   }
 
-  branchName.textContent = `${branchNames[staff.branch_id] || "Assigned branch"} bookings`;
+  branchName.textContent = `${data.branch || branchNames[data.branchId] || "Assigned branch"} bookings`;
   branchLoginForm.hidden = true;
   branchWorkspace.hidden = false;
-  const { data: bookings, error } = await supabase
-    .from("diagnostic_bookings")
-    .select("id, patient_name, patient_phone, patient_email, test_name, branch_id, appointment_date, appointment_time, collection_type, collection_address, status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error) {
-    showMessage(branchMessage, "The branch queue could not be loaded. Please refresh and try again.");
-    return;
-  }
+  const bookings = data.bookings;
+  const roles = data.roles;
+  const { data: sessionData } = await supabase.auth.getSession();
+  const currentUserId = sessionData.session?.user.id;
+  const canApprove = roles.includes("branch_staff") || roles.includes("administrator");
+  const canUpload = roles.includes("lab_technician") || roles.includes("administrator");
+  const canVerify = roles.includes("result_verifier") || roles.includes("administrator");
 
   branchQueue.replaceChildren();
   if (!bookings.length) {
@@ -326,15 +438,17 @@ async function loadBranchQueue() {
       ? `Home collection: ${booking.collection_address}`
       : "Collection at branch");
     addText(card, "p", `Booking received: ${new Date(booking.created_at).toLocaleString()}`);
+    addQualityControlSummary(card, booking);
 
     const actions = document.createElement("div");
     actions.className = "branch-booking-actions";
-    if (booking.status === "pending") {
+    if (booking.status === "pending" && canApprove) {
       actions.append(
         actionButton("Approve", "approve", booking.id),
         actionButton("Reject", "reject", booking.id)
       );
-    } else if (booking.status === "approved") {
+    } else if (booking.status === "approved" && canUpload) {
+      actions.append(qualityControlForm(booking));
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = "application/pdf,.pdf";
@@ -342,11 +456,47 @@ async function loadBranchQueue() {
       const publishButton = document.createElement("button");
       publishButton.type = "button";
       publishButton.className = "map-locate-btn";
-      publishButton.textContent = "Upload and publish result";
+      publishButton.textContent = "Upload for verification";
+      publishButton.disabled = booking.latestQc?.status !== "passed";
       publishButton.addEventListener("click", () => {
-        void publishResult(booking, fileInput.files[0], publishButton);
+        void submitResult(booking, fileInput.files[0], publishButton, "submit_result");
       });
       actions.append(fileInput, publishButton);
+    } else if (booking.status === "result_pending_review") {
+      if (canUpload) {
+        actions.append(qualityControlForm(booking));
+        const latestQc = booking.latestQc;
+        const reportSubmittedAfterQc = latestQc?.status === "passed"
+          && booking.result_uploaded_at
+          && new Date(booking.result_uploaded_at) >= new Date(latestQc.created_at);
+        if (!reportSubmittedAfterQc) {
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "application/pdf,.pdf";
+          fileInput.setAttribute("aria-label", `Replacement PDF result for ${booking.patient_name}`);
+          const resubmitButton = document.createElement("button");
+          resubmitButton.type = "button";
+          resubmitButton.className = "map-locate-btn";
+          resubmitButton.textContent = "Re-submit report after QC";
+          resubmitButton.disabled = latestQc?.status !== "passed";
+          resubmitButton.addEventListener("click", () => {
+            void submitResult(booking, fileInput.files[0], resubmitButton, "resubmit_result");
+          });
+          actions.append(fileInput, resubmitButton);
+        }
+      }
+
+      const latestQc = booking.latestQc;
+      const reportSubmittedAfterQc = latestQc?.status === "passed"
+        && booking.result_uploaded_at
+        && new Date(booking.result_uploaded_at) >= new Date(latestQc.created_at);
+      if (canVerify && currentUserId !== booking.result_uploaded_by && reportSubmittedAfterQc) {
+        actions.append(resultReviewActions(booking));
+      } else if (canVerify && currentUserId !== booking.result_uploaded_by) {
+        addText(actions, "p", "A passing QC run and report submission after that run are required before verification.");
+      } else {
+        addText(actions, "p", "A different authorised verifier must release this result.");
+      }
     }
     card.append(actions);
     branchQueue.append(card);

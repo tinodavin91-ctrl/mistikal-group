@@ -33,7 +33,7 @@
       <a href="#settings"><i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span></a>
       <a href="#help-support"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Help &amp; Support</span></a>
     </nav>
-    <a class="lab-support" href="#help-support">
+    <a class="lab-support" href="tel:+233594381777">
       <i class="fas fa-headset" aria-hidden="true"></i>
       <strong>Need Help?<br>Call Support</strong>
       <span>+233 594 381 777</span>
@@ -49,7 +49,7 @@
       <div class="lab-user">
         <span class="lab-avatar" aria-hidden="true"><i class="fas fa-user-doctor"></i></span>
         <div>
-          <strong>Good morning, Dr. Mensah!</strong>
+          <strong id="labGreeting">Good morning, Dr. Mensah!</strong>
           <span>MISTIKAL Diagnostics – Laboratory Portal</span>
         </div>
       </div>
@@ -366,8 +366,16 @@
     (function () {
       const date = document.getElementById('todayDate');
       const time = document.getElementById('currentTime');
+      const greeting = document.getElementById('labGreeting');
       function updateClock() {
         const now = new Date();
+        const hour = now.getHours();
+        const greetingText = hour < 12
+          ? 'Good morning'
+          : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
+        greeting.textContent = greetingText + ', Dr. Mensah!';
         date.textContent = new Intl.DateTimeFormat('en', {
           weekday: 'short',
           month: 'short',

@@ -57,12 +57,21 @@ Deno.serve(async (request) => {
   });
   const { data: booking, error } = await admin
     .from("diagnostic_bookings")
-    .select("test_name, branch_id, appointment_date, appointment_time, status, result_path")
+    .select("id, test_name, branch_id, appointment_date, appointment_time, status, result_path")
     .eq("booking_code_hash", await sha256(reference))
     .maybeSingle();
 
   if (error) return response({ error: "We could not check this booking right now. Please try again." }, 500);
   if (!booking) return response({ error: "No booking was found for that code." }, 404);
+
+  const { error: auditError } = await admin.from("diagnostic_booking_audit_events").insert({
+    booking_id: booking.id,
+    actor_type: "patient",
+    action: booking.status === "results_ready" ? "patient_result_access" : "patient_booking_lookup",
+    from_status: booking.status,
+    to_status: booking.status,
+  });
+  if (auditError) return response({ error: "We could not securely record this access. Please try again later." }, 500);
 
   let resultUrl: string | null = null;
   if (booking.status === "results_ready" && booking.result_path) {
