@@ -244,6 +244,43 @@ textarea:focus-visible {
   gap: 13px;
 }
 
+.pharmacy-availability {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.pharmacy-operating-status {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #b8e3d0;
+  border-radius: 999px;
+  background: #effaf4;
+  color: var(--pharmacy-green);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pharmacy-operating-status::before {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.pharmacy-operating-status.is-closed {
+  border-color: #e8c1c1;
+  background: #fff2f2;
+  color: var(--pharmacy-red);
+}
+
 .pharmacy-online-toggle {
   display: inline-flex;
   align-items: center;
@@ -1340,9 +1377,14 @@ textarea:focus-visible {
   }
 
   .pharmacy-topbar-tools {
+    flex-wrap: wrap;
     justify-content: space-between;
     width: 100%;
     gap: 8px;
+  }
+
+  .pharmacy-availability {
+    flex: 0 0 100%;
   }
 
   .pharmacy-greeting h1 {
@@ -1475,6 +1517,13 @@ textarea:focus-visible {
 
   .pharmacy-topbar-tools {
     gap: 6px;
+  }
+
+  .pharmacy-operating-status {
+    gap: 5px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 9px;
   }
 
   .pharmacy-online-toggle {
@@ -2013,6 +2062,14 @@ textarea:focus-visible {
   color: #286044;
   font-size: 11px;
   line-height: 1.45;
+}
+
+.settings-hours-preview-note {
+  max-width: 760px;
+  margin: 12px 0 0;
+  color: #65798c;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .pharmacy-settings-form [aria-invalid="true"] {

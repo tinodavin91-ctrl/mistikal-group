@@ -69,9 +69,12 @@
           <h1>MISTIKAL Pharmacy <span>- Kumasi Branch</span></h1>
         </div>
         <div class="pharmacy-topbar-tools">
-          <button class="pharmacy-online-toggle is-online" id="onlineToggle" type="button" aria-pressed="true">
-            <span class="online-dot" aria-hidden="true"></span><span id="onlineLabel">Online</span>
-          </button>
+          <div class="pharmacy-availability">
+            <button class="pharmacy-online-toggle is-online" id="onlineToggle" type="button" aria-pressed="true">
+              <span class="online-dot" aria-hidden="true"></span><span id="onlineLabel">Online</span>
+            </button>
+            <span class="pharmacy-operating-status" id="operatingStatus" aria-live="polite">Checking hours...</span>
+          </div>
           <div class="pharmacy-clock" aria-label="Current date and time">
             <span id="liveDate">--</span><strong id="liveTime">--:--</strong>
           </div>
@@ -286,6 +289,7 @@
               <p class="settings-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
             </div>
           </form>
+          <p class="settings-hours-preview-note">Preview only. Customers do not see these hours yet.</p>
         </section>
 
         <section class="pharmacy-view pharmacy-panel" id="view-help" aria-labelledby="helpHeading" hidden>

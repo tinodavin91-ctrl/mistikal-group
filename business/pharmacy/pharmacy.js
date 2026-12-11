@@ -45,6 +45,7 @@
     time: document.getElementById('liveTime'),
     onlineToggle: document.getElementById('onlineToggle'),
     onlineLabel: document.getElementById('onlineLabel'),
+    operatingStatus: document.getElementById('operatingStatus'),
     notificationCount: document.getElementById('notificationCount'),
     sidebarPendingCount: document.getElementById('sidebarPendingCount'),
     todayRetailCount: document.getElementById('todayRetailCount'),
@@ -159,6 +160,67 @@
       minute: '2-digit',
       second: '2-digit'
     }).format(now);
+  }
+
+  function operatingTimeMinutes(value) {
+    if (!/^\d{2}:\d{2}$/.test(value)) return null;
+    const [hour, minute] = value.split(':').map(Number);
+    if (hour > 23 || minute > 59) return null;
+    return hour * 60 + minute;
+  }
+
+  function formatOperatingTime(value) {
+    const [hour, minute] = value.split(':').map(Number);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = String(hour % 12 || 12).padStart(2, '0');
+    return displayHour + ':' + String(minute).padStart(2, '0') + ' ' + period;
+  }
+
+  function updateOperatingStatus() {
+    const openingDays = Array.from(elements.settingsOpeningDays.querySelectorAll('input[name="openingDays"]:checked'))
+      .map((input) => Number(input.value));
+    const openingMinutes = operatingTimeMinutes(elements.settingsOpeningTime.value);
+    const closingMinutes = operatingTimeMinutes(elements.settingsClosingTime.value);
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let status;
+    let isOpen = false;
+
+    if (!openingDays.length) {
+      status = 'Closed, no opening day set';
+    } else if (openingMinutes === null || closingMinutes === null || closingMinutes <= openingMinutes) {
+      status = 'Closed, hours need correction';
+    } else {
+      const currentParts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Accra',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      const currentWeekday = currentParts.find((part) => part.type === 'weekday').value;
+      const currentDay = dayNames.indexOf(currentWeekday);
+      const currentHour = Number(currentParts.find((part) => part.type === 'hour').value);
+      const currentMinute = Number(currentParts.find((part) => part.type === 'minute').value);
+      const currentMinutes = currentHour * 60 + currentMinute;
+
+      if (openingDays.includes(currentDay) && currentMinutes >= openingMinutes && currentMinutes < closingMinutes) {
+        isOpen = true;
+        status = 'Open now';
+      } else {
+        let nextOffset = 0;
+        if (!(openingDays.includes(currentDay) && currentMinutes < openingMinutes)) {
+          nextOffset = Array.from({ length: 7 }, (_, index) => index + 1)
+            .find((offset) => openingDays.includes((currentDay + offset) % 7));
+        }
+        status = 'Closed, opens ' + dayNames[(currentDay + nextOffset) % 7] + ' ' +
+          formatOperatingTime(elements.settingsOpeningTime.value);
+      }
+    }
+
+    elements.operatingStatus.textContent = status;
+    elements.operatingStatus.setAttribute('aria-label', status);
+    elements.operatingStatus.classList.toggle('is-open', isOpen);
+    elements.operatingStatus.classList.toggle('is-closed', !isOpen);
   }
 
   function todayOrders(type) {
@@ -910,6 +972,7 @@
   openingDayInputs.forEach((input) => {
     input.addEventListener('change', () => {
       updateOpeningDaysValidity(false);
+      updateOperatingStatus();
       elements.settingsFeedback.textContent = '';
     });
   });
@@ -922,6 +985,7 @@
           (preset === 'weekdays' && day >= 1 && day <= 5);
       });
       updateOpeningDaysValidity(preset === 'clear');
+      updateOperatingStatus();
       elements.settingsFeedback.textContent = '';
     });
   });
@@ -929,6 +993,9 @@
     ['input', 'change'].forEach((eventName) => {
       field.addEventListener(eventName, () => {
         updateClosingTimeValidity();
+        if (field === elements.settingsOpeningTime || field === elements.settingsClosingTime) {
+          updateOperatingStatus();
+        }
         settingsFields.forEach((setting) => {
           if (setting.checkValidity()) setting.removeAttribute('aria-invalid');
           else if (setting.hasAttribute('aria-invalid')) setting.setAttribute('aria-invalid', 'true');
@@ -1001,6 +1068,8 @@
   });
 
   updateClock();
+  updateOperatingStatus();
   window.setInterval(updateClock, 1000);
+  window.setInterval(updateOperatingStatus, 60000);
   renderAll();
 })();
