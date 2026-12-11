@@ -1,0 +1,106 @@
+<!-- TEMPORARY: remove or rework when accounts exist -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Diagnostics business dashboard navigation preview.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <title>Diagnostics Dashboard | MISTIKAL Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../../dev-switch.css" data-dev-switch>
+  <link rel="stylesheet" href="../back-button.css" data-business-back>
+  <link rel="stylesheet" href="../business-sidebar.css">
+  <link rel="stylesheet" href="diagnostics.css">
+  <script src="../../back-button.js" defer data-business-back></script>
+  <script src="../business-sidebar.js" defer></script>
+</head>
+<body>
+  <aside class="diagnostics-sidebar" id="diagnosticsSidebar" data-business-drawer aria-label="Diagnostics business navigation">
+    <a class="diagnostics-brand" href="../../index.html">
+      <img src="../../assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+    </a>
+    <button class="business-sidebar-close" type="button" data-business-drawer-close>
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i> Close menu
+    </button>
+    <nav class="diagnostics-nav" aria-label="Diagnostics sections">
+      <a class="diagnostics-nav-item is-active" href="#dashboard" aria-current="page">
+        <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Diagnostics dashboard
+      </a>
+      <button class="diagnostics-nav-item is-soon" type="button" disabled>
+        <i class="fa-solid fa-flask" aria-hidden="true"></i> Test requests <span class="diagnostics-soon">Soon</span>
+      </button>
+      <button class="diagnostics-nav-item is-soon" type="button" disabled>
+        <i class="fa-solid fa-file-medical" aria-hidden="true"></i> Patient results <span class="diagnostics-soon">Soon</span>
+      </button>
+      <button class="diagnostics-nav-item is-soon" type="button" disabled>
+        <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Reports <span class="diagnostics-soon">Soon</span>
+      </button>
+      <button class="diagnostics-nav-item is-soon" type="button" disabled>
+        <i class="fa-solid fa-gear" aria-hidden="true"></i> Settings <span class="diagnostics-soon">Soon</span>
+      </button>
+      <button class="diagnostics-nav-item is-soon" type="button" disabled>
+        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help &amp; support <span class="diagnostics-soon">Soon</span>
+      </button>
+    </nav>
+    <div class="diagnostics-sidebar-footer">
+      <a href="../index.html"><i class="fa-solid fa-building" aria-hidden="true"></i> Business home</a>
+      <a href="../../index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Welcome page</a>
+    </div>
+  </aside>
+
+  <button class="business-mobile-nav-backdrop" type="button" data-business-drawer-backdrop aria-label="Close navigation" hidden></button>
+
+  <main class="diagnostics-main" id="dashboard">
+    <div class="diagnostics-back-row business-back-row" data-business-back>
+      <a class="business-back-button" href="../index.html" data-history-back data-business-back>
+        <i class="fas fa-arrow-left" aria-hidden="true" data-business-back></i> Back
+      </a>
+    </div>
+    <div class="business-mobile-nav-row">
+      <button class="business-mobile-menu-button" type="button" data-business-drawer-toggle aria-controls="diagnosticsSidebar" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+      </button>
+    </div>
+    <div class="diagnostics-preview-note" role="note">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <span>Navigation preview only. Diagnostics business tools are not available yet. Nothing is saved or sent.</span>
+    </div>
+
+    <header class="diagnostics-header">
+      <div>
+        <p class="diagnostics-eyebrow">MISTIKAL Group · Diagnostics</p>
+        <h1>Diagnostics dashboard</h1>
+      </div>
+      <span class="diagnostics-branch">Business preview</span>
+    </header>
+
+    <section class="diagnostics-content" aria-labelledby="diagnosticsWorkspaceTitle">
+      <div class="diagnostics-intro">
+        <h2 id="diagnosticsWorkspaceTitle">Business workspace preview</h2>
+        <p>This page is a navigation shell. Dashboard tools and sample workflows have not been added.</p>
+      </div>
+      <div class="diagnostics-placeholder-grid">
+        <article class="diagnostics-placeholder-card">
+          <i class="fa-solid fa-flask" aria-hidden="true"></i>
+          <h3>Test requests</h3>
+          <p>Business-side test request tools are coming soon.</p>
+        </article>
+        <article class="diagnostics-placeholder-card">
+          <i class="fa-solid fa-file-medical" aria-hidden="true"></i>
+          <h3>Patient results</h3>
+          <p>Business-side results tools are coming soon.</p>
+        </article>
+      </div>
+      <a class="diagnostics-business-link" href="../index.html">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Return to business home
+      </a>
+    </section>
+  </main>
+
+  <script src="../../dev-switch.js" defer data-dev-switch></script>
+</body>
+</html>

@@ -12,9 +12,9 @@
 To find the temporary Back button integrations, run:
 
 ```powershell
-rg -n "data-business-back" business/index.html business/pharmacy/index.html
+rg -n "data-business-back" business/index.html business/pharmacy/index.html business/diagnostics/index.html
 ```
 
-Remove the marked stylesheet links, shared-script tags, Back button rows, links, and arrow icons from `business/index.html` and `business/pharmacy/index.html`. The styling is in `business/back-button.css`; remove that file only if no other business page uses it.
+Remove the marked stylesheet links, shared-script tags, Back button rows, links, and arrow icons from `business/index.html`, `business/pharmacy/index.html`, and `business/diagnostics/index.html`. The styling is in `business/back-button.css`; remove that file only if no other business page uses it.
 
 Every business page must include the Back button.

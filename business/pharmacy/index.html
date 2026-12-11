@@ -13,14 +13,19 @@
   <link rel="stylesheet" href="../../dev-switch.css" data-dev-switch>
   <link rel="stylesheet" href="../back-button.css" data-business-back>
   <link rel="stylesheet" href="pharmacy.css">
+  <link rel="stylesheet" href="../business-sidebar.css">
   <script src="../../back-button.js" defer data-business-back></script>
+  <script src="../business-sidebar.js" defer></script>
 </head>
 <body class="pharmacy-dashboard-page">
   <div class="pharmacy-dashboard">
-    <aside class="pharmacy-sidebar" aria-label="Pharmacy business navigation">
+    <aside class="pharmacy-sidebar" id="pharmacySidebar" data-business-drawer aria-label="Pharmacy business navigation">
       <a class="pharmacy-sidebar-brand" href="../../index.html">
         <img src="../../assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
       </a>
+      <button class="business-sidebar-close" type="button" data-business-drawer-close>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i> Close menu
+      </button>
       <nav class="pharmacy-sidebar-nav">
         <button class="pharmacy-nav-item is-active" type="button" data-view="dashboard" aria-current="page">
           <i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Pharmacist dashboard</span>
@@ -59,11 +64,18 @@
       <a class="pharmacy-welcome-link pharmacy-business-home-link" href="../index.html">Business home</a>
     </aside>
 
+    <button class="business-mobile-nav-backdrop" type="button" data-business-drawer-backdrop aria-label="Close navigation" hidden></button>
+
     <main class="pharmacy-main">
       <div class="business-back-row" data-business-back>
         <a class="business-back-button" href="../index.html" data-history-back data-business-back>
           <i class="fas fa-arrow-left" aria-hidden="true" data-business-back></i> Back
         </a>
+      </div>
+      <div class="business-mobile-nav-row">
+        <button class="business-mobile-menu-button" type="button" data-business-drawer-toggle aria-controls="pharmacySidebar" aria-expanded="false">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+        </button>
       </div>
       <div class="pharmacy-preview-note" role="note">
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
