@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pharmacy branch dashboard preview using sample order and inventory data.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <title>Pharmacist Dashboard | MISTIKAL Pharmacy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="pharmacy.css">
+</head>
+<body class="pharmacy-dashboard-page">
+  <div class="pharmacy-dashboard">
+    <aside class="pharmacy-sidebar" aria-label="Pharmacy business navigation">
+      <a class="pharmacy-sidebar-brand" href="../../index.html">
+        <img src="../../assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+      </a>
+      <nav class="pharmacy-sidebar-nav">
+        <button class="pharmacy-nav-item is-active" type="button" data-view="dashboard" aria-current="page">
+          <i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Pharmacist dashboard</span>
+        </button>
+        <button class="pharmacy-nav-item" type="button" data-view="orders">
+          <i class="fa-solid fa-file-prescription" aria-hidden="true"></i><span>Orders &amp; prescriptions</span><span class="pharmacy-nav-count" id="sidebarPendingCount">0</span>
+        </button>
+        <button class="pharmacy-nav-item" type="button" data-view="retail-sales">
+          <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i><span>Retail sales</span>
+        </button>
+        <button class="pharmacy-nav-item" type="button" data-view="wholesale-sales">
+          <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Wholesale sales</span>
+        </button>
+        <button class="pharmacy-nav-item" type="button" data-view="inventory">
+          <i class="fa-solid fa-capsules" aria-hidden="true"></i><span>Inventory</span>
+        </button>
+        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
+          <i class="fa-solid fa-address-card" aria-hidden="true"></i><span>Patient records</span><span class="pharmacy-soon">Soon</span>
+        </button>
+        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
+          <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Reports &amp; analytics</span><span class="pharmacy-soon">Soon</span>
+        </button>
+        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
+          <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span><span class="pharmacy-soon">Soon</span>
+        </button>
+        <button class="pharmacy-nav-item is-disabled" type="button" disabled>
+          <i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>Help &amp; support</span><span class="pharmacy-soon">Soon</span>
+        </button>
+      </nav>
+      <section class="pharmacy-sidebar-promise" aria-label="Our promise">
+        <span class="promise-icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
+        <strong>Professional Care in Every Prescription</strong>
+        <p>Every request deserves thoughtful, trusted care.</p>
+      </section>
+      <a class="pharmacy-welcome-link" href="../../index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Welcome page</a>
+    </aside>
+
+    <main class="pharmacy-main">
+      <div class="pharmacy-preview-note" role="note">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Preview with sample data. Nothing is saved or sent. Resets on refresh.</span>
+      </div>
+
+      <header class="pharmacy-topbar">
+        <div class="pharmacy-greeting">
+          <p id="greetingLine">Good morning, Ama</p>
+          <h1>MISTIKAL Pharmacy <span>- Kumasi Branch</span></h1>
+        </div>
+        <div class="pharmacy-topbar-tools">
+          <button class="pharmacy-online-toggle is-online" id="onlineToggle" type="button" aria-pressed="true">
+            <span class="online-dot" aria-hidden="true"></span><span id="onlineLabel">Online</span>
+          </button>
+          <div class="pharmacy-clock" aria-label="Current date and time">
+            <span id="liveDate">--</span><strong id="liveTime">--:--</strong>
+          </div>
+          <button class="pharmacy-icon-button" id="notificationsButton" type="button" aria-label="View pending items">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span class="notification-count" id="notificationCount">0</span>
+          </button>
+          <button class="pharmacy-icon-button" id="supportButton" type="button" aria-label="Support information">
+            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+          </button>
+          <span class="pharmacy-avatar" aria-label="Sample user Ama Mensah">AM</span>
+        </div>
+      </header>
+
+      <div class="pharmacy-content">
+        <div class="pharmacy-view is-active" id="view-dashboard">
+          <section class="pharmacy-stat-grid" aria-label="Today's pharmacy overview">
+            <article class="pharmacy-stat-card">
+              <span class="stat-icon stat-blue"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></span>
+              <div><p>Today's retail orders</p><strong id="todayRetailCount">0</strong><small>Sample orders today</small></div>
+            </article>
+            <article class="pharmacy-stat-card">
+              <span class="stat-icon stat-purple"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></span>
+              <div><p>Today's wholesale orders</p><strong id="todayWholesaleCount">0</strong><small>Sample orders today</small></div>
+            </article>
+            <article class="pharmacy-stat-card">
+              <span class="stat-icon stat-amber"><i class="fa-solid fa-prescription" aria-hidden="true"></i></span>
+              <div><p>Pending prescriptions</p><strong id="pendingPrescriptionCount">0</strong><small>Awaiting review</small></div>
+            </article>
+            <article class="pharmacy-stat-card">
+              <span class="stat-icon stat-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+              <div><p>Completed orders</p><strong id="completedOrderCount">0</strong><small>Sample records</small></div>
+            </article>
+          </section>
+
+          <section class="pharmacy-panel pharmacy-orders-panel" aria-labelledby="ordersHeading">
+            <div class="pharmacy-panel-heading">
+              <div><p class="pharmacy-eyebrow">Order management</p><h2 id="ordersHeading">Orders &amp; prescriptions</h2></div>
+              <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
+            </div>
+            <div class="pharmacy-order-tabs" role="tablist" aria-label="Order types">
+              <button class="pharmacy-order-tab is-active" id="tab-retail" type="button" role="tab" aria-selected="true" aria-controls="orderList" data-order-type="retail">Retail orders <span id="retailTabCount">0</span></button>
+              <button class="pharmacy-order-tab" id="tab-wholesale" type="button" role="tab" aria-selected="false" aria-controls="orderList" data-order-type="wholesale">Wholesale orders <span id="wholesaleTabCount">0</span></button>
+              <button class="pharmacy-order-tab" id="tab-prescription" type="button" role="tab" aria-selected="false" aria-controls="orderList" data-order-type="prescription">Prescriptions <span id="prescriptionTabCount">0</span></button>
+            </div>
+            <div class="pharmacy-order-workspace">
+              <section class="pharmacy-order-list-column" aria-label="Order list">
+                <div class="pharmacy-order-filters">
+                  <label class="pharmacy-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input id="orderSearch" type="search" placeholder="Order number or patient name" aria-label="Search order number or patient name">
+                  </label>
+                  <label class="sr-only" for="statusFilter">Filter by status</label>
+                  <select id="statusFilter"><option value="all">All statuses</option></select>
+                </div>
+                <div class="pharmacy-order-list" id="orderList" role="tabpanel" aria-labelledby="tab-retail"></div>
+                <p class="pharmacy-list-empty" id="orderListEmpty" hidden>No matching orders found.</p>
+              </section>
+              <section class="pharmacy-order-detail" id="orderDetail" aria-label="Selected order details">
+                <div class="pharmacy-detail-empty">
+                  <span><i class="fa-regular fa-clipboard" aria-hidden="true"></i></span>
+                  <h3>Select an order</h3>
+                  <p>Choose an order from the list to view its details and sample actions.</p>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="pharmacy-quick-actions" aria-label="Quick actions">
+            <h2>Quick actions</h2>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action" data-quick-action="prescriptions"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><span><strong>Verify prescription</strong><small>Review pending requests</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
+              <button type="button" class="quick-action" data-quick-action="inventory"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span><strong>Check stock</strong><small>View inventory levels</small></span><i class="fa-solid fa-arrow-right quick-arrow" aria-hidden="true"></i></button>
+              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-receipt" aria-hidden="true"></i><span><strong>Bill customer</strong><small>Soon · Requires backend</small></span></button>
+              <button type="button" class="quick-action is-soon" disabled><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span><strong>Schedule delivery</strong><small>Soon · Requires backend</small></span></button>
+            </div>
+          </section>
+        </div>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-inventory" aria-labelledby="inventoryHeading" hidden>
+          <div class="pharmacy-panel-heading">
+            <div><p class="pharmacy-eyebrow">Sample catalogue</p><h2 id="inventoryHeading">Inventory</h2><p class="panel-subtitle">Edit sample prices and stock. Changes reset on refresh.</p></div>
+            <span class="sample-data-tag"><i class="fa-solid fa-flask" aria-hidden="true"></i> Sample data</span>
+          </div>
+          <div class="inventory-alerts" id="inventoryAlerts" aria-live="polite"></div>
+          <div class="inventory-section">
+            <h3>Retail catalogue</h3>
+            <div class="table-scroll"><table class="pharmacy-table"><thead><tr><th>Product</th><th>SKU</th><th>Retail price (GHS)</th><th>Stock</th><th>Stock status</th></tr></thead><tbody id="retailInventoryBody"></tbody></table></div>
+          </div>
+          <div class="inventory-section">
+            <h3>Wholesale price list</h3>
+            <div class="table-scroll"><table class="pharmacy-table"><thead><tr><th>Product</th><th>Unit price (GHS)</th><th>Minimum order</th><th>Available stock</th></tr></thead><tbody id="wholesaleInventoryBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="pharmacy-view pharmacy-panel" id="view-retail-sales" aria-labelledby="retailSalesHeading" hidden>
+          <div class="pharmacy-panel-heading"><div><p class="pharmacy-eyebrow">Sales overview</p><h2 id="retailSalesHeading">Retail sales</h2><p class="panel-subtitle">Completed sample retail orders only.</p></div><strong class="sales-total" id="retailSalesTotal">GHS 0.00</strong></div>
+          <div id="retailSalesList" class="sales-list"></div>
+        </section>
+        <section class="pharmacy-view pharmacy-panel" id="view-wholesale-sales" aria-labelledby="wholesaleSalesHeading" hidden>
+          <div class="pharmacy-panel-heading"><div><p class="pharmacy-eyebrow">Sales overview</p><h2 id="wholesaleSalesHeading">Wholesale sales</h2><p class="panel-subtitle">Completed sample wholesale orders only.</p></div><strong class="sales-total" id="wholesaleSalesTotal">GHS 0.00</strong></div>
+          <div id="wholesaleSalesList" class="sales-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="pharmacy-toast" id="pharmacyToast" role="status" aria-live="polite" hidden></div>
+  <div class="pharmacy-print-receipt" id="printReceipt" aria-hidden="true"></div>
+
+  <script src="../data/pharmacy-sample.js"></script>
+  <script src="pharmacy.js"></script>
+</body>
+</html>
