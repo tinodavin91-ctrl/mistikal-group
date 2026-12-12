@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive sample workspace for Mistikal Diagnostics providers.">
+  <meta name="description" content="Mistikal Diagnostics staff workspace.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <title>Diagnostics Provider Dashboard | Mistikal Group</title>
 
@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="provider-diagnostics.css">
+  <link rel="stylesheet" href="provider-diagnostics.css?v=2">
 </head>
 <body class="lab-dashboard">
   <aside class="lab-sidebar" id="labSidebar" data-provider-drawer aria-label="Diagnostics workspace navigation">
@@ -23,11 +23,18 @@
       <i class="fas fa-xmark" aria-hidden="true"></i> Close menu
     </button>
     <nav class="lab-side-nav" id="labSideNav">
-      <a class="is-current" href="#dashboard" aria-current="page"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
-      <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span><b id="labPendingCount">1</b></a>
+      <a href="#dashboard" aria-current="page"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span></a>
       <a href="#prescriptions"><i class="fas fa-prescription" aria-hidden="true"></i><span>Prescriptions</span></a>
       <a href="#sample-tracking"><i class="fas fa-vial" aria-hidden="true"></i><span>Sample Tracking</span></a>
-      <a href="#results-management"><i class="fas fa-file-medical" aria-hidden="true"></i><span>Results Management</span></a>
+      <a class="results-nav-parent" href="#results-management"><i class="fas fa-file-medical" aria-hidden="true"></i><span>Results Management</span></a>
+      <div class="lab-nav-children" role="group" aria-label="Results Management sections">
+        <a href="#enter-laboratory-results"><span>Enter Laboratory Results</span></a>
+        <a href="#pending-verification"><span>Pending Verification</span></a>
+        <a href="#authorized-results"><span>Authorized Results</span></a>
+        <a href="#upload-partner-results"><span>Upload Partner Results</span></a>
+        <a href="#released-reports"><span>Released Reports</span></a>
+      </div>
       <a href="#patient-records"><i class="fas fa-users" aria-hidden="true"></i><span>Patient Records</span></a>
       <a href="#test-catalogue"><i class="fas fa-book-medical" aria-hidden="true"></i><span>Test Catalogue</span></a>
       <a href="#inventory"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span>Inventory &amp; Reagents</span></a>
@@ -50,341 +57,401 @@
         <i class="fas fa-bars" aria-hidden="true"></i> Menu
       </button>
     </div>
-    <div class="lab-preview-note" role="note">
+    <div class="lab-connection-note" role="status">
       <i class="fas fa-circle-info" aria-hidden="true"></i>
-      <span>Interactive preview with sample data. Actions reset when you refresh; nothing is saved or sent.</span>
+      <span>Live data is unavailable. Supabase has not been configured and deployed for this workspace. Patient records and operational metrics are intentionally blank.</span>
     </div>
     <header class="lab-topbar">
       <div class="lab-user">
         <span class="lab-avatar" aria-hidden="true"><i class="fas fa-user-doctor"></i></span>
         <div>
-          <strong id="labGreeting">Good morning, Dr. Mensah!</strong>
+          <strong>Diagnostics staff workspace</strong>
           <span>MISTIKAL Diagnostics – Laboratory Portal</span>
         </div>
       </div>
       <div class="lab-top-actions">
-        <button class="lab-online" id="labOnlineToggle" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Online</span></button>
-        <span class="lab-sample-badge">Sample data</span>
-        <span class="lab-date"><i class="far fa-calendar"></i><time id="todayDate">Sample date</time></span>
-        <span class="lab-date"><i class="far fa-clock"></i><time id="currentTime">--:--</time></span>
-        <div class="lab-notification-wrap">
-          <button class="lab-icon-button" id="labNotificationsButton" type="button" aria-label="View pending sample orders" aria-expanded="false" aria-controls="labNotifications">
-            <i class="far fa-bell" aria-hidden="true"></i><b id="labNotificationCount">1</b>
-          </button>
-          <div class="lab-notification-panel" id="labNotifications" hidden>
-            <strong>Sample notifications</strong>
-            <p id="labNotificationMessage">1 sample order is awaiting action.</p>
-            <button type="button" id="labReviewPending">Review pending orders</button>
-          </div>
-        </div>
-        <a class="lab-logout" href="business/index.html"><i class="fas fa-arrow-right-from-bracket"></i> Workspace</a>
+        <span class="lab-sample-badge">Backend not connected</span>
+        <span class="lab-date"><i class="far fa-calendar" aria-hidden="true"></i><time id="todayDate"></time></span>
+        <span class="lab-date"><i class="far fa-clock" aria-hidden="true"></i><time id="currentTime"></time></span>
+        <a class="lab-logout" href="business/index.html"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> Workspace</a>
       </div>
     </header>
 
     <main class="lab-main" id="workspacePages">
       <section class="lab-page" data-page="dashboard" data-title="Dashboard">
-      <section class="lab-stats" aria-label="Today's laboratory summary">
-        <article class="lab-stat">
-          <span class="lab-stat-icon is-blue"><i class="fas fa-flask"></i></span>
-          <div><p>Today's Orders</p><strong>48 <small class="is-up"><i class="fas fa-arrow-up"></i> +12%</small></strong></div>
-        </article>
-        <article class="lab-stat">
-          <span class="lab-stat-icon is-blue"><i class="fas fa-circle-check"></i></span>
-          <div><p>Completed Tests</p><strong>42 <small class="is-up"><i class="fas fa-arrow-up"></i> +8%</small></strong></div>
-        </article>
-        <article class="lab-stat">
-          <span class="lab-stat-icon is-blue"><i class="far fa-clock"></i></span>
-          <div><p>Pending Results</p><strong>15 <small class="is-down"><i class="fas fa-arrow-down"></i> -6%</small></strong></div>
-        </article>
-        <article class="lab-stat">
-          <span class="lab-stat-icon is-violet"><i class="fas fa-truck-fast"></i></span>
-          <div><p>Referrals to Partners</p><strong>10 <small class="is-up"><i class="fas fa-arrow-up"></i> +11%</small></strong></div>
-        </article>
-      </section>
-
-      <div class="lab-content-grid">
-        <section class="lab-card lab-orders" id="orders" aria-labelledby="ordersTitle">
-          <div class="lab-card-heading">
-            <h1 id="ordersTitle"><i class="fas fa-chart-column"></i> Recent Laboratory Orders</h1>
-            <a class="lab-view-link" href="#lab-orders">View All Orders <i class="fas fa-arrow-right"></i></a>
-          </div>
-          <div class="lab-table-scroll">
-            <table>
-              <thead>
-                <tr><th>#</th><th>Patient Name</th><th>Test(s)</th><th>Department</th><th>Type</th><th>Status</th><th>Received</th><th>Action</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>1</td><td>MD-2026-1001<br><strong>Ama Serwaa</strong></td><td>Full Blood Count</td><td>Haematology</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-processing">Processing</span></td><td>09:20 AM</td><td><a href="#lab-orders" class="lab-view-button">View</a></td></tr>
-                <tr><td>2</td><td>MD-2025-1002<br><strong>Kofi Asante</strong></td><td>Lipid Profile</td><td>Chemistry</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-completed">Completed</span></td><td>09:15 AM</td><td><a href="#lab-orders" class="lab-view-button">View</a></td></tr>
-                <tr><td>3</td><td>MD-2026-1003<br><strong>Mary Obeng</strong></td><td>TSH</td><td>Endocrinology</td><td><span class="lab-tag is-partner">Partner</span></td><td><span class="lab-status is-dispatched">Dispatched</span></td><td>09:10 AM</td><td><a href="#lab-orders" class="lab-view-button">View</a></td></tr>
-                <tr><td>4</td><td>MD-2026-1004<br><strong>Daniel Mensah</strong></td><td>HIV, HBsAg</td><td>Serology</td><td><span class="lab-tag">Internal</span></td><td><span class="lab-status is-collected">Collected</span></td><td>08:50 AM</td><td><a href="#lab-orders" class="lab-view-button">View</a></td></tr>
-                <tr><td>5</td><td>MD-2026-1005<br><strong>Ruth Adjei</strong></td><td>Histopathology</td><td>Pathology</td><td><span class="lab-tag is-partner">Partner</span></td><td><span class="lab-status is-pending">Pending</span></td><td>08:45 AM</td><td><a href="#lab-orders" class="lab-view-button">View</a></td></tr>
-              </tbody>
-            </table>
-          </div>
+        <section class="lab-stats" aria-label="Live laboratory summary">
+          <article class="lab-stat"><span class="lab-stat-icon is-blue"><i class="fas fa-flask" aria-hidden="true"></i></span><div><p>Today's Orders</p><strong>—</strong><small>Live count unavailable</small></div></article>
+          <article class="lab-stat"><span class="lab-stat-icon is-blue"><i class="fas fa-circle-check" aria-hidden="true"></i></span><div><p>Completed Tests</p><strong>—</strong><small>Live count unavailable</small></div></article>
+          <article class="lab-stat"><span class="lab-stat-icon is-blue"><i class="far fa-clock" aria-hidden="true"></i></span><div><p>Pending Results</p><strong>—</strong><small>Live count unavailable</small></div></article>
+          <article class="lab-stat"><span class="lab-stat-icon is-violet"><i class="fas fa-truck-fast" aria-hidden="true"></i></span><div><p>Partner Referrals</p><strong>—</strong><small>Live count unavailable</small></div></article>
         </section>
 
-        <section class="lab-card lab-performance" id="performance" aria-labelledby="performanceTitle">
-          <h2 id="performanceTitle"><i class="fas fa-chart-line"></i> Lab Performance</h2>
-          <div class="lab-performance-meter"><div><strong>96%</strong></div></div>
-          <p><strong>On-Time<br>Turnaround</strong><span>Target ≥ 95%</span></p>
-          <div class="lab-performance-footer"><span><i class="far fa-clock"></i> Avg. Turnaround Time</span><strong><i class="fas fa-circle-check"></i> 1.8 hrs</strong></div>
-        </section>
+        <div class="lab-content-grid">
+          <section class="lab-card lab-orders" aria-labelledby="dashboardOrdersTitle">
+            <div class="lab-card-heading">
+              <h1 id="dashboardOrdersTitle"><i class="fas fa-chart-column" aria-hidden="true"></i> Recent Laboratory Orders</h1>
+              <a class="lab-view-link" href="#lab-orders">View All Orders <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="lab-table-scroll">
+              <table>
+                <thead><tr><th>#</th><th>Patient Name</th><th>Test(s)</th><th>Department</th><th>Type</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+                <tbody><tr><td colspan="8"><div class="lab-empty-state"><i class="fas fa-database" aria-hidden="true"></i><strong>No live orders available</strong><span>Orders will appear here after the backend is connected.</span></div></td></tr></tbody>
+              </table>
+            </div>
+          </section>
 
-        <section class="lab-card lab-workflow" id="workflow" aria-labelledby="workflowTitle">
-          <div class="lab-card-heading">
-            <h2 id="workflowTitle"><i class="fas fa-clipboard-list"></i> Sample Workflow Tracker</h2>
-            <a class="lab-view-link" href="#sample-tracking">View All <i class="fas fa-arrow-right"></i></a>
-          </div>
-          <ol class="lab-steps">
-            <li class="is-done"><span><i class="fas fa-check"></i></span><strong>Registered</strong><small>09:20 AM</small></li>
-            <li class="is-done"><span><i class="fas fa-check"></i></span><strong>Collected</strong><small>09:25 AM</small></li>
-            <li class="is-current"><span><i class="fas fa-flask"></i></span><strong>Processing</strong><small>09:35 AM</small></li>
-            <li><span><i class="fas fa-truck"></i></span><strong>Dispatched</strong><small>--</small></li>
-            <li><span><i class="fas fa-check"></i></span><strong>Completed</strong><small>--</small></li>
-          </ol>
-        </section>
+          <section class="lab-card lab-performance" aria-labelledby="performanceTitle">
+            <h2 id="performanceTitle"><i class="fas fa-chart-line" aria-hidden="true"></i> Lab Performance</h2>
+            <div class="lab-performance-empty" aria-label="No live performance data"><strong>—</strong></div>
+            <p><strong>Turnaround data</strong><span>Unavailable until connected</span></p>
+            <div class="lab-performance-footer"><span><i class="far fa-clock" aria-hidden="true"></i> Average turnaround</span><strong>—</strong></div>
+          </section>
 
-        <section class="lab-card lab-referrals" aria-labelledby="referralsTitle">
-          <div class="lab-card-heading">
-            <h2 id="referralsTitle"><i class="fas fa-building"></i> Referral Laboratory Status</h2>
-            <a class="lab-view-link" href="#sample-tracking">View All <i class="fas fa-arrow-right"></i></a>
-          </div>
-          <ul class="lab-referral-list">
-            <li><i class="fas fa-hospital"></i><div><strong>PathLab Ghana</strong><span>6 referrals</span></div><b>On Track</b></li>
-            <li><i class="fas fa-hospital"></i><div><strong>Accra Medical Lab</strong><span>3 referrals</span></div><b>On Track</b></li>
-            <li><i class="fas fa-hospital"></i><div><strong>HealthPlus Lab</strong><span>1 referral</span></div><b>On Track</b></li>
-          </ul>
-        </section>
+          <section class="lab-card lab-workflow" aria-labelledby="workflowTitle">
+            <div class="lab-card-heading"><h2 id="workflowTitle"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Specimen Workflow Tracker</h2><a class="lab-view-link" href="#sample-tracking">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="lab-empty-state"><i class="fas fa-vial" aria-hidden="true"></i><strong>No active samples</strong><span>Tracking will update when live sample records are available.</span></div>
+          </section>
 
-        <section class="lab-card lab-activities" id="recent-activities" aria-labelledby="activitiesTitle">
-          <div class="lab-card-heading">
-            <h2 id="activitiesTitle"><i class="fas fa-clipboard-check"></i> Recent Activities</h2>
-            <a class="lab-view-link" href="#results-management">View All <i class="fas fa-arrow-right"></i></a>
-          </div>
-          <ol class="lab-activity-list">
-            <li><time>09:20 AM</time><span>Result released for MD-2025-0998</span></li>
-            <li><time>09:10 AM</time><span>New order received (MD-2026-1001)</span></li>
-            <li><time>09:05 AM</time><span>Sample received from branch</span></li>
-            <li><time>08:58 AM</time><span>Referral sent to partner lab</span></li>
-          </ol>
-        </section>
+          <section class="lab-card lab-referrals" aria-labelledby="referralsTitle">
+            <div class="lab-card-heading"><h2 id="referralsTitle"><i class="fas fa-building" aria-hidden="true"></i> Referral Laboratory Status</h2><a class="lab-view-link" href="#sample-tracking">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="lab-empty-state"><i class="fas fa-hospital" aria-hidden="true"></i><strong>No referral data</strong><span>Partner status is not connected.</span></div>
+          </section>
 
-        <section class="lab-card lab-quick-actions" id="quick-actions" aria-labelledby="quickActionsTitle">
-          <h2 id="quickActionsTitle"><i class="fas fa-bolt"></i> Quick Actions</h2>
-          <div class="lab-action-list">
-            <a href="#lab-orders"><i class="fas fa-calendar-days"></i><span>View Bookings</span></a>
-            <a href="#prescriptions"><i class="fas fa-cloud-arrow-up"></i><span>View Uploaded Prescription</span></a>
-            <a href="#results-management"><i class="fas fa-magnifying-glass"></i><span>Check Results</span></a>
-            <a href="#inventory"><i class="fas fa-cube"></i><span>Manage Inventory</span></a>
-            <a href="#reports"><i class="fas fa-chart-column"></i><span>View Reports</span></a>
-          </div>
-        </section>
+          <section class="lab-card lab-activities" aria-labelledby="activitiesTitle">
+            <div class="lab-card-heading"><h2 id="activitiesTitle"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Recent Activities</h2><a class="lab-view-link" href="#results-management">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="lab-empty-state"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><strong>No recent activity</strong><span>Activity will appear when the live workspace is connected.</span></div>
+          </section>
 
-        <aside class="lab-update">
-          <i class="fas fa-bullhorn"></i>
-          <div>
-            <strong>New Update</strong>
-            <p>We now offer home sample collection across all branches.</p>
-            <a href="diagnostics.html">Learn More <i class="fas fa-arrow-right"></i></a>
-          </div>
-          <i class="fas fa-house-medical lab-update-art" aria-hidden="true"></i>
-        </aside>
-      </div>
-      <a class="lab-switch-link" href="diagnostics.html">Business ⇄ Customer</a>
+          <section class="lab-card lab-quick-actions" aria-labelledby="quickActionsTitle">
+            <h2 id="quickActionsTitle"><i class="fas fa-bolt" aria-hidden="true"></i> Workspace Sections</h2>
+            <div class="lab-action-list">
+              <a href="#lab-orders"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Lab Orders</span></a>
+              <a href="#prescriptions"><i class="fas fa-prescription" aria-hidden="true"></i><span>Prescriptions</span></a>
+              <a href="#results-management"><i class="fas fa-file-medical" aria-hidden="true"></i><span>Results Management</span></a>
+              <a href="#inventory"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+              <a href="#reports"><i class="fas fa-chart-column" aria-hidden="true"></i><span>Reports</span></a>
+            </div>
+          </section>
+
+          <aside class="lab-update">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <div><strong>Workspace setup required</strong><p>Connect and deploy the secured diagnostics backend before staff use operational features.</p><a href="#help-support">Setup information <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+          </aside>
+        </div>
       </section>
 
       <section class="lab-page" data-page="lab-orders" data-title="Lab Orders" hidden>
-        <div class="lab-page-heading">
-          <div><p class="lab-eyebrow">LAB OPERATIONS</p><h1>Lab Orders</h1><p>Review and track incoming diagnostic test orders.</p></div>
-          <span class="lab-sample-badge">Sample data</span>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">LAB OPERATIONS</p><h1>Lab Orders</h1><p>Review incoming requests and follow each order through the laboratory.</p></div><a class="lab-view-link" href="#sample-tracking">Open Sample Tracking <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
         <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>All orders</span><strong>48</strong></article>
-          <article class="lab-page-stat"><span>In progress</span><strong>12</strong></article>
-          <article class="lab-page-stat"><span>Completed today</span><strong>42</strong></article>
-          <article class="lab-page-stat"><span>Awaiting collection</span><strong>5</strong></article>
+          <article class="lab-page-stat"><span>All orders</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>In progress</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>Completed today</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>Awaiting collection</span><strong>—</strong></article>
         </div>
+        <section class="lab-card lab-screen-card lab-entry-card" aria-labelledby="orderEntryTitle">
+          <div class="lab-card-heading"><div><h2 id="orderEntryTitle">Enter order details</h2><p>Fill in a request and tag the tests it includes.</p></div><span class="lab-count-badge">Not saved</span></div>
+          <form class="lab-data-entry-form" id="labOrderEntryForm">
+            <div class="lab-data-entry-grid">
+              <label for="orderEntryReference">Order reference<input id="orderEntryReference" name="orderReference" type="text" maxlength="80" placeholder="Enter order reference"></label>
+              <label for="orderEntryPatient">Patient or client reference<input id="orderEntryPatient" name="patientReference" type="text" maxlength="120" placeholder="Enter patient or client reference"></label>
+              <label for="orderEntryDepartment">Department<input id="orderEntryDepartment" name="department" type="text" maxlength="100" placeholder="Enter department"></label>
+              <label for="orderEntryPriority">Priority<select id="orderEntryPriority" name="priority"><option value="">Select priority</option><option value="routine">Routine</option><option value="urgent">Urgent</option></select></label>
+            </div>
+            <fieldset class="lab-tag-editor" data-tag-input>
+              <legend>Tests / order tags</legend>
+              <div class="lab-tag-entry-controls"><input type="text" maxlength="80" autocomplete="off" placeholder="Type a test or tag" aria-label="Type a test or order tag" data-tag-entry><button type="button" class="lab-secondary-button" data-tag-add><i class="fas fa-plus" aria-hidden="true"></i> Add tag</button></div>
+              <ul class="lab-tag-list" aria-label="Order tags" data-tag-list></ul>
+              <p class="lab-tag-feedback" aria-live="polite" data-tag-feedback>Press Enter or Add tag. Tags remain in this unsaved form only.</p>
+            </fieldset>
+            <label class="lab-data-entry-notes" for="orderEntryNotes">Order notes<textarea id="orderEntryNotes" name="orderNotes" rows="3" maxlength="1000" placeholder="Add collection or request notes"></textarea></label>
+            <div class="lab-data-entry-actions">
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save order</button>
+              <button class="lab-secondary-button" type="reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> Clear form</button>
+              <p id="orderEntryFeedback" role="status" aria-live="polite">Backend not connected. You can fill this form, but no order will be created or saved.</p>
+            </div>
+          </form>
+        </section>
+        <section class="lab-card lab-screen-card lab-order-sample-flow" aria-labelledby="orderSampleFlowTitle">
+          <div class="lab-card-heading"><div><h2 id="orderSampleFlowTitle">How an order moves to sample tracking</h2><p>Staff workflow preview. These steps do not represent a live order.</p></div><span class="lab-count-badge">Backend not connected</span></div>
+          <ol class="lab-workflow-steps">
+            <li><span>1</span><div><strong>Review the order</strong><small>Check the requested tests and collection details.</small></div></li>
+            <li><span>2</span><div><strong>Accept and arrange collection</strong><small>Confirm the request before work begins.</small></div></li>
+            <li><span>3</span><div><strong>Register the sample</strong><small>Assign its laboratory sample ID when received.</small></div></li>
+            <li><span>4</span><div><strong>Track progress</strong><small>Follow the sample through lab processing.</small></div></li>
+          </ol>
+          <p class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Order review, acceptance, and sample registration will be enabled after secure staff access and the backend are configured.</span></p>
+        </section>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Recent orders</h2><p>Illustrative orders only; not connected to a live laboratory system.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search orders" aria-label="Search lab orders" data-table-search="labOrdersTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="labOrdersTable"><thead><tr><th>Order ID</th><th>Patient</th><th>Test</th><th>Department</th><th>Received</th><th>Status</th><th>View</th></tr></thead><tbody>
-            <tr><td>MD-2026-1001</td><td>Ama Serwaa</td><td>Full Blood Count</td><td>Haematology</td><td>09:20 AM</td><td><span class="lab-status is-processing">Processing</span></td><td><a href="#results-management">Details</a></td></tr>
-            <tr><td>MD-2025-1002</td><td>Kofi Asante</td><td>Lipid Profile</td><td>Chemistry</td><td>09:15 AM</td><td><span class="lab-status is-completed">Completed</span></td><td><a href="#results-management">Details</a></td></tr>
-            <tr><td>MD-2026-1003</td><td>Mary Obeng</td><td>TSH</td><td>Endocrinology</td><td>09:10 AM</td><td><span class="lab-status is-dispatched">Dispatched</span></td><td><a href="#results-management">Details</a></td></tr>
-            <tr><td>MD-2026-1004</td><td>Daniel Mensah</td><td>HIV, HBsAg</td><td>Serology</td><td>08:50 AM</td><td><span class="lab-status is-collected">Collected</span></td><td><a href="#results-management">Details</a></td></tr>
-            <tr><td>MD-2026-1005</td><td>Ruth Adjei</td><td>Histopathology</td><td>Pathology</td><td>08:45 AM</td><td><span class="lab-status is-pending">Pending</span></td><td><a href="#results-management">Details</a></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No sample orders match your search.</p>
+          <div class="lab-card-heading"><div><h2>Recent orders</h2><p>Live order details will load after backend setup.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search live orders" aria-label="Search live orders" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Order ID</th><th>Patient</th><th>Test</th><th>Department</th><th>Received</th><th>Status</th><th>View</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-inbox" aria-hidden="true"></i><strong>No live orders to display</strong><span>Connect the diagnostics backend to load this queue.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="prescriptions" data-title="Prescriptions" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">ORDER INTAKE</p><h1>Prescriptions</h1><p>Uploaded prescription requests awaiting laboratory review.</p></div><span class="lab-sample-badge">Sample data</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">ORDER INTAKE</p><h1>Prescriptions</h1><p>Review prescription requests for laboratory tests.</p></div></div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Uploaded prescriptions</h2><p>Sample records only. No documents are stored or transmitted.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search prescriptions" aria-label="Search prescriptions" data-table-search="prescriptionsTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="prescriptionsTable"><thead><tr><th>Reference</th><th>Patient</th><th>Requested tests</th><th>Source</th><th>Received</th><th>Status</th><th>Next step</th></tr></thead><tbody>
-            <tr><td>RX-2408</td><td>Ama Serwaa</td><td>Full Blood Count</td><td>Branch upload</td><td>09:18 AM</td><td><span class="lab-status is-pending">Needs review</span></td><td><a href="#lab-orders">Review sample</a></td></tr>
-            <tr><td>RX-2407</td><td>Kofi Asante</td><td>Lipid Profile</td><td>Clinic referral</td><td>08:55 AM</td><td><span class="lab-status is-processing">In review</span></td><td><a href="#lab-orders">View order</a></td></tr>
-            <tr><td>RX-2406</td><td>Mary Obeng</td><td>TSH</td><td>Branch upload</td><td>Yesterday</td><td><span class="lab-status is-completed">Processed</span></td><td><a href="#lab-orders">View order</a></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No sample prescriptions match your search.</p>
+          <div class="lab-card-heading"><div><h2>Prescription queue</h2><p>Uploaded files and prescription records will appear here when connected.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search prescriptions" aria-label="Search prescriptions" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Reference</th><th>Patient</th><th>Requested tests</th><th>Source</th><th>Received</th><th>Status</th><th>Next step</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-file-prescription" aria-hidden="true"></i><strong>No prescriptions available</strong><span>This section is waiting for a live prescription source.</span></div></td></tr></tbody></table></div>
         </section>
-        <aside class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Prescription uploads and reviews are demonstrative only; this preview does not accept or store files.</span></aside>
       </section>
 
       <section class="lab-page" data-page="sample-tracking" data-title="Sample Tracking" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">SPECIMEN WORKFLOW</p><h1>Sample Tracking</h1><p>Follow sample progress through the illustrative laboratory workflow.</p></div><span class="lab-sample-badge">Sample data</span></div>
-        <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>Registered</span><strong>48</strong></article>
-          <article class="lab-page-stat"><span>Processing</span><strong>15</strong></article>
-          <article class="lab-page-stat"><span>With partners</span><strong>10</strong></article>
-          <article class="lab-page-stat"><span>Completed today</span><strong>42</strong></article>
-        </div>
-        <div class="lab-tracking-list">
-          <article class="lab-card lab-tracking-card"><div class="lab-tracking-heading"><div><span class="lab-record-id">MD-2026-1001</span><h2>Ama Serwaa <small>Full Blood Count</small></h2></div><span class="lab-status is-processing">Processing</span></div><ol class="lab-tracking-steps"><li class="is-done">Registered <small>09:20 AM</small></li><li class="is-done">Collected <small>09:25 AM</small></li><li class="is-current">Processing <small>09:35 AM</small></li><li>Dispatched</li><li>Completed</li></ol></article>
-          <article class="lab-card lab-tracking-card"><div class="lab-tracking-heading"><div><span class="lab-record-id">MD-2026-1003</span><h2>Mary Obeng <small>TSH · Partner laboratory</small></h2></div><span class="lab-status is-dispatched">Dispatched</span></div><ol class="lab-tracking-steps"><li class="is-done">Registered <small>09:10 AM</small></li><li class="is-done">Collected <small>09:15 AM</small></li><li class="is-done">Processing <small>09:40 AM</small></li><li class="is-current">Dispatched <small>10:05 AM</small></li><li>Completed</li></ol></article>
-          <article class="lab-card lab-tracking-card"><div class="lab-tracking-heading"><div><span class="lab-record-id">MD-2026-1005</span><h2>Ruth Adjei <small>Histopathology</small></h2></div><span class="lab-status is-pending">Pending collection</span></div><ol class="lab-tracking-steps"><li class="is-current">Registered <small>08:45 AM</small></li><li>Collected</li><li>Processing</li><li>Dispatched</li><li>Completed</li></ol></article>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">SPECIMEN WORKFLOW</p><h1>Sample Tracking</h1><p>Find a registered sample and follow its status through the laboratory.</p></div><a class="lab-view-link" href="#lab-orders"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Lab Orders</a></div>
+        <section class="lab-card lab-screen-card lab-sample-lookup" aria-labelledby="sampleLookupTitle">
+          <div class="lab-card-heading"><div><h2 id="sampleLookupTitle">Find a sample</h2><p>Search by order reference or laboratory sample ID.</p></div><span class="lab-count-badge">Not connected</span></div>
+          <div class="lab-sample-lookup-controls">
+            <label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Enter order reference or sample ID" aria-label="Search by order reference or sample ID" disabled></label>
+            <button class="lab-primary-button" type="button" disabled><i class="fas fa-vial" aria-hidden="true"></i> Find Sample</button>
+          </div>
+          <p class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Search is unavailable until real order and sample records are connected.</span></p>
+        </section>
+        <section class="lab-card lab-screen-card lab-entry-card" aria-labelledby="sampleEntryTitle">
+          <div class="lab-card-heading"><div><h2 id="sampleEntryTitle">Enter sample details</h2><p>Link the specimen to an order and record its current stage.</p></div><span class="lab-count-badge">Not saved</span></div>
+          <form class="lab-data-entry-form" id="labSampleEntryForm">
+            <div class="lab-data-entry-grid">
+              <label for="sampleEntryOrder">Order reference<input id="sampleEntryOrder" name="orderReference" type="text" maxlength="80" placeholder="Enter linked order reference"></label>
+              <label for="sampleEntryId">Laboratory sample ID<input id="sampleEntryId" name="sampleId" type="text" maxlength="80" placeholder="Enter sample ID"></label>
+              <label for="sampleEntryType">Specimen type<input id="sampleEntryType" name="specimenType" type="text" maxlength="100" placeholder="Enter specimen type"></label>
+              <label for="sampleEntryStatus">Current stage<select id="sampleEntryStatus" name="sampleStatus"><option value="">Select current stage</option><option value="awaiting-collection">Awaiting collection</option><option value="collected">Collected</option><option value="received">Received at laboratory</option><option value="processing">Processing</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select></label>
+              <label for="sampleEntryCollected">Collected at<input id="sampleEntryCollected" name="collectedAt" type="datetime-local"></label>
+              <label for="sampleEntryReceived">Received at laboratory<input id="sampleEntryReceived" name="receivedAt" type="datetime-local"></label>
+            </div>
+            <fieldset class="lab-tag-editor" data-tag-input>
+              <legend>Sample tags</legend>
+              <div class="lab-tag-entry-controls"><input type="text" maxlength="80" autocomplete="off" placeholder="Type a specimen or handling tag" aria-label="Type a sample tag" data-tag-entry><button type="button" class="lab-secondary-button" data-tag-add><i class="fas fa-plus" aria-hidden="true"></i> Add tag</button></div>
+              <ul class="lab-tag-list" aria-label="Sample tags" data-tag-list></ul>
+              <p class="lab-tag-feedback" aria-live="polite" data-tag-feedback>Press Enter or Add tag. Tags remain in this unsaved form only.</p>
+            </fieldset>
+            <label class="lab-data-entry-notes" for="sampleEntryNotes">Sample notes<textarea id="sampleEntryNotes" name="sampleNotes" rows="3" maxlength="1000" placeholder="Record relevant collection or receipt notes"></textarea></label>
+            <div class="lab-data-entry-actions">
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save sample details</button>
+              <button class="lab-secondary-button" type="reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> Clear form</button>
+              <p id="sampleEntryFeedback" role="status" aria-live="polite">Backend not connected. You can fill this form, but no sample will be created or saved.</p>
+            </div>
+          </form>
+        </section>
+        <section class="lab-card lab-screen-card lab-sample-journey" aria-labelledby="sampleJourneyTitle">
+          <div class="lab-card-heading"><div><h2 id="sampleJourneyTitle">Sample journey</h2><p>Workflow preview only. No sample is selected and no live status or timestamps are shown.</p></div></div>
+          <ol class="lab-tracking-steps">
+            <li><span class="lab-tracking-marker">1</span><div><strong>Order confirmed</strong><small>Request reviewed and collection arranged.</small></div></li>
+            <li><span class="lab-tracking-marker">2</span><div><strong>Sample collected</strong><small>Sample ID assigned and collection recorded.</small></div></li>
+            <li><span class="lab-tracking-marker">3</span><div><strong>Received at laboratory</strong><small>Lab intake confirms receipt and condition.</small></div></li>
+            <li><span class="lab-tracking-marker">4</span><div><strong>Processing</strong><small>Sample moves through the requested tests.</small></div></li>
+            <li><span class="lab-tracking-marker">5</span><div><strong>Ready for results</strong><small>Completed testing is linked back to its order.</small></div></li>
+          </ol>
+          <div class="lab-empty-state"><i class="fas fa-vial" aria-hidden="true"></i><strong>No live sample selected</strong><span>Select a real order or sample after backend setup to view its status history.</span></div>
+        </section>
       </section>
 
       <section class="lab-page" data-page="results-management" data-title="Results Management" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">REPORTING WORKFLOW</p><h1>Results Management</h1><p>Illustrative result queue for review and release tracking.</p></div><span class="lab-sample-badge">Sample data</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">REPORTING WORKFLOW</p><h1>Results Management</h1><p>Enter, verify, authorize, and release laboratory results.</p></div></div>
         <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>Awaiting review</span><strong>15</strong></article>
-          <article class="lab-page-stat"><span>Ready to release</span><strong>8</strong></article>
-          <article class="lab-page-stat"><span>Released today</span><strong>42</strong></article>
-          <article class="lab-page-stat"><span>Overdue</span><strong>2</strong></article>
+          <article class="lab-page-stat"><span>Awaiting verification</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>Authorized results</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>Released reports</span><strong>—</strong></article>
+          <article class="lab-page-stat"><span>Partner reports</span><strong>—</strong></article>
         </div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Results queue</h2><p>Use the order references to view related sample orders.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search results" aria-label="Search results" data-table-search="resultsTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="resultsTable"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Department</th><th>Received</th><th>Result status</th><th>Order</th></tr></thead><tbody>
-            <tr><td>MD-2026-1001</td><td>Ama Serwaa</td><td>Full Blood Count</td><td>Haematology</td><td>09:20 AM</td><td><span class="lab-status is-processing">In progress</span></td><td><a href="#lab-orders">View order</a></td></tr>
-            <tr><td>MD-2025-1002</td><td>Kofi Asante</td><td>Lipid Profile</td><td>Chemistry</td><td>09:15 AM</td><td><span class="lab-status is-completed">Ready</span></td><td><a href="#lab-orders">View order</a></td></tr>
-            <tr><td>MD-2026-1003</td><td>Mary Obeng</td><td>TSH</td><td>Endocrinology</td><td>09:10 AM</td><td><span class="lab-status is-dispatched">Partner lab</span></td><td><a href="#lab-orders">View order</a></td></tr>
-            <tr><td>MD-2026-1004</td><td>Daniel Mensah</td><td>HIV, HBsAg</td><td>Serology</td><td>08:50 AM</td><td><span class="lab-status is-pending">Awaiting review</span></td><td><a href="#lab-orders">View order</a></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No sample results match your search.</p>
+          <div class="lab-card-heading"><div><h2>Results queue</h2><p>Live report status will be displayed here after backend setup.</p></div><a class="lab-view-link" href="#enter-laboratory-results">Enter Results <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Department</th><th>Received</th><th>Result status</th><th>Next step</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-file-medical" aria-hidden="true"></i><strong>No live results available</strong><span>Result records are hidden until the secure backend is deployed.</span></div></td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="lab-page" data-page="enter-laboratory-results" data-title="Enter Laboratory Results" hidden>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">RESULTS MANAGEMENT</p><h1>Select Tests &amp; Enter Results</h1><p>Choose an authorized order, then enter and review its results.</p></div><a class="lab-view-link" href="#results-management"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Results Management</a></div>
+        <section class="lab-result-patient-card lab-card">
+          <span class="lab-avatar" aria-hidden="true"><i class="fas fa-user" aria-hidden="true"></i></span>
+          <div><strong>No patient selected</strong><span>Patient and request details load from an authorized live order.</span></div>
+          <span class="lab-result-status"><i class="fas fa-circle-info" aria-hidden="true"></i> Backend not connected</span>
+        </section>
+        <ol class="lab-result-steps" aria-label="Result entry steps">
+          <li class="is-current"><span>1</span><strong>Select Patient</strong></li>
+          <li><span>2</span><strong>Select Tests</strong></li>
+          <li><span>3</span><strong>Enter Results</strong></li>
+          <li><span>4</span><strong>Review &amp; Submit</strong></li>
+        </ol>
+        <div class="lab-results-layout">
+          <section class="lab-card lab-investigations">
+            <div class="lab-card-heading"><div><h2>Patient's Ordered Investigations</h2><p>Tests are loaded from the selected order.</p></div><span class="lab-count-badge">— Tests</span></div>
+            <label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search available tests" aria-label="Search available tests" disabled></label>
+            <div class="lab-empty-state"><i class="fas fa-list-check" aria-hidden="true"></i><strong>No order selected</strong><span>Connect the backend to load authorized investigations.</span></div>
+            <button class="lab-primary-button" type="button" disabled><i class="fas fa-arrow-right" aria-hidden="true"></i> Proceed to Enter Results</button>
+          </section>
+
+          <section class="lab-card lab-result-workspace">
+            <div class="lab-card-heading"><div><h2>Result worksheet</h2><p>Choose a test from an authorized order to load its approved parameters.</p></div></div>
+            <div class="lab-result-tabs" role="tablist" aria-label="Result worksheets">
+              <button id="resultParametersTab" type="button" role="tab" aria-controls="resultParametersPanel" aria-selected="true" data-result-tab="parameters">Test parameters</button>
+              <button id="resultAttachmentsTab" type="button" role="tab" aria-controls="resultAttachmentsPanel" aria-selected="false" data-result-tab="attachments">Attachments</button>
+            </div>
+            <div id="resultParametersPanel" role="tabpanel" aria-labelledby="resultParametersTab" data-result-panel="parameters">
+              <div class="lab-table-scroll">
+                <table class="lab-data-table"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Reference Range</th><th>Flag</th></tr></thead><tbody><tr><td colspan="5"><div class="lab-empty-state"><i class="fas fa-table-cells" aria-hidden="true"></i><strong>No result fields loaded</strong><span>Patient, test, and reference information must come from the live system.</span></div></td></tr></tbody></table>
+              </div>
+              <label class="lab-result-comments">Laboratory Comments (Optional)<textarea rows="3" placeholder="Comments become available after an order is loaded." disabled></textarea></label>
+            </div>
+            <div id="resultAttachmentsPanel" role="tabpanel" aria-labelledby="resultAttachmentsTab" data-result-panel="attachments" hidden>
+              <div class="lab-empty-state"><i class="fas fa-paperclip" aria-hidden="true"></i><strong>No order selected</strong><span>Supporting files can be attached after a live order is loaded.</span></div>
+              <label class="lab-result-comments">Supporting files<input type="file" disabled></label>
+            </div>
+            <div class="lab-result-actions">
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Draft</button>
+              <button class="lab-secondary-button" type="button" disabled><i class="fas fa-circle-plus" aria-hidden="true"></i> Save &amp; Next Test</button>
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-check" aria-hidden="true"></i> Submit for Verification</button>
+            </div>
+            <p class="lab-inline-note"><i class="fas fa-shield-heart" aria-hidden="true"></i><span>Results cannot be entered or submitted until secure staff access and the backend are configured.</span></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="lab-page" data-page="pending-verification" data-title="Pending Verification" hidden>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">RESULTS MANAGEMENT</p><h1>Pending Verification</h1><p>Review submitted reports before authorizing release.</p></div></div>
+        <section class="lab-card lab-screen-card">
+          <div class="lab-card-heading"><div><h2>Verification queue</h2><p>Only an authorized verifier can review a submitted report.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search pending results" aria-label="Search pending results" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Submitted</th><th>Uploaded by</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-user-shield" aria-hidden="true"></i><strong>No reports awaiting verification</strong><span>The verification queue will populate from the secure results service.</span></div></td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="lab-page" data-page="authorized-results" data-title="Authorized Results" hidden>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">RESULTS MANAGEMENT</p><h1>Authorized Results</h1><p>Reports approved for release to patients.</p></div></div>
+        <section class="lab-card lab-screen-card">
+          <div class="lab-card-heading"><div><h2>Authorized result queue</h2><p>Authorization status will be shown from the live verification workflow.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search authorized results" aria-label="Search authorized results" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Authorized by</th><th>Authorized at</th><th>Status</th><th>Next step</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-circle-check" aria-hidden="true"></i><strong>No authorized results</strong><span>Authorized records will appear here after backend setup.</span></div></td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="lab-page" data-page="upload-partner-results" data-title="Upload Partner Results" hidden>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">RESULTS MANAGEMENT</p><h1>Upload Partner Results</h1><p>Attach partner reports to an authorized laboratory order.</p></div></div>
+        <div class="lab-page-columns">
+          <section class="lab-card lab-screen-card">
+            <div class="lab-card-heading"><div><h2>Partner report details</h2><p>Order and partner information will load from live records.</p></div></div>
+            <div class="lab-settings-fields">
+              <label>Order reference<select disabled><option>No live orders available</option></select></label>
+              <label>Partner laboratory<input type="text" placeholder="Available after backend setup" disabled></label>
+              <label>Report file<input type="file" accept=".pdf,application/pdf" disabled></label>
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-upload" aria-hidden="true"></i> Upload for Verification</button>
+            </div>
+            <p class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Uploads are disabled. Files must be handled by the secured backend and reviewed before release.</span></p>
+          </section>
+          <section class="lab-card lab-screen-card">
+            <div class="lab-card-heading"><div><h2>Partner upload history</h2><p>Recent partner report activity.</p></div></div>
+            <div class="lab-empty-state"><i class="fas fa-file-arrow-up" aria-hidden="true"></i><strong>No partner uploads</strong><span>There are no live partner reports to show.</span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="lab-page" data-page="released-reports" data-title="Released Reports" hidden>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">RESULTS MANAGEMENT</p><h1>Released Reports</h1><p>View verified reports released to patients.</p></div></div>
+        <section class="lab-card lab-screen-card">
+          <div class="lab-card-heading"><div><h2>Released report history</h2><p>Reports appear here only after authorized review and release.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search released reports" aria-label="Search released reports" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Order</th><th>Patient</th><th>Test</th><th>Released by</th><th>Released at</th><th>Status</th><th>Report</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-file-circle-check" aria-hidden="true"></i><strong>No released reports</strong><span>There are no live released reports to display.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="patient-records" data-title="Patient Records" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">PATIENT SERVICES</p><h1>Patient Records</h1><p>Browse illustrative patient and recent test references.</p></div><span class="lab-sample-badge">Sample data</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">PATIENT SERVICES</p><h1>Patient Records</h1><p>Access patient information for your assigned branch.</p></div></div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Sample patient directory</h2><p>All names and records shown are fictional examples.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search patient records" aria-label="Search patient records" data-table-search="patientsTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="patientsTable"><thead><tr><th>Sample patient ID</th><th>Name</th><th>Last test</th><th>Department</th><th>Last visit</th><th>Recent order</th></tr></thead><tbody>
-            <tr><td>PT-1001</td><td>Ama Serwaa</td><td>Full Blood Count</td><td>Haematology</td><td>Today</td><td><a href="#lab-orders">MD-2026-1001</a></td></tr>
-            <tr><td>PT-1002</td><td>Kofi Asante</td><td>Lipid Profile</td><td>Chemistry</td><td>Today</td><td><a href="#lab-orders">MD-2025-1002</a></td></tr>
-            <tr><td>PT-1003</td><td>Mary Obeng</td><td>TSH</td><td>Endocrinology</td><td>Today</td><td><a href="#lab-orders">MD-2026-1003</a></td></tr>
-            <tr><td>PT-1004</td><td>Daniel Mensah</td><td>HIV, HBsAg</td><td>Serology</td><td>Today</td><td><a href="#lab-orders">MD-2026-1004</a></td></tr>
-            <tr><td>PT-1005</td><td>Ruth Adjei</td><td>Histopathology</td><td>Pathology</td><td>Today</td><td><a href="#lab-orders">MD-2026-1005</a></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No sample patient records match your search.</p>
+          <div class="lab-card-heading"><div><h2>Patient directory</h2><p>Patient data requires authenticated branch access.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search patient records" aria-label="Search patient records" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Patient ID</th><th>Name</th><th>Last test</th><th>Department</th><th>Last visit</th><th>Recent order</th></tr></thead><tbody><tr><td colspan="6"><div class="lab-empty-state"><i class="fas fa-user-lock" aria-hidden="true"></i><strong>Patient records are unavailable</strong><span>Sign-in and branch authorization must be configured before patient data is shown.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="test-catalogue" data-title="Test Catalogue" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>Available sample tests, departments, and typical turnaround times.</p></div><span class="lab-sample-badge">Sample data</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>View the tests and services configured for your laboratory.</p></div></div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Diagnostic tests</h2><p>Illustrative catalogue only; pricing and availability are not live.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search tests" aria-label="Search test catalogue" data-table-search="catalogueTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="catalogueTable"><thead><tr><th>Test code</th><th>Test name</th><th>Department</th><th>Sample type</th><th>Turnaround</th><th>Availability</th></tr></thead><tbody>
-            <tr><td>HM-001</td><td>Full Blood Count</td><td>Haematology</td><td>Whole blood</td><td>4 hours</td><td><span class="lab-status is-completed">Available</span></td></tr>
-            <tr><td>CH-014</td><td>Lipid Profile</td><td>Chemistry</td><td>Serum</td><td>Same day</td><td><span class="lab-status is-completed">Available</span></td></tr>
-            <tr><td>EN-006</td><td>Thyroid Stimulating Hormone</td><td>Endocrinology</td><td>Serum</td><td>1 day</td><td><span class="lab-status is-dispatched">Partner test</span></td></tr>
-            <tr><td>SE-021</td><td>HIV 1 &amp; 2 Screen</td><td>Serology</td><td>Serum</td><td>4 hours</td><td><span class="lab-status is-completed">Available</span></td></tr>
-            <tr><td>PA-003</td><td>Histopathology Review</td><td>Pathology</td><td>Tissue</td><td>3 days</td><td><span class="lab-status is-dispatched">Partner test</span></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No catalogue tests match your search.</p>
+          <div class="lab-card-heading"><div><h2>Diagnostic tests</h2><p>Test names, availability and pricing must come from a live catalogue.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search tests" aria-label="Search tests" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Test code</th><th>Test name</th><th>Department</th><th>Sample type</th><th>Turnaround</th><th>Availability</th></tr></thead><tbody><tr><td colspan="6"><div class="lab-empty-state"><i class="fas fa-book-medical" aria-hidden="true"></i><strong>No live tests configured</strong><span>The catalogue will appear after a verified source is connected.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="inventory" data-title="Inventory &amp; Reagents" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPLY MANAGEMENT</p><h1>Inventory &amp; Reagents</h1><p>Illustrative stock levels and reagent expiry checks.</p></div><span class="lab-sample-badge">Sample data</span></div>
-        <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>Tracked items</span><strong>126</strong></article>
-          <article class="lab-page-stat is-warning"><span>Low stock</span><strong>8</strong></article>
-          <article class="lab-page-stat"><span>Expiring soon</span><strong>3</strong></article>
-          <article class="lab-page-stat"><span>Last stock check</span><strong class="is-small">Today, 08:00</strong></article>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPLY MANAGEMENT</p><h1>Inventory &amp; Reagents</h1><p>Manage laboratory stock and reagent expiry.</p></div></div>
+        <div class="lab-page-stat-grid"><article class="lab-page-stat"><span>Tracked items</span><strong>—</strong></article><article class="lab-page-stat"><span>Low stock</span><strong>—</strong></article><article class="lab-page-stat"><span>Expiring soon</span><strong>—</strong></article><article class="lab-page-stat"><span>Last stock check</span><strong>—</strong></article></div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Reagent stock</h2><p>Sample inventory only; no stock changes are saved.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search stock" aria-label="Search reagent stock" data-table-search="inventoryTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="inventoryTable"><thead><tr><th>Item</th><th>Department</th><th>Lot</th><th>On hand</th><th>Reorder point</th><th>Expiry</th><th>Stock status</th></tr></thead><tbody>
-            <tr><td>Haematology diluent</td><td>Haematology</td><td>HD-24018</td><td>18 packs</td><td>10 packs</td><td>30 Jun 2027</td><td><span class="lab-status is-completed">In stock</span></td></tr>
-            <tr><td>Glucose reagent</td><td>Chemistry</td><td>GR-11804</td><td>4 kits</td><td>8 kits</td><td>16 Jan 2027</td><td><span class="lab-status is-pending">Low stock</span></td></tr>
-            <tr><td>TSH control set</td><td>Endocrinology</td><td>TC-99021</td><td>3 sets</td><td>4 sets</td><td>28 Dec 2026</td><td><span class="lab-status is-pending">Expiring soon</span></td></tr>
-            <tr><td>HIV rapid test kits</td><td>Serology</td><td>HR-43002</td><td>42 boxes</td><td>12 boxes</td><td>04 Sep 2027</td><td><span class="lab-status is-completed">In stock</span></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No inventory items match your search.</p>
+          <div class="lab-card-heading"><div><h2>Reagent stock</h2><p>Inventory records will appear after a live stock system is connected.</p></div><label class="lab-search is-disabled"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search stock" aria-label="Search stock" disabled></label></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Item</th><th>Department</th><th>Lot</th><th>On hand</th><th>Reorder point</th><th>Expiry</th><th>Stock status</th></tr></thead><tbody><tr><td colspan="7"><div class="lab-empty-state"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><strong>No live inventory records</strong><span>Stock levels and reagent details are not connected.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="quality-control" data-title="Quality Control" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">QUALITY ASSURANCE</p><h1>Quality Control</h1><p>Monitor sample QC runs and review illustrative control results.</p></div><span class="lab-sample-badge">Sample data</span></div>
-        <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>QC runs today</span><strong>24</strong></article>
-          <article class="lab-page-stat"><span>Within range</span><strong>23</strong></article>
-          <article class="lab-page-stat is-warning"><span>Needs review</span><strong>1</strong></article>
-          <article class="lab-page-stat"><span>Current status</span><strong class="is-small">Operational</strong></article>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">QUALITY ASSURANCE</p><h1>Quality Control</h1><p>Review recorded quality-control runs.</p></div></div>
+        <div class="lab-page-stat-grid"><article class="lab-page-stat"><span>QC runs today</span><strong>—</strong></article><article class="lab-page-stat"><span>Passed</span><strong>—</strong></article><article class="lab-page-stat"><span>Needs review</span><strong>—</strong></article><article class="lab-page-stat"><span>Current status</span><strong class="is-small">Unavailable</strong></article></div>
         <section class="lab-card lab-screen-card">
-          <div class="lab-card-heading"><div><h2>Recent quality-control runs</h2><p>Control values shown are examples, not clinical results.</p></div><label class="lab-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search QC runs" aria-label="Search quality control runs" data-table-search="qualityTable"></label></div>
-          <div class="lab-table-scroll"><table class="lab-data-table" id="qualityTable"><thead><tr><th>Run ID</th><th>Department</th><th>Control level</th><th>Run time</th><th>Result</th><th>Review status</th></tr></thead><tbody>
-            <tr><td>QC-8041</td><td>Haematology</td><td>Level 1</td><td>09:05 AM</td><td>Within range</td><td><span class="lab-status is-completed">Passed</span></td></tr>
-            <tr><td>QC-8040</td><td>Chemistry</td><td>Level 2</td><td>08:52 AM</td><td>Within range</td><td><span class="lab-status is-completed">Passed</span></td></tr>
-            <tr><td>QC-8039</td><td>Serology</td><td>Level 1</td><td>08:40 AM</td><td>Review required</td><td><span class="lab-status is-pending">Review</span></td></tr>
-            <tr><td>QC-8038</td><td>Endocrinology</td><td>Level 2</td><td>08:25 AM</td><td>Within range</td><td><span class="lab-status is-completed">Passed</span></td></tr>
-          </tbody></table></div>
-          <p class="lab-table-empty" hidden>No quality-control runs match your search.</p>
+          <div class="lab-card-heading"><div><h2>Recent quality-control runs</h2><p>QC records must be sourced from the secured laboratory workflow.</p></div></div>
+          <div class="lab-table-scroll"><table class="lab-data-table"><thead><tr><th>Run ID</th><th>Department</th><th>Control level</th><th>Run time</th><th>Result</th><th>Review status</th></tr></thead><tbody><tr><td colspan="6"><div class="lab-empty-state"><i class="fas fa-shield-heart" aria-hidden="true"></i><strong>No live QC records</strong><span>No quality-control data is connected to this dashboard.</span></div></td></tr></tbody></table></div>
         </section>
       </section>
 
       <section class="lab-page" data-page="reports" data-title="Reports &amp; Analytics" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">LAB INSIGHTS</p><h1>Reports &amp; Analytics</h1><p>Sample operational summaries for the current reporting period.</p></div><label class="lab-report-range">Report period<select id="labReportRange" aria-label="Select report period"><option value="week">This week</option><option value="today">Today</option></select></label></div>
-        <div class="lab-page-stat-grid">
-          <article class="lab-page-stat"><span>Orders this week</span><strong>286</strong></article>
-          <article class="lab-page-stat"><span>Tests completed</span><strong>254</strong></article>
-          <article class="lab-page-stat"><span>Avg. turnaround</span><strong>1.8 hrs</strong></article>
-          <article class="lab-page-stat"><span>On-time completion</span><strong>96%</strong></article>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">LAB INSIGHTS</p><h1>Reports &amp; Analytics</h1><p>Review operational reports generated from live records.</p></div></div>
+        <div class="lab-page-stat-grid"><article class="lab-page-stat"><span>Orders this period</span><strong>—</strong></article><article class="lab-page-stat"><span>Tests completed</span><strong>—</strong></article><article class="lab-page-stat"><span>Average turnaround</span><strong>—</strong></article><article class="lab-page-stat"><span>On-time completion</span><strong>—</strong></article></div>
         <div class="lab-page-columns">
-          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Orders by day</h2><p>Illustrative sample activity · this week</p></div></div><div class="lab-chart" role="img" aria-label="Sample orders by weekday: Monday 32, Tuesday 41, Wednesday 38, Thursday 48, Friday 42"><div><span style="height:58%"></span><small>Mon</small><b>32</b></div><div><span style="height:76%"></span><small>Tue</small><b>41</b></div><div><span style="height:70%"></span><small>Wed</small><b>38</b></div><div><span style="height:90%"></span><small>Thu</small><b>48</b></div><div><span style="height:78%"></span><small>Fri</small><b>42</b></div></div></section>
-          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Department mix</h2><p>Example distribution</p></div></div><ul class="lab-metric-list"><li><span>Haematology</span><b>38%</b><i><span style="width:38%"></span></i></li><li><span>Chemistry</span><b>27%</b><i><span style="width:27%"></span></i></li><li><span>Serology</span><b>19%</b><i><span style="width:19%"></span></i></li><li><span>Other</span><b>16%</b><i><span style="width:16%"></span></i></li></ul></section>
+          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Orders over time</h2><p>Chart will render from live order records.</p></div></div><div class="lab-empty-chart"><i class="fas fa-chart-column" aria-hidden="true"></i><strong>No live activity to chart</strong><span>Charts are blank until a real data source is connected.</span></div></section>
+          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Department activity</h2><p>Distribution based on live laboratory activity.</p></div></div><div class="lab-empty-chart"><i class="fas fa-chart-pie" aria-hidden="true"></i><strong>No department data</strong><span>No percentages or estimates are being shown.</span></div></section>
         </div>
-        <aside class="lab-inline-note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>These figures are static examples and are not generated from a live reporting system.</span></aside>
       </section>
 
       <section class="lab-page" data-page="settings" data-title="Settings" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">WORKSPACE PREFERENCES</p><h1>Settings</h1><p>Review sample workspace and notification preferences.</p></div><span class="lab-sample-badge">Sample data</span></div>
-        <div class="lab-page-columns">
-          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Laboratory profile</h2><p>Example account details for display only.</p></div></div><dl class="lab-settings-list"><div><dt>Laboratory</dt><dd>Sample Diagnostics Lab</dd></div><div><dt>Workspace role</dt><dd>Laboratory administrator</dd></div><div><dt>Account status</dt><dd><span class="lab-status is-completed">Preview workspace</span></dd></div></dl><fieldset class="lab-hours-fields" aria-describedby="labHoursError"><legend>Laboratory hours</legend><label>Opening time<input id="labOpeningTime" name="openingTime" type="time" value="08:00" required></label><label>Closing time<input id="labClosingTime" name="closingTime" type="time" value="20:00" required></label><p class="lab-hours-error" id="labHoursError" role="alert" hidden>Closing time must be later than opening time.</p></fieldset><div class="lab-settings-fields"><label>Service areas<textarea id="labServiceAreas" name="serviceAreas" rows="3" required aria-describedby="labAreasError">Accra Central, Osu, Tema</textarea></label><p class="lab-hours-error" id="labAreasError" role="alert" hidden>Enter at least one service area.</p><label>Branch (fixed)<input type="text" value="MISTIKAL Diagnostics - Accra Branch" readonly></label></div></section>
-          <section class="lab-card lab-screen-card"><div class="lab-card-heading"><div><h2>Notifications</h2><p>Toggle a preference to preview the setting.</p></div></div><ul class="lab-preference-list"><li><span><strong>Order updates</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="true">On</button></li><li><span><strong>Result review reminders</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="true">On</button></li><li><span><strong>Inventory alerts</strong><small>Sample alert preference</small></span><button class="lab-toggle" type="button" aria-pressed="false">Off</button></li></ul><div class="lab-settings-actions"><button class="lab-primary-button" id="labSaveSettings" type="button">Save preview settings</button><p id="labSettingsFeedback" role="status" aria-live="polite">Changes are only a preview and reset on refresh.</p></div></section>
-        </div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">WORKSPACE PREFERENCES</p><h1>Settings</h1><p>Manage laboratory profile, opening hours, service areas, and notifications.</p></div></div>
+        <section class="lab-card lab-screen-card lab-settings-card">
+          <div class="lab-card-heading"><div><h2>Laboratory settings</h2><p>Configure these preferences when the secure workspace backend is available.</p></div><span class="lab-count-badge">Not connected</span></div>
+          <form class="lab-diagnostics-settings-form" id="labWorkspaceSettingsForm">
+            <div class="lab-settings-fields lab-settings-name">
+              <label for="labSettingsName">Laboratory name<input id="labSettingsName" name="laboratoryName" type="text" maxlength="120" placeholder="Enter laboratory name"></label>
+            </div>
+            <fieldset class="lab-opening-days" id="labOpeningDays">
+              <legend>Opening days</legend>
+              <div class="lab-day-presets">
+                <button class="lab-settings-preset" type="button" data-opening-preset="weekdays">Weekdays</button>
+                <button class="lab-settings-preset" type="button" data-opening-preset="everyday">Every day</button>
+                <button class="lab-settings-preset" type="button" data-opening-preset="clear">Clear</button>
+              </div>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="1"><span>Monday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="2"><span>Tuesday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="3"><span>Wednesday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="4"><span>Thursday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="5"><span>Friday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="6"><span>Saturday</span></label>
+              <label class="lab-day-option"><input type="checkbox" name="openingDays" value="0"><span>Sunday</span></label>
+            </fieldset>
+            <div class="lab-settings-time-grid">
+              <label for="labSettingsOpeningTime">Opening time<input id="labSettingsOpeningTime" name="openingTime" type="time"></label>
+              <label for="labSettingsClosingTime">Closing time<input id="labSettingsClosingTime" name="closingTime" type="time"></label>
+            </div>
+            <div class="lab-settings-fields">
+              <label for="labSettingsAreas">Service areas<textarea id="labSettingsAreas" name="serviceAreas" rows="3" maxlength="500" placeholder="Add service areas"></textarea></label>
+              <label for="labSettingsBranch">Branch (fixed)<input id="labSettingsBranch" name="branch" type="text" value="Branch assignment pending setup" readonly></label>
+            </div>
+            <fieldset class="lab-notification-preferences">
+              <legend>Notification preferences</legend>
+              <label><input type="checkbox" name="newOrderAlerts"><span>New order alerts</span></label>
+              <label><input type="checkbox" name="resultReviewAlerts"><span>Results verification alerts</span></label>
+            </fieldset>
+            <div class="lab-settings-actions">
+              <button class="lab-primary-button" type="button" disabled><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save settings</button>
+              <p id="labSettingsFeedback" role="status" aria-live="polite">Backend not connected. Settings cannot be saved yet.</p>
+            </div>
+          </form>
+        </section>
       </section>
 
       <section class="lab-page" data-page="help-support" data-title="Help &amp; Support" hidden>
-        <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPORT CENTRE</p><h1>Help &amp; Support</h1><p>Find help for the diagnostics workspace or contact Mistikal Group.</p></div><span class="lab-sample-badge">Preview</span></div>
+        <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPORT CENTRE</p><h1>Help &amp; Support</h1><p>Contact Mistikal Group for workspace assistance.</p></div></div>
         <div class="lab-help-grid">
-          <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-headset" aria-hidden="true"></i></span><h2>Contact support</h2><p>Our team can help direct your business enquiry.</p><a class="lab-primary-link" href="contact.html">Contact Mistikal Group <i class="fas fa-arrow-right" aria-hidden="true"></i></a><p class="lab-support-phone">+233 594 381 777</p></section>
-          <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>About this preview</h2><p>This diagnostics workspace is a visual sample. It is not connected to patient records or laboratory services.</p><a class="lab-primary-link" href="business/index.html">Back to business portals <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
+          <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-headset" aria-hidden="true"></i></span><h2>Contact support</h2><p>Our team can help with diagnostics workspace setup.</p><a class="lab-primary-link" href="contact.html">Contact Mistikal Group <i class="fas fa-arrow-right" aria-hidden="true"></i></a><p class="lab-support-phone">+233 594 381 777</p></section>
+          <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>Live workspace setup</h2><p>This dashboard will display operational records after the Supabase project, migrations, Edge Functions, and staff roles are deployed.</p><a class="lab-primary-link" href="diagnostics.html">Open Diagnostics service page <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
         </div>
-        <section class="lab-card lab-screen-card lab-faq"><div class="lab-card-heading"><div><h2>Common questions</h2><p>Preview workspace information</p></div></div><details><summary>Are these patient and order details real?</summary><p>No. All names, identifiers, times, counts, and activity shown here are example data.</p></details><details><summary>Can I update or save information?</summary><p>No. This preview is not connected to accounts or laboratory systems, and changes are not saved.</p></details><details><summary>How do I reach the business team?</summary><p>Use the Contact Mistikal Group link above to open the contact page.</p></details></section>
       </section>
     </main>
   </div>
-  <div class="lab-toast" id="labToast" role="status" aria-live="polite" hidden></div>
+
   <script>
     (function () {
       const date = document.getElementById('todayDate');
       const time = document.getElementById('currentTime');
-      const greeting = document.getElementById('labGreeting');
+
       function updateClock() {
         const now = new Date();
-        const hour = now.getHours();
-        const greetingText = hour < 12
-          ? 'Good morning'
-          : hour < 17
-            ? 'Good afternoon'
-            : 'Good evening';
-        greeting.textContent = greetingText + ', Dr. Mensah!';
         date.textContent = new Intl.DateTimeFormat('en', {
           weekday: 'short',
           month: 'short',
@@ -396,11 +463,20 @@
           minute: '2-digit'
         }).format(now);
       }
+
       updateClock();
       window.setInterval(updateClock, 60000);
 
       const pages = Array.from(document.querySelectorAll('.lab-page'));
       const navigationLinks = Array.from(document.querySelectorAll('.lab-side-nav a'));
+      const resultsPages = [
+        'results-management',
+        'enter-laboratory-results',
+        'pending-verification',
+        'authorized-results',
+        'upload-partner-results',
+        'released-reports'
+      ];
 
       function showPage() {
         const route = window.location.hash.slice(1) || 'dashboard';
@@ -416,7 +492,9 @@
         });
         navigationLinks.forEach(function (link) {
           const isActive = link.hash.slice(1) === activePage.dataset.page;
-          link.classList.toggle('is-current', isActive);
+          const isResultsParent = link.classList.contains('results-nav-parent') &&
+            resultsPages.indexOf(activePage.dataset.page) !== -1;
+          link.classList.toggle('is-current', isActive || isResultsParent);
           if (isActive) link.setAttribute('aria-current', 'page');
           else link.removeAttribute('aria-current');
         });
@@ -427,25 +505,20 @@
       window.addEventListener('hashchange', showPage);
       showPage();
 
-      document.querySelectorAll('[data-table-search]').forEach(function (input) {
-        input.addEventListener('input', function () {
-          const table = document.getElementById(input.dataset.tableSearch);
-          const rows = Array.from(table.tBodies[0].rows);
-          const query = input.value.trim().toLowerCase();
-          let visibleRows = 0;
-
-          rows.forEach(function (row) {
-            const matches = row.textContent.toLowerCase().includes(query);
-            row.hidden = !matches;
-            if (matches) visibleRows += 1;
+      document.querySelectorAll('[data-result-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('[data-result-tab]').forEach(function (item) {
+            const isSelected = item === tab;
+            item.setAttribute('aria-selected', String(isSelected));
+            item.classList.toggle('is-current', isSelected);
           });
-
-          const emptyState = table.closest('.lab-screen-card').querySelector('.lab-table-empty');
-          emptyState.hidden = visibleRows > 0;
+          document.querySelectorAll('[data-result-panel]').forEach(function (panel) {
+            panel.hidden = panel.dataset.resultPanel !== tab.dataset.resultTab;
+          });
         });
       });
     }());
   </script>
-  <script src="provider-diagnostics.js"></script>
+  <script src="provider-diagnostics.js?v=5"></script>
 </body>
 </html>
