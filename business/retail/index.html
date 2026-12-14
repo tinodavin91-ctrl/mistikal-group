@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mistikal Retail business dashboard preview.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <title>Retail Dashboard | MISTIKAL Retail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../../dev-switch.css" data-dev-switch>
+  <link rel="stylesheet" href="../back-button.css" data-business-back>
+  <link rel="stylesheet" href="../business-sidebar.css">
+  <link rel="stylesheet" href="retail.css">
+  <script src="../../back-button.js" defer data-business-back></script>
+  <script src="../business-sidebar.js" defer></script>
+</head>
+<body class="retail-dashboard-page">
+  <div class="retail-dashboard">
+    <aside class="retail-sidebar" id="retailSidebar" data-business-drawer aria-label="Retail business navigation">
+      <a class="retail-brand" href="../../index.html" aria-label="Mistikal Retail business portal">
+        <span class="retail-brand-globe" aria-hidden="true"><i class="fa-solid fa-earth-africa"></i></span>
+        <strong>MISTIKAL RETAIL</strong>
+        <small>BUSINESS PORTAL</small>
+      </a>
+      <button class="business-sidebar-close" type="button" data-business-drawer-close>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i> Close menu
+      </button>
+      <nav class="retail-sidebar-nav" aria-label="Retail sections">
+        <button class="retail-nav-item is-active" type="button" data-view="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
+        <button class="retail-nav-item" type="button" data-view="pos"><i class="fa-solid fa-cash-register"></i><span>Point of Sale</span></button>
+        <button class="retail-nav-item" type="button" data-view="store"><i class="fa-solid fa-cart-shopping"></i><span>Online Store</span></button>
+        <button class="retail-nav-item" type="button" data-view="products"><i class="fa-solid fa-box-open"></i><span>Product Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="inventory"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory &amp; Stock</span></button>
+        <button class="retail-nav-item" type="button" data-view="orders"><i class="fa-solid fa-bag-shopping"></i><span>Order Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="customers"><i class="fa-solid fa-users"></i><span>Customer Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="suppliers"><i class="fa-solid fa-truck-field"></i><span>Supplier Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="staff"><i class="fa-solid fa-user-gear"></i><span>Staff Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="branches"><i class="fa-solid fa-store"></i><span>Branch Management</span></button>
+        <button class="retail-nav-item" type="button" data-view="finance"><i class="fa-solid fa-file-invoice-dollar"></i><span>Finance &amp; Payments</span></button>
+        <button class="retail-nav-item" type="button" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span>Reports &amp; Analytics</span></button>
+        <button class="retail-nav-item" type="button" data-view="promotions"><i class="fa-solid fa-gift"></i><span>Promotions &amp; Loyalty</span></button>
+        <button class="retail-nav-item" type="button" data-view="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+      </nav>
+    </aside>
+
+    <button class="business-mobile-nav-backdrop" type="button" data-business-drawer-backdrop aria-label="Close navigation" hidden></button>
+
+    <main class="retail-main">
+      <header class="retail-topbar">
+        <div class="retail-mobile-wrap">
+          <div class="business-mobile-nav-row">
+            <button class="business-mobile-menu-button" type="button" data-business-drawer-toggle aria-controls="retailSidebar" aria-expanded="false">
+              <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+            </button>
+          </div>
+          <label class="retail-branch-select">
+            <i class="fa-solid fa-store" aria-hidden="true"></i>
+            <span class="sr-only">Branch</span>
+            <select aria-label="Branch"><option value="">Select branch</option></select>
+          </label>
+        </div>
+        <div class="retail-topbar-tools">
+          <span class="retail-date" id="retailDate"></span>
+          <span class="retail-time" id="retailTime"></span>
+          <button class="retail-icon-button" type="button" aria-label="Notifications"><i class="fa-regular fa-bell"></i></button>
+          <button class="retail-user-button" type="button" aria-label="Account menu"><span>—</span><i class="fa-solid fa-chevron-down"></i></button>
+        </div>
+      </header>
+
+      <div class="retail-preview-note">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Retail dashboard preview — live business data is not connected yet.</span>
+      </div>
+
+      <div class="retail-content" id="retailViewContent">
+        <header class="retail-page-heading">
+          <div>
+            <p>Retail management</p>
+            <h1>Dashboard</h1>
+          </div>
+          <button class="retail-primary-button" type="button" id="newSaleButton"><i class="fa-solid fa-plus" aria-hidden="true"></i> New sale</button>
+        </header>
+
+        <section class="retail-stat-grid" aria-label="Retail summary">
+          <article class="retail-stat-card"><span class="retail-stat-icon"><i class="fa-solid fa-sack-dollar"></i></span><div><p>Total sales</p><strong>—</strong><small>Not available</small></div></article>
+          <article class="retail-stat-card"><span class="retail-stat-icon"><i class="fa-solid fa-bag-shopping"></i></span><div><p>Total orders</p><strong>—</strong><small>Not available</small></div></article>
+          <article class="retail-stat-card"><span class="retail-stat-icon"><i class="fa-solid fa-box-open"></i></span><div><p>Products</p><strong>—</strong><small>Not available</small></div></article>
+          <article class="retail-stat-card"><span class="retail-stat-icon"><i class="fa-solid fa-users"></i></span><div><p>Customers</p><strong>—</strong><small>Not available</small></div></article>
+        </section>
+
+        <section class="retail-dashboard-grid">
+          <article class="retail-panel retail-sales-panel">
+            <header class="retail-panel-heading">
+              <div><p>Performance</p><h2>Sales overview</h2></div>
+              <div class="retail-period-tabs" aria-label="Chart period">
+                <button type="button" class="is-active">7 days</button><button type="button">30 days</button><button type="button">3 months</button><button type="button">1 year</button>
+              </div>
+            </header>
+            <div class="retail-chart-empty">
+              <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+              <strong>Sales chart</strong>
+              <span>Connect the sales data source to display results.</span>
+            </div>
+          </article>
+
+          <article class="retail-panel retail-pos-panel">
+            <header class="retail-panel-heading">
+              <div><p>In-store sales</p><h2>Point of sale</h2></div>
+              <span class="retail-status"><i></i> Not connected</span>
+            </header>
+            <div class="retail-pos-layout">
+              <div class="retail-pos-products">
+                <label class="retail-search">
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <input type="search" placeholder="Search or scan product" aria-label="Search or scan product" disabled>
+                </label>
+                <div class="retail-empty-products">No products available</div>
+              </div>
+              <aside class="retail-pos-cart" aria-label="Current sale">
+                <h3>Current sale</h3>
+                <div class="retail-cart-empty"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span>No items added</span></div>
+                <dl><div><dt>Subtotal</dt><dd>—</dd></div><div><dt>Discount</dt><dd>—</dd></div><div class="retail-cart-total"><dt>Total</dt><dd>—</dd></div></dl>
+                <button type="button" class="retail-secondary-button" disabled>Complete sale</button>
+              </aside>
+            </div>
+          </article>
+
+          <article class="retail-panel retail-recent-orders">
+            <header class="retail-panel-heading"><div><p>Transactions</p><h2>Recent orders</h2></div><button type="button" class="retail-text-button">View all</button></header>
+            <div class="retail-table-empty"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>No recent orders</span></div>
+          </article>
+
+          <article class="retail-panel retail-inventory">
+            <header class="retail-panel-heading"><div><p>Stock</p><h2>Inventory alerts</h2></div><button type="button" class="retail-text-button">View all</button></header>
+            <div class="retail-table-empty"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>No inventory alerts</span></div>
+          </article>
+
+          <article class="retail-panel retail-customers">
+            <header class="retail-panel-heading"><div><p>Relationships</p><h2>Recent customers</h2></div><button type="button" class="retail-text-button">View all</button></header>
+            <div class="retail-table-empty"><i class="fa-solid fa-user-group" aria-hidden="true"></i><span>No customer activity</span></div>
+          </article>
+
+          <article class="retail-panel retail-quick-actions">
+            <header class="retail-panel-heading"><div><p>Shortcuts</p><h2>Quick actions</h2></div></header>
+            <div class="retail-action-grid">
+              <button type="button" data-action="Add product"><i class="fa-solid fa-box-open"></i><span>Add product</span></button>
+              <button type="button" data-action="View reports"><i class="fa-solid fa-chart-column"></i><span>View reports</span></button>
+              <button type="button" data-action="Manage customers"><i class="fa-solid fa-users"></i><span>Manage customers</span></button>
+              <button type="button" data-action="Restock inventory"><i class="fa-solid fa-boxes-stacked"></i><span>Restock inventory</span></button>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="retail-toast" id="retailToast" role="status" aria-live="polite" hidden></div>
+  <script src="retail.js?v=20261214-2"></script>
+  <script src="../../dev-switch.js" defer data-dev-switch></script>
+</body>
+</html>
