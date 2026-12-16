@@ -1,0 +1,559 @@
+body.mistikal-retail-store {
+  min-height: 100vh;
+  background: #f5f8fc;
+  color: #0a2746;
+}
+
+.mistikal-retail-store .header-container {
+  gap: 18px;
+}
+
+.mistikal-retail-cart-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 22px;
+  background: #0b2c59;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mistikal-retail-cart-button:hover {
+  background: #17588c;
+  transform: translateY(-1px);
+}
+
+.mistikal-retail-cart-button span {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #e29b2d;
+  color: #071e3d;
+  font-size: 11px;
+}
+
+.mistikal-retail-cart-button:focus-visible,
+.mistikal-retail-category:focus-visible,
+.mistikal-retail-add:focus-visible,
+.mistikal-retail-reset:focus-visible,
+.mistikal-retail-sort select:focus-visible,
+.mistikal-retail-shortcuts a:focus-visible,
+.mistikal-retail-search button:focus-visible,
+.mistikal-retail-search input:focus-visible {
+  outline: 3px solid #e29b2d;
+  outline-offset: 3px;
+}
+
+.mistikal-retail-main {
+  overflow: hidden;
+}
+
+.mistikal-retail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  align-items: center;
+  gap: 50px;
+  padding: 70px max(28px, calc((100% - 1220px) / 2)) 76px;
+  background: radial-gradient(circle at 82% 18%, rgba(226, 155, 45, 0.28), transparent 32%), linear-gradient(135deg, #071e3d 0%, #0b2c59 58%, #17588c 100%);
+  color: #fff;
+}
+
+.mistikal-retail-eyebrow {
+  margin: 0 0 16px;
+  color: #e8b962;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.mistikal-retail-hero h1 {
+  max-width: 660px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(34px, 4.2vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -1px;
+}
+
+.mistikal-retail-hero-intro {
+  max-width: 610px;
+  margin: 20px 0 26px;
+  color: #d5e4f5;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.mistikal-retail-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 580px);
+  min-height: 58px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mistikal-retail-search i {
+  color: #f1c476;
+}
+
+.mistikal-retail-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.mistikal-retail-search input::placeholder {
+  color: #c2d4e8;
+}
+
+.mistikal-retail-search button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 22px;
+  background: #e29b2d;
+  color: #071e3d;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.mistikal-retail-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistikal-retail-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dce9f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mistikal-retail-promises i {
+  color: #7fd1ad;
+}
+
+.mistikal-retail-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  text-align: center;
+}
+
+.mistikal-retail-hero-ring {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border: 1px dashed rgba(232, 185, 98, 0.65);
+  border-radius: 50%;
+}
+
+.mistikal-retail-hero-art > i {
+  color: #f1c476;
+  font-size: 92px;
+}
+
+.mistikal-retail-hero-art > span {
+  position: absolute;
+  bottom: 28px;
+  color: #e5f0fb;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+}
+
+.mistikal-retail-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1220px;
+  margin: -30px auto 0;
+  padding: 0 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.mistikal-retail-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 18px;
+  border: 1px solid #e0e9f3;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(11, 44, 89, 0.09);
+  color: #0b2c59;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mistikal-retail-shortcuts a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(11, 44, 89, 0.15);
+}
+
+.mistikal-retail-shortcuts i {
+  color: #17588c;
+  font-size: 20px;
+}
+
+.mistikal-retail-content {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 70px 28px 90px;
+}
+
+.mistikal-retail-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.mistikal-retail-section-head h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 30px;
+  color: #0b2c59;
+}
+
+.mistikal-retail-section-head p {
+  margin: 6px 0 0;
+  color: #5a7496;
+  font-size: 13px;
+}
+
+.mistikal-retail-reset {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid #b9c9d8;
+  border-radius: 20px;
+  background: #fff;
+  color: #0b2c59;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mistikal-retail-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 54px;
+}
+
+.mistikal-retail-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #d7e2ee;
+  border-radius: 22px;
+  background: #fff;
+  color: #164178;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mistikal-retail-category:hover,
+.mistikal-retail-category.is-selected {
+  border-color: #0b2c59;
+  background: #0b2c59;
+  color: #fff;
+}
+
+.mistikal-retail-products-head {
+  align-items: center;
+  padding-top: 34px;
+  border-top: 1px solid #e2eaf4;
+}
+
+.mistikal-retail-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #5a7496;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mistikal-retail-sort select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #c8d6e3;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b2c59;
+  font: inherit;
+  font-size: 12px;
+}
+
+.mistikal-retail-results {
+  min-height: 1.4em;
+  margin: 0 0 14px;
+  color: #164178;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mistikal-retail-products {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mistikal-retail-product {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e0e9f3;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(11, 44, 89, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mistikal-retail-product:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(11, 44, 89, 0.13);
+}
+
+.mistikal-retail-product-art {
+  display: grid;
+  place-items: center;
+  height: 150px;
+  background: linear-gradient(145deg, #eef5fc, #dce9f6);
+  color: #17588c;
+}
+
+.mistikal-retail-product-art i {
+  font-size: 54px;
+}
+
+.mistikal-retail-product:nth-child(3n + 2) .mistikal-retail-product-art {
+  background: linear-gradient(145deg, #fdf5e6, #f3e3c4);
+  color: #a66a15;
+}
+
+.mistikal-retail-product:nth-child(3n + 3) .mistikal-retail-product-art {
+  background: linear-gradient(145deg, #e9f6f0, #cfe9dd);
+  color: #226b4e;
+}
+
+.mistikal-retail-product-info {
+  flex: 1 1 auto;
+  padding: 18px 18px 8px;
+}
+
+.mistikal-retail-product-info p:first-child {
+  margin: 0 0 8px;
+  color: #5a7496;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mistikal-retail-product-info h3 {
+  margin: 0;
+  color: #0b2c59;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.mistikal-retail-product-info p:nth-of-type(2) {
+  margin: 5px 0 12px;
+  color: #60748a;
+  font-size: 12px;
+}
+
+.mistikal-retail-product-info strong {
+  color: #0b2c59;
+  font-size: 15px;
+}
+
+.mistikal-retail-add {
+  min-height: 44px;
+  margin: 10px 18px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #0b2c59;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mistikal-retail-add:hover {
+  background: #17588c;
+}
+
+.mistikal-retail-empty {
+  margin: 20px 0;
+  padding: 22px;
+  border: 1px dashed #bdcede;
+  border-radius: 12px;
+  background: #fff;
+  color: #5a7496;
+  text-align: center;
+}
+
+.mistikal-retail-note {
+  margin: 28px 0 0;
+  color: #5a7496;
+  font-size: 12px;
+}
+
+.mistikal-retail-note i {
+  margin-right: 7px;
+  color: #17588c;
+}
+
+.mistikal-retail-order-dialog ul {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0 0 14px;
+  padding-left: 20px;
+  color: #334c64;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mistikal-retail-order-dialog > p,
+.mistikal-retail-order-dialog section p {
+  margin-bottom: 14px;
+  color: #334c64;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.mistikal-retail-order-dialog h3 {
+  margin: 0 0 8px;
+  color: #0b2f52;
+  font-size: 15px;
+}
+
+.mistikal-retail-order-dialog #retailOrderStatus {
+  min-height: 1.4em;
+  color: #8f1d1d;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .mistikal-retail-hero {
+    gap: 30px;
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .mistikal-retail-shortcuts,
+  .mistikal-retail-content {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .mistikal-retail-products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .mistikal-retail-hero {
+    grid-template-columns: 1fr;
+    padding-top: 48px;
+    padding-bottom: 60px;
+  }
+
+  .mistikal-retail-hero-art {
+    display: none;
+  }
+
+  .mistikal-retail-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+    padding-top: 20px;
+  }
+
+  .mistikal-retail-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .mistikal-retail-hero {
+    padding: 40px 18px 48px;
+  }
+
+  .mistikal-retail-hero h1 {
+    font-size: 32px;
+  }
+
+  .mistikal-retail-search {
+    min-height: 52px;
+    padding-left: 14px;
+  }
+
+  .mistikal-retail-search button {
+    padding: 0 16px;
+  }
+
+  .mistikal-retail-shortcuts,
+  .mistikal-retail-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .mistikal-retail-shortcuts {
+    grid-template-columns: 1fr;
+  }
+
+  .mistikal-retail-section-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mistikal-retail-products {
+    grid-template-columns: 1fr;
+  }
+
+  .mistikal-retail-cart-button {
+    padding: 0 12px;
+  }
+}

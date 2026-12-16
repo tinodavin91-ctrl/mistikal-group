@@ -3,34 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Modern consumer retail experiences and curated lifestyle solutions from Mistikal Retail.">
+  <meta name="description" content="Shop curated lifestyle products, everyday essentials and gifts from Mistikal Retail across Ghana.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <title>Mistikal Retail | Coming Soon</title>
+  <title>Mistikal Retail | Shop Everyday Essentials</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
+  <link rel="stylesheet" href="delivery.css">
+  <link rel="stylesheet" href="retail-store.css">
   <script src="back-button.js" defer></script>
   <link rel="stylesheet" href="dev-switch.css" data-dev-switch>
   <script src="dev-switch.js" defer data-dev-switch></script>
 </head>
-<body class="pillar-placeholder-page">
+<body class="mistikal-retail-store">
   <header class="site-header">
     <div class="header-container">
       <a href="home.html" class="brand-logo">
         <img class="header-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
       </a>
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
-        <i class="fas fa-bars"></i>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="mainNav" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
       </button>
-      <nav class="main-nav" id="mainNav">
+      <nav class="main-nav" id="mainNav" aria-label="Site and retail navigation">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About Us</a>
-        <a href="home.html#quick-links" class="nav-link">Media</a>
+        <a href="#shop-categories" class="nav-link">Shop</a>
+        <a href="#retailDeliveryShortcut" class="nav-link" data-delivery-open>Delivery</a>
         <a href="contact.html" class="btn-contact">Contact Us</a>
       </nav>
+      <button class="mistikal-retail-cart-button" id="openCart" type="button" data-mistikal-cart-open>
+        <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+        <span data-mistikal-cart-count aria-hidden="true">0</span>
+      </button>
     </div>
   </header>
 
@@ -38,18 +46,67 @@
     <a class="page-back-button" href="home.html" data-history-back><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
   </div>
 
-  <main class="pillar-placeholder-main">
-    <!-- Real content for this pillar will be added later. -->
-    <section class="pillar-placeholder-content" aria-labelledby="pillarTitle">
-      <div class="pillar-placeholder-icon" aria-hidden="true"><i class="fas fa-shopping-cart"></i></div>
-      <p class="pillar-placeholder-kicker">MISTIKAL GROUP</p>
-      <h1 id="pillarTitle">Mistikal Retail</h1>
-      <p class="pillar-placeholder-description">Modern consumer retail experiences and curated lifestyle solutions.</p>
-      <p class="pillar-placeholder-status">Coming soon</p>
-      <div class="pillar-placeholder-actions">
-        <a class="btn-pill" href="home.html">Back to Home</a>
-        <a class="btn-contact" href="contact.html">Contact Us</a>
+  <main class="mistikal-retail-main">
+    <section class="mistikal-retail-hero" aria-labelledby="retailHeroTitle">
+      <div class="mistikal-retail-hero-copy">
+        <p class="mistikal-retail-eyebrow">MISTIKAL RETAIL</p>
+        <h1 id="retailHeroTitle">Everyday essentials, thoughtfully curated.</h1>
+        <p class="mistikal-retail-hero-intro">Discover home goods, kitchenware, personal care and practical gifts. Build your basket, add delivery details and send an order request to our team.</p>
+        <form class="mistikal-retail-search" id="retailSearchForm" role="search">
+          <label class="sr-only" for="retailSearch">Search retail products</label>
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="retailSearch" type="search" placeholder="Search products, brands or categories..." autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <ul class="mistikal-retail-promises" aria-label="Retail commitments">
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Curated selection</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Clear prices in GHS</li>
+          <li><i class="fas fa-circle-check" aria-hidden="true"></i> Local support</li>
+        </ul>
       </div>
+      <div class="mistikal-retail-hero-art" aria-hidden="true">
+        <div class="mistikal-retail-hero-ring"></div>
+        <i class="fas fa-bag-shopping"></i>
+        <span>Find it. Basket it. Request it.</span>
+      </div>
+    </section>
+
+    <nav class="mistikal-retail-shortcuts" aria-label="Quick retail actions">
+      <a href="#shop-categories"><i class="fas fa-grid-2" aria-hidden="true"></i><span>Shop Categories</span></a>
+      <a href="#retailDeliveryShortcut" id="retailDeliveryShortcut" data-delivery-open><i class="fas fa-truck" aria-hidden="true"></i><span>Delivery Details</span></a>
+      <a href="#openCart" data-mistikal-cart-open><i class="fas fa-cart-shopping" aria-hidden="true"></i><span>Review Basket</span></a>
+      <a href="contact.html#corporate-contact"><i class="fas fa-headset" aria-hidden="true"></i><span>Get Support</span></a>
+    </nav>
+
+    <section class="mistikal-retail-content" id="shop-categories" aria-labelledby="retailCategoriesTitle">
+      <div class="mistikal-retail-section-head">
+        <div>
+          <h2 id="retailCategoriesTitle">Shop by Category</h2>
+          <p>Browse a selection of Mistikal Retail favourites</p>
+        </div>
+        <button class="mistikal-retail-reset" id="resetRetailFilters" type="button" hidden>Show all products</button>
+      </div>
+      <div class="mistikal-retail-categories" id="retailCategories" aria-label="Product categories"></div>
+
+      <div class="mistikal-retail-section-head mistikal-retail-products-head" id="retailProducts">
+        <div>
+          <h2>Popular Products</h2>
+          <p class="mistikal-retail-catalogue-note">Illustrative catalogue and prices. Our team confirms availability and final pricing before fulfilment.</p>
+        </div>
+        <label class="mistikal-retail-sort" for="retailSort">Sort
+          <select id="retailSort">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="mistikal-retail-results" id="retailResults" role="status" aria-live="polite"></p>
+      <div class="mistikal-retail-products" id="retailProductGrid"></div>
+      <p class="mistikal-retail-empty" id="retailEmptyState" hidden>No products match your search. Try another term or reset the filters.</p>
+      <p class="mistikal-retail-note"><i class="fas fa-circle-info" aria-hidden="true"></i> This is an enquiry basket. Nothing is sent until order requests are switched on.</p>
     </section>
   </main>
 
@@ -60,19 +117,291 @@
     <p>Building Excellence. Creating Legacies.</p>
   </footer>
 
+  <template id="retailCartExtra">
+    <div data-delivery-summary></div>
+    <button id="requestItems" class="store-request-button" data-cart-request type="button" disabled>Place Order Request</button>
+    <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+  </template>
+
+  <div class="store-cart-overlay retail-order-overlay mistikal-retail-order-overlay" id="retailOrderOverlay" hidden>
+    <section class="store-cart-panel retail-order-dialog mistikal-retail-order-dialog" role="dialog" aria-modal="true" aria-labelledby="retailOrderTitle" tabindex="-1">
+      <h2 id="retailOrderTitle">Order Summary</h2>
+      <h3>Items</h3>
+      <ul id="retailOrderItems" aria-label="Order items"></ul>
+      <p id="retailOrderTotal"></p>
+      <section aria-labelledby="retailOrderDeliveryTitle">
+        <h3 id="retailOrderDeliveryTitle">Delivery details</h3>
+        <p id="retailOrderDelivery"></p>
+      </section>
+      <p id="retailOrderStatus" role="status" aria-live="polite"></p>
+      <div class="retail-dialog-actions">
+        <button id="submitRetailOrder" type="button">Submit Order Request</button>
+        <button id="backToRetailBasket" type="button">Back to basket</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="cart.js"></script>
+  <script src="delivery.js"></script>
   <script>
     (function () {
-      const mobileBtn = document.getElementById('mobileMenuBtn');
+      const CATEGORIES = [
+        'Home & Living',
+        'Kitchen & Dining',
+        'Personal Care',
+        'Fashion & Accessories',
+        'Electronics',
+        'Stationery'
+      ];
+      const PRODUCTS = [
+        { id: 'ceramic-mug-set', name: 'Ceramic Mug Set', variant: 'Set of 4', category: 'Kitchen & Dining', price: 95, icon: 'fa-mug-saucer', keywords: 'coffee tea cups kitchen dining' },
+        { id: 'woven-throw', name: 'Woven Throw Blanket', variant: '150 × 200 cm', category: 'Home & Living', price: 180, icon: 'fa-blanket', keywords: 'blanket sofa living room bedding' },
+        { id: 'scented-candle', name: 'Scented Candle', variant: '180g', category: 'Home & Living', price: 75, icon: 'fa-fire-flame-curved', keywords: 'fragrance home ambience candle' },
+        { id: 'stainless-water-bottle', name: 'Stainless Water Bottle', variant: '750ml', category: 'Kitchen & Dining', price: 85, icon: 'fa-bottle-droplet', keywords: ' reusable flask drink travel' },
+        { id: 'hand-cream', name: 'Hand Cream', variant: '100ml', category: 'Personal Care', price: 48, icon: 'fa-hand', keywords: 'skincare moisturiser personal care' },
+        { id: 'bath-soap-set', name: 'Bath Soap Set', variant: '3 bars', category: 'Personal Care', price: 42, icon: 'fa-bath', keywords: 'soap bathing personal care' },
+        { id: 'canvas-tote', name: 'Canvas Tote Bag', variant: 'Large', category: 'Fashion & Accessories', price: 70, icon: 'fa-bag-shopping', keywords: 'bag shopping accessories fashion' },
+        { id: 'wrist-watch', name: 'Classic Wristwatch', variant: 'Unisex', category: 'Fashion & Accessories', price: 260, icon: 'fa-clock', keywords: 'watch timepiece accessories fashion' },
+        { id: 'wireless-earbuds', name: 'Wireless Earbuds', variant: 'Standard', category: 'Electronics', price: 320, icon: 'fa-headphones', keywords: 'audio headphones music electronics' },
+        { id: 'desk-lamp', name: 'Rechargeable Desk Lamp', variant: 'LED', category: 'Electronics', price: 210, icon: 'fa-lightbulb', keywords: 'lighting study office electronics' },
+        { id: 'notebook-set', name: 'Notebook Set', variant: 'Pack of 3', category: 'Stationery', price: 55, icon: 'fa-book', keywords: 'notebooks writing office stationery' },
+        { id: 'pen-set', name: 'Ballpoint Pen Set', variant: 'Pack of 5', category: 'Stationery', price: 35, icon: 'fa-pen', keywords: 'pens writing office stationery' }
+      ];
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
       const mainNav = document.getElementById('mainNav');
-      mobileBtn.addEventListener('click', function () {
+      mobileMenuBtn.addEventListener('click', function () {
         const isOpen = mainNav.classList.toggle('open');
-        mobileBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
       });
       mainNav.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
           mainNav.classList.remove('open');
-          mobileBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
         });
+      });
+
+      const cart = window.MistikalCart.init({
+        storeName: 'mistikalRetail',
+        storageKey: 'mistikal_retail_store_cart',
+        title: 'Your Mistikal Retail Basket',
+        cartLabel: 'Mistikal Retail',
+        minimumQuantity: 1,
+        currency: 'GHS',
+        extraContent: document.getElementById('retailCartExtra')
+      });
+      const delivery = window.MistikalDelivery.init();
+      const cartOverlay = document.querySelector('.mistikal-cart-overlay');
+      const requestItems = document.getElementById('requestItems');
+      const orderOverlay = document.getElementById('retailOrderOverlay');
+      const orderDialog = document.querySelector('.mistikal-retail-order-dialog');
+      const orderItems = document.getElementById('retailOrderItems');
+      const orderTotal = document.getElementById('retailOrderTotal');
+      const orderDelivery = document.getElementById('retailOrderDelivery');
+      const orderStatus = document.getElementById('retailOrderStatus');
+
+      const categoryList = document.getElementById('retailCategories');
+      const searchInput = document.getElementById('retailSearch');
+      const searchForm = document.getElementById('retailSearchForm');
+      const sortSelect = document.getElementById('retailSort');
+      const resultsMessage = document.getElementById('retailResults');
+      const productGrid = document.getElementById('retailProductGrid');
+      const emptyState = document.getElementById('retailEmptyState');
+      const resetFilters = document.getElementById('resetRetailFilters');
+      let selectedCategory = '';
+
+      function formatPrice(value) {
+        return 'GHS ' + Number(value).toFixed(2);
+      }
+
+      function addText(parent, tag, text) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        parent.appendChild(element);
+        return element;
+      }
+
+      function renderCategories() {
+        categoryList.replaceChildren();
+        CATEGORIES.forEach(function (category) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'mistikal-retail-category';
+          button.dataset.category = category;
+          button.setAttribute('aria-pressed', 'false');
+          const icon = document.createElement('i');
+          icon.className = 'fas ' + (category === 'Electronics' ? 'fa-plug' : category === 'Stationery' ? 'fa-pencil' : category === 'Fashion & Accessories' ? 'fa-shirt' : category === 'Personal Care' ? 'fa-spa' : category === 'Kitchen & Dining' ? 'fa-utensils' : 'fa-house');
+          icon.setAttribute('aria-hidden', 'true');
+          button.append(icon, document.createTextNode(category));
+          categoryList.appendChild(button);
+        });
+      }
+
+      function renderProducts() {
+        const query = searchInput.value.trim().toLowerCase();
+        const sort = sortSelect.value;
+        const matches = PRODUCTS.map(function (product, index) {
+          return { product: product, index: index };
+        }).filter(function (entry) {
+          const product = entry.product;
+          const matchesCategory = !selectedCategory || product.category === selectedCategory;
+          const haystack = (product.name + ' ' + product.variant + ' ' + product.category + ' ' + product.keywords).toLowerCase();
+          return matchesCategory && (!query || haystack.includes(query));
+        });
+
+        matches.sort(function (a, b) {
+          if (sort === 'price-asc') return a.product.price - b.product.price;
+          if (sort === 'price-desc') return b.product.price - a.product.price;
+          if (sort === 'name') return a.product.name.localeCompare(b.product.name);
+          return a.index - b.index;
+        });
+
+        productGrid.replaceChildren();
+        matches.forEach(function (entry) {
+          const product = entry.product;
+          const card = document.createElement('article');
+          card.className = 'mistikal-retail-product';
+
+          const art = document.createElement('div');
+          art.className = 'mistikal-retail-product-art';
+          art.setAttribute('aria-hidden', 'true');
+          const artIcon = document.createElement('i');
+          artIcon.className = 'fas ' + product.icon;
+          art.appendChild(artIcon);
+
+          const info = document.createElement('div');
+          info.className = 'mistikal-retail-product-info';
+          addText(info, 'p', product.category);
+          addText(info, 'h3', product.name);
+          addText(info, 'p', product.variant);
+          addText(info, 'strong', formatPrice(product.price));
+
+          const addButton = document.createElement('button');
+          addButton.type = 'button';
+          addButton.className = 'mistikal-retail-add';
+          addButton.setAttribute('data-cart-add', '');
+          addButton.dataset.id = product.id;
+          addButton.dataset.name = product.name + ' (' + product.variant + ')';
+          addButton.dataset.price = String(product.price);
+          addButton.textContent = 'Add to Basket';
+
+          card.append(art, info, addButton);
+          productGrid.appendChild(card);
+        });
+
+        const isFiltered = Boolean(selectedCategory || query);
+        resultsMessage.textContent = isFiltered
+          ? matches.length + (matches.length === 1 ? ' product found.' : ' products found.')
+          : '';
+        emptyState.hidden = matches.length > 0;
+        resetFilters.hidden = !isFiltered;
+      }
+
+      function clearFilters() {
+        selectedCategory = '';
+        searchInput.value = '';
+        sortSelect.value = 'featured';
+        categoryList.querySelectorAll('button').forEach(function (button) {
+          button.classList.remove('is-selected');
+          button.setAttribute('aria-pressed', 'false');
+        });
+        renderProducts();
+      }
+
+      renderCategories();
+      renderProducts();
+
+      categoryList.addEventListener('click', function (event) {
+        const button = event.target.closest('button[data-category]');
+        if (!button) return;
+        selectedCategory = selectedCategory === button.dataset.category ? '' : button.dataset.category;
+        categoryList.querySelectorAll('button').forEach(function (entry) {
+          const isSelected = entry.dataset.category === selectedCategory;
+          entry.classList.toggle('is-selected', isSelected);
+          entry.setAttribute('aria-pressed', String(isSelected));
+        });
+        renderProducts();
+      });
+
+      searchInput.addEventListener('input', renderProducts);
+      searchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        renderProducts();
+      });
+      sortSelect.addEventListener('change', renderProducts);
+      resetFilters.addEventListener('click', clearFilters);
+
+      function focusFirstOrLast(dialog, event) {
+        const focusable = Array.from(dialog.querySelectorAll(
+          'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)'
+        ));
+        if (!focusable.length) return;
+        if (event.shiftKey && (document.activeElement === focusable[0] || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          focusable[focusable.length - 1].focus();
+        } else if (!event.shiftKey && (document.activeElement === focusable[focusable.length - 1] || !dialog.contains(document.activeElement))) {
+          event.preventDefault();
+          focusable[0].focus();
+        }
+      }
+
+      function openOrderSummary() {
+        const details = delivery.getDetails();
+        if (!details) return;
+        orderItems.replaceChildren();
+        cart.getItems().forEach(function (item) {
+          const row = document.createElement('li');
+          row.textContent = item.name + ' × ' + item.quantity + ' — ' + formatPrice(item.unitPrice * item.quantity);
+          orderItems.appendChild(row);
+        });
+        orderTotal.textContent = 'Basket total: ' + formatPrice(cart.getTotal());
+        orderDelivery.textContent = delivery.formatSummary(details);
+        orderStatus.textContent = '';
+        orderOverlay.hidden = false;
+        document.getElementById('submitRetailOrder').focus();
+      }
+
+      function closeOrderSummary() {
+        orderOverlay.hidden = true;
+        if (cartOverlay.hidden) cart.open(document.getElementById('openCart'));
+        else requestItems.focus();
+      }
+
+      requestItems.addEventListener('click', function () {
+        if (cart.getItems().length === 0) return;
+        if (!delivery.getDetails()) {
+          delivery.open(requestItems, 'Please save your delivery details before reviewing your order.');
+          return;
+        }
+        openOrderSummary();
+      });
+
+      document.getElementById('submitRetailOrder').addEventListener('click', function () {
+        if (cart.getItems().length === 0 || !delivery.getDetails()) {
+          orderStatus.textContent = 'Add items and delivery details before continuing.';
+          return;
+        }
+        orderStatus.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+      });
+
+      document.getElementById('backToRetailBasket').addEventListener('click', closeOrderSummary);
+      orderOverlay.addEventListener('click', function (event) {
+        if (event.target === orderOverlay) closeOrderSummary();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented) return;
+        if (event.key === 'Escape') {
+          if (!orderOverlay.hidden) {
+            event.preventDefault();
+            closeOrderSummary();
+            return;
+          }
+          mainNav.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (event.key === 'Tab' && !orderOverlay.hidden) focusFirstOrLast(orderDialog, event);
       });
     })();
   </script>

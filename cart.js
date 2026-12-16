@@ -3,7 +3,8 @@
 
   const storageKeys = {
     retail: 'mistikal_retail_cart',
-    wholesale: 'mistikal_wholesale_cart'
+    wholesale: 'mistikal_wholesale_cart',
+    mistikalRetail: 'mistikal_retail_store_cart'
   };
 
   function createCart(config) {
@@ -42,7 +43,7 @@
 
     const title = document.createElement('h2');
     title.id = 'mistikalCartTitle';
-    title.textContent = config.storeName === 'retail' ? 'Your Retail Cart' : 'Your Wholesale Cart';
+    title.textContent = config.title || (config.storeName === 'retail' ? 'Your Retail Cart' : 'Your Wholesale Cart');
 
     const emptyMessage = document.createElement('p');
     emptyMessage.className = 'mistikal-cart-empty';
@@ -118,7 +119,7 @@
         badge.setAttribute('aria-label', String(count) + (count === 1 ? ' item' : ' items'));
       });
       openButtons.forEach(function (button) {
-        button.setAttribute('aria-label', 'Open ' + config.storeName + ' cart, ' + count + (count === 1 ? ' item' : ' items'));
+        button.setAttribute('aria-label', 'Open ' + (config.cartLabel || config.storeName) + ' cart, ' + count + (count === 1 ? ' item' : ' items'));
       });
       requestButtons.forEach(function (button) {
         button.disabled = items.length === 0;
