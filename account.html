@@ -49,109 +49,68 @@
   <main class="account-main">
     <div id="configNotice" class="account-notice" role="alert" hidden></div>
 
-    <!-- Sign in / sign up / forgot password -->
-    <section id="authView" class="account-card account-auth" hidden>
-      <div class="account-tabs" role="tablist" aria-label="Account access">
-        <button type="button" class="account-tab is-active" id="signInTab" data-auth-tab="signin" role="tab" aria-selected="true" aria-controls="signInForm">Sign in</button>
-        <button type="button" class="account-tab" id="signUpTab" data-auth-tab="signup" role="tab" aria-selected="false" aria-controls="signUpForm">Create account</button>
+    <!-- Access options shown before the account dashboard -->
+    <section id="gateView" class="account-gate" hidden>
+      <div class="account-gate-intro">
+        <p class="account-eyebrow">CHOOSE AN OPTION</p>
+        <h2>How would you like to continue?</h2>
+        <p>Sign in to manage your account, create a new account if you are new here, or continue without an account to book tests, order medicines, or check your results.</p>
       </div>
 
-      <form id="signInForm" class="account-form" novalidate>
-        <h2>Welcome back</h2>
-        <p class="account-form-intro">Sign in with the email and password you used to create your account.</p>
+      <p class="account-message" id="gateMessage" role="status" aria-live="polite" hidden></p>
 
-        <div class="account-field">
-          <label for="signInEmail">Email address</label>
-          <input id="signInEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <div class="account-field">
-          <label for="signInPassword">Password</label>
-          <input id="signInPassword" name="password" type="password" autocomplete="current-password" required>
-        </div>
+      <div class="account-choice-grid">
+        <a class="account-choice-card account-choice-primary" href="login.html">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-right-to-bracket"></i></span>
+          <span class="account-choice-copy">
+            <strong>Sign in</strong>
+            <span>Already have an account? Open your dashboard, profile, and saved addresses.</span>
+          </span>
+          <i class="fas fa-arrow-right account-choice-arrow" aria-hidden="true"></i>
+        </a>
 
-        <p class="account-message" id="signInMessage" role="status" aria-live="polite" hidden></p>
+        <a class="account-choice-card" href="signup.html">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-user-plus"></i></span>
+          <span class="account-choice-copy">
+            <strong>Create an account</strong>
+            <span>New to Mistikal Group? Sign up with your email, name, and phone number.</span>
+          </span>
+          <i class="fas fa-arrow-right account-choice-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
 
-        <div class="account-form-actions">
-          <button type="submit" class="account-btn account-btn-primary">Sign in</button>
-          <button type="button" class="account-link-btn" id="showForgotBtn">Forgot password?</button>
-        </div>
-      </form>
+      <div class="account-gate-divider"><span>Or continue without an account</span></div>
 
-      <form id="signUpForm" class="account-form" hidden novalidate>
-        <h2>Create your account</h2>
-        <p class="account-form-intro">Create an account to save your profile and delivery addresses for future bookings and orders.</p>
-
-        <div class="account-field">
-          <label for="signUpName">Full name</label>
-          <input id="signUpName" name="full_name" type="text" autocomplete="name" maxlength="120" placeholder="e.g. Ama Mensah" required>
-        </div>
-        <div class="account-field">
-          <label for="signUpPhone">Phone number</label>
-          <input id="signUpPhone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+233 20 123 4567" required>
-        </div>
-        <div class="account-field">
-          <label for="signUpEmail">Email address</label>
-          <input id="signUpEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <div class="account-field-grid account-field-grid-two">
-          <div class="account-field">
-            <label for="signUpPassword">Password</label>
-            <input id="signUpPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
-          </div>
-          <div class="account-field">
-            <label for="signUpConfirm">Confirm password</label>
-            <input id="signUpConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
-          </div>
-        </div>
-
-        <p class="account-message" id="signUpMessage" role="status" aria-live="polite" hidden></p>
-
-        <div class="account-form-actions">
-          <button type="submit" class="account-btn account-btn-primary">Create account</button>
-          <button type="button" class="account-link-btn" id="backToSignInFromSignUpBtn">Already have an account? Sign in</button>
-        </div>
-        <p class="account-form-note">We use your email only for account access, confirmations, and password resets. Never share your password or verification emails with anyone.</p>
-      </form>
-
-      <form id="forgotForm" class="account-form" hidden novalidate>
-        <h2>Reset your password</h2>
-        <p class="account-form-intro">Enter the email address linked to your account and we will send you a password reset link.</p>
-
-        <div class="account-field">
-          <label for="forgotEmail">Email address</label>
-          <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-
-        <p class="account-message" id="forgotMessage" role="status" aria-live="polite" hidden></p>
-
-        <div class="account-form-actions">
-          <button type="submit" class="account-btn account-btn-primary">Send reset link</button>
-          <button type="button" class="account-link-btn" id="backToSignInBtn">Back to sign in</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Password recovery (arrives from the reset email link) -->
-    <section id="recoveryView" class="account-card account-auth" hidden>
-      <form id="recoveryForm" class="account-form" novalidate>
-        <h2>Choose a new password</h2>
-        <p class="account-form-intro">Enter a new password for your account. You will stay signed in after updating it.</p>
-
-        <div class="account-field">
-          <label for="recoveryPassword">New password</label>
-          <input id="recoveryPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
-        </div>
-        <div class="account-field">
-          <label for="recoveryConfirm">Confirm new password</label>
-          <input id="recoveryConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
-        </div>
-
-        <p class="account-message" id="recoveryMessage" role="status" aria-live="polite" hidden></p>
-
-        <div class="account-form-actions">
-          <button type="submit" class="account-btn account-btn-primary">Update password</button>
-        </div>
-      </form>
+      <div class="account-choice-grid account-choice-grid-guest">
+        <a class="account-choice-card account-choice-compact" href="diagnostics.html#patient-portal">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-file-medical"></i></span>
+          <span class="account-choice-copy">
+            <strong>Check a booking &amp; results</strong>
+            <span>Use your diagnostics booking code.</span>
+          </span>
+        </a>
+        <a class="account-choice-card account-choice-compact" href="retail-pharmacy.html">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-prescription-bottle-medical"></i></span>
+          <span class="account-choice-copy">
+            <strong>Pharmacy &amp; retail orders</strong>
+            <span>Order medicines and everyday essentials.</span>
+          </span>
+        </a>
+        <a class="account-choice-card account-choice-compact" href="prescription-pharmacy.html">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-file-prescription"></i></span>
+          <span class="account-choice-copy">
+            <strong>Upload a prescription</strong>
+            <span>Send a prescription for pharmacist review.</span>
+          </span>
+        </a>
+        <a class="account-choice-card account-choice-compact" href="wholesale.html">
+          <span class="account-choice-icon" aria-hidden="true"><i class="fas fa-boxes-stacked"></i></span>
+          <span class="account-choice-copy">
+            <strong>Wholesale orders</strong>
+            <span>Place bulk pharmacy and retail orders.</span>
+          </span>
+        </a>
+      </div>
     </section>
 
     <!-- Signed-in dashboard -->

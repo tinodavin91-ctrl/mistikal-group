@@ -17,9 +17,9 @@ const supabase = configured
 
 const UNCONFIGURED_MESSAGE = "Online accounts are not active yet. Please call +233 594 381 777.";
 
-function accountPageUrl() {
+function sitePageUrl(path) {
   try {
-    return new URL("account.html", window.location.href).href;
+    return new URL(path, window.location.href).href;
   } catch {
     return undefined;
   }
@@ -88,7 +88,7 @@ async function signUp({ email, password, fullName, phone } = {}) {
     email: String(email || "").trim(),
     password: String(password || ""),
     options: {
-      emailRedirectTo: accountPageUrl(),
+      emailRedirectTo: sitePageUrl("account.html"),
       data: metadata,
     },
   });
@@ -123,7 +123,7 @@ async function signOut() {
 async function resetPassword(email) {
   if (!supabase) return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
   const { data, error } = await supabase.auth.resetPasswordForEmail(String(email || "").trim(), {
-    redirectTo: accountPageUrl(),
+    redirectTo: sitePageUrl("login.html"),
   });
   if (error) {
     return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };

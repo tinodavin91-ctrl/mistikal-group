@@ -4,20 +4,9 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   configNotice: $("configNotice"),
-  authView: $("authView"),
-  recoveryView: $("recoveryView"),
+  gateView: $("gateView"),
+  gateMessage: $("gateMessage"),
   dashboardView: $("dashboardView"),
-  tabs: Array.from(document.querySelectorAll("[data-auth-tab]")),
-  signInForm: $("signInForm"),
-  signUpForm: $("signUpForm"),
-  forgotForm: $("forgotForm"),
-  signInMessage: $("signInMessage"),
-  signUpMessage: $("signUpMessage"),
-  forgotMessage: $("forgotMessage"),
-  recoveryForm: $("recoveryForm"),
-  recoveryMessage: $("recoveryMessage"),
-  recoveryPassword: $("recoveryPassword"),
-  recoveryConfirm: $("recoveryConfirm"),
   dashboardMessage: $("dashboardMessage"),
   dashboardGreeting: $("dashboardGreeting"),
   dashboardEmail: $("dashboardEmail"),
@@ -46,7 +35,6 @@ const els = {
   signOutBtn: $("signOutBtn"),
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
 const DIGITAL_ADDRESS_PATTERN = /^[A-Za-z0-9 -]{1,40}$/;
 
@@ -55,7 +43,6 @@ const state = {
   profile: null,
   addresses: [],
   editingAddressId: null,
-  recoveryMode: false,
 };
 
 function setMessage(element, text, kind = "") {
@@ -73,23 +60,8 @@ function setMessage(element, text, kind = "") {
 }
 
 function showView(view) {
-  els.authView.hidden = view !== "auth";
-  els.recoveryView.hidden = view !== "recovery";
+  els.gateView.hidden = view !== "gate";
   els.dashboardView.hidden = view !== "dashboard";
-}
-
-function setAuthMode(mode) {
-  const isForgot = mode === "forgot";
-  els.signInForm.hidden = mode !== "signin";
-  els.signUpForm.hidden = mode !== "signup";
-  els.forgotForm.hidden = !isForgot;
-  els.tabs.forEach((tab) => {
-    const tabMode = tab.dataset.authTab === "signup" ? "signup" : "signin";
-    const active = !isForgot && tabMode === mode;
-    tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-selected", String(active));
-  });
-  showView("auth");
 }
 
 function displayName() {
@@ -241,12 +213,24 @@ async function loadAccount() {
 
 async function enterDashboard(session) {
   state.session = session;
-  state.recoveryMode = false;
   showView("dashboard");
   renderDashboardHeader();
   renderProfileForm();
   renderAddresses();
   await loadAccount();
+}
+
+function showGate(message = "") {
+  state.session = null;
+  state.profile = null;
+  state.addresses = [];
+  closeAddressForm();
+  setMessage(els.dashboardMessage, "");
+  setMessage(els.profileMessage, "");
+  setMessage(els.addressMessage, "");
+  showView("gate");
+  setMessage(els.gateMessage, message, message ? "success" : "");
+  els.signOutBtn.disabled = false;
 }
 
 async function handleSetDefault(address) {
@@ -274,26 +258,6 @@ async function handleDeleteAddress(address) {
   setMessage(els.addressMessage, "Address deleted.", "success");
 }
 
-function showAuthSignedOut(message = "") {
-  state.session = null;
-  state.profile = null;
-  state.addresses = [];
-  state.recoveryMode = false;
-  closeAddressForm();
-  els.signInForm.reset();
-  els.signUpForm.reset();
-  els.forgotForm.reset();
-  setMessage(els.signInMessage, "");
-  setMessage(els.signUpMessage, "");
-  setMessage(els.forgotMessage, "");
-  setMessage(els.dashboardMessage, "");
-  setMessage(els.profileMessage, "");
-  setMessage(els.addressMessage, "");
-  setAuthMode("signin");
-  if (message) setMessage(els.signInMessage, message, "success");
-  els.signOutBtn.disabled = false;
-}
-
 function bindMobileMenu() {
   const toggle = $("mobileMenuBtn");
   const nav = $("mainNav");
@@ -310,206 +274,12 @@ function bindMobileMenu() {
   });
 }
 
-function bindAuthForms() {
-  els.tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      setAuthMode(tab.dataset.authTab === "signup" ? "signup" : "signin");
-    });
-  });
-
-  $("showForgotBtn").addEventListener("click", () => {
-    setAuthMode("forgot");
-    $("forgotEmail").value = $("signInEmail").value.trim();
-    $("forgotEmail").focus();
-  });
-
-  $("backToSignInBtn").addEventListener("click", () => {
-    setMessage(els.forgotMessage, "");
-    setAuthMode("signin");
-  });
-
-  $("backToSignInFromSignUpBtn").addEventListener("click", () => {
-    setMessage(els.signUpMessage, "");
-    setAuthMode("signin");
-  });
-
-  els.signInForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const email = $("signInEmail").value.trim();
-    const password = $("signInPassword").value;
-    if (!EMAIL_PATTERN.test(email)) {
-      setMessage(els.signInMessage, "Enter a valid email address.", "error");
-      return;
-    }
-    if (!password) {
-      setMessage(els.signInMessage, "Enter your password.", "error");
-      return;
-    }
-
-    const button = els.signInForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    setMessage(els.signInMessage, "Signing in…");
-    try {
-      const { data, error } = await accountApi.signIn(email, password);
-      if (error) {
-        setMessage(els.signInMessage, error.message, "error");
-        return;
-      }
-      els.signInForm.reset();
-      setMessage(els.signInMessage, "");
-      if (data.session) await enterDashboard(data.session);
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  els.signUpForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const fullName = $("signUpName").value.trim();
-    const phone = $("signUpPhone").value.trim();
-    const email = $("signUpEmail").value.trim();
-    const password = $("signUpPassword").value;
-    const confirm = $("signUpConfirm").value;
-
-    if (fullName.length < 2 || fullName.length > 120) {
-      setMessage(els.signUpMessage, "Enter your full name (2 to 120 characters).", "error");
-      return;
-    }
-    if (phone.length < 7 || phone.length > 24 || !PHONE_PATTERN.test(phone)) {
-      setMessage(els.signUpMessage, "Enter a valid phone number, for example +233 20 123 4567.", "error");
-      return;
-    }
-    if (!EMAIL_PATTERN.test(email)) {
-      setMessage(els.signUpMessage, "Enter a valid email address.", "error");
-      return;
-    }
-    if (password.length < 8) {
-      setMessage(els.signUpMessage, "Use a password with at least 8 characters.", "error");
-      return;
-    }
-    if (password !== confirm) {
-      setMessage(els.signUpMessage, "Passwords do not match.", "error");
-      return;
-    }
-
-    const button = els.signUpForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    setMessage(els.signUpMessage, "Creating your account…");
-    try {
-      const { data, error, needsEmailConfirmation } = await accountApi.signUp({
-        email,
-        password,
-        fullName,
-        phone,
-      });
-      if (error) {
-        setMessage(els.signUpMessage, error.message, "error");
-        return;
-      }
-
-      els.signUpForm.reset();
-
-      if (needsEmailConfirmation) {
-        setAuthMode("signin");
-        $("signInEmail").value = email;
-        setMessage(
-          els.signInMessage,
-          `Account created. Check ${email} for a confirmation link, then sign in.`,
-          "success",
-        );
-        return;
-      }
-
-      setMessage(els.signUpMessage, "");
-      const session = data.session;
-      state.session = session;
-      const save = await accountApi.updateProfile({ fullName, phone });
-      await enterDashboard(session);
-      if (save.error) {
-        setMessage(els.profileMessage, save.error.message, "error");
-      } else {
-        state.profile = save.data.profile;
-        renderDashboardHeader();
-        renderProfileForm();
-        setMessage(els.profileMessage, "Profile saved.", "success");
-      }
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  els.forgotForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const email = $("forgotEmail").value.trim();
-    if (!EMAIL_PATTERN.test(email)) {
-      setMessage(els.forgotMessage, "Enter a valid email address.", "error");
-      return;
-    }
-
-    const button = els.forgotForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    setMessage(els.forgotMessage, "Sending reset link…");
-    try {
-      const { error } = await accountApi.resetPassword(email);
-      if (error) {
-        setMessage(els.forgotMessage, error.message, "error");
-        return;
-      }
-      setMessage(
-        els.forgotMessage,
-        "If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.",
-        "success",
-      );
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  els.recoveryForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const password = els.recoveryPassword.value;
-    const confirm = els.recoveryConfirm.value;
-    if (password.length < 8) {
-      setMessage(els.recoveryMessage, "Use a password with at least 8 characters.", "error");
-      return;
-    }
-    if (password !== confirm) {
-      setMessage(els.recoveryMessage, "Passwords do not match.", "error");
-      return;
-    }
-
-    const button = els.recoveryForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    setMessage(els.recoveryMessage, "Updating password…");
-    try {
-      const { error } = await accountApi.updatePassword(password);
-      if (error) {
-        setMessage(els.recoveryMessage, error.message, "error");
-        return;
-      }
-      els.recoveryForm.reset();
-      setMessage(els.recoveryMessage, "");
-      const sessionResult = await accountApi.getSession();
-      const session = sessionResult?.data?.session || state.session;
-      if (session) {
-        await enterDashboard(session);
-        setMessage(els.dashboardMessage, "Password updated. You are signed in.", "success");
-      } else {
-        setAuthMode("signin");
-        setMessage(els.signInMessage, "Password updated. Sign in with your new password.", "success");
-      }
-    } finally {
-      button.disabled = false;
-    }
-  });
-}
-
 function bindDashboard() {
   els.signOutBtn.addEventListener("click", async () => {
     els.signOutBtn.disabled = true;
     try {
       await accountApi.signOut();
-      showAuthSignedOut("You have been signed out.");
+      showGate("You have been signed out.");
     } catch {
       els.signOutBtn.disabled = false;
       setMessage(els.dashboardMessage, "Could not sign out. Please try again.", "error");
@@ -608,77 +378,39 @@ function bindDashboard() {
 }
 
 function showConfigUnavailable() {
-  els.configNotice.textContent = "Online accounts are not active yet. Please call +233 594 381 777 for help with bookings or orders.";
+  els.configNotice.textContent = "Online accounts are not active yet. Sign in and sign up will work once the account backend is configured. Please call +233 594 381 777 for help with bookings or orders.";
   els.configNotice.hidden = false;
-  document
-    .querySelectorAll("#signInForm button[type='submit'], #signUpForm button[type='submit'], #forgotForm button[type='submit']")
-    .forEach((button) => {
-      button.disabled = true;
-    });
-  setAuthMode("signin");
-}
-
-function handleAuthLinkErrors() {
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const query = new URLSearchParams(window.location.search);
-  const errorCode = hash.get("error_code") || query.get("error_code");
-  const hasError = hash.get("error") || query.get("error");
-  if (!hasError) return false;
-
-  const expired = errorCode === "otp_expired";
-  setAuthMode("signin");
-  setMessage(
-    els.signInMessage,
-    expired
-      ? "That email link has expired. Request a new confirmation or password reset email."
-      : "That account link is invalid or has expired. Please request a new one.",
-    "error",
-  );
-  try {
-    window.history.replaceState(null, "", window.location.pathname);
-  } catch {
-    // Ignore history failures on restricted origins.
-  }
-  return true;
 }
 
 async function init() {
   bindMobileMenu();
+  bindDashboard();
+
   if (!accountApi.isConfigured()) {
     showConfigUnavailable();
+    showGate();
     return;
   }
 
-  bindAuthForms();
-  bindDashboard();
+  // Auth email links (recovery or errors) are handled on login.html.
+  const hash = window.location.hash;
+  if (hash.includes("type=recovery") || hash.includes("error=")) {
+    window.location.replace("login.html" + window.location.search + hash);
+    return;
+  }
 
-  accountApi.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      state.recoveryMode = true;
-      if (session) state.session = session;
-      showView("recovery");
-      setMessage(els.recoveryMessage, "Enter a new password for your account.");
-      return;
-    }
-    if (event === "SIGNED_OUT") {
-      state.session = null;
-      if (!els.dashboardView.hidden) showAuthSignedOut();
+  accountApi.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT" && !els.dashboardView.hidden) {
+      showGate();
     }
   });
-
-  if (handleAuthLinkErrors()) return;
 
   const { data } = await accountApi.getSession();
   const session = data?.session || null;
   if (session) {
-    if (state.recoveryMode) {
-      state.session = session;
-      showView("recovery");
-    } else {
-      await enterDashboard(session);
-    }
+    await enterDashboard(session);
   } else {
-    setAuthMode("signin");
+    showGate();
   }
 }
 

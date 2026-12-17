@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to your Mistikal Group patient and customer account to manage your profile and saved delivery addresses.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Sign In | Mistikal Group</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body class="account-page" data-auth-page="login">
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="home.html" class="brand-logo">
+        <img class="header-logo-image" src="assets/mistikal-group-logo.svg" alt="Mistikal Group">
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="home.html" class="nav-link">Home</a>
+        <a href="diagnostics.html" class="nav-link">Diagnostics</a>
+        <a href="pharmacy.html" class="nav-link">Pharmacy</a>
+        <a href="retail.html" class="nav-link">Retail</a>
+        <a href="account.html" class="nav-link active" aria-current="page">My Account</a>
+        <a href="contact.html" class="btn-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="account-hero">
+    <div class="account-hero-inner">
+      <p class="account-eyebrow">PATIENTS &amp; CUSTOMERS</p>
+      <h1>Sign in</h1>
+      <p>Welcome back. Sign in to manage your profile and saved delivery addresses.</p>
+    </div>
+  </section>
+
+  <main class="account-main">
+    <div id="configNotice" class="account-notice" role="alert" hidden></div>
+
+    <section id="loginView" class="account-card account-auth" hidden>
+      <form id="signInForm" class="account-form" novalidate>
+        <h2>Welcome back</h2>
+        <p class="account-form-intro">Enter the email and password you used to create your account.</p>
+
+        <div class="account-field">
+          <label for="signInEmail">Email address</label>
+          <input id="signInEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="account-field">
+          <label for="signInPassword">Password</label>
+          <input id="signInPassword" name="password" type="password" autocomplete="current-password" required>
+        </div>
+
+        <p class="account-message" id="signInMessage" role="status" aria-live="polite" hidden></p>
+
+        <div class="account-form-actions">
+          <button type="submit" class="account-btn account-btn-primary">Sign in</button>
+          <button type="button" class="account-link-btn" id="showForgotBtn">Forgot password?</button>
+        </div>
+      </form>
+
+      <p class="account-switch">New to Mistikal Group? <a href="signup.html">Create an account</a> <span class="account-switch-sep">·</span> <a href="account.html">Back to account options</a></p>
+    </section>
+
+    <section id="forgotView" class="account-card account-auth" hidden>
+      <form id="forgotForm" class="account-form" novalidate>
+        <h2>Reset your password</h2>
+        <p class="account-form-intro">Enter the email address linked to your account and we will send you a password reset link.</p>
+
+        <div class="account-field">
+          <label for="forgotEmail">Email address</label>
+          <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+
+        <p class="account-message" id="forgotMessage" role="status" aria-live="polite" hidden></p>
+
+        <div class="account-form-actions">
+          <button type="submit" class="account-btn account-btn-primary">Send reset link</button>
+          <button type="button" class="account-link-btn" id="backToSignInBtn">Back to sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="recoveryView" class="account-card account-auth" hidden>
+      <form id="recoveryForm" class="account-form" novalidate>
+        <h2>Choose a new password</h2>
+        <p class="account-form-intro">Enter a new password for your account. You will stay signed in after updating it.</p>
+
+        <div class="account-field">
+          <label for="recoveryPassword">New password</label>
+          <input id="recoveryPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="account-field">
+          <label for="recoveryConfirm">Confirm new password</label>
+          <input id="recoveryConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+
+        <p class="account-message" id="recoveryMessage" role="status" aria-live="polite" hidden></p>
+
+        <div class="account-form-actions">
+          <button type="submit" class="account-btn account-btn-primary">Update password</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="account-footer">
+    <div class="account-footer-inner">
+      <span>&copy; <span id="currentYear">2026</span> Mistikal Group</span>
+      <div class="account-footer-links">
+        <a href="home.html">Home</a>
+        <a href="account.html">My Account</a>
+        <a href="contact.html">Contact us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="auth-pages.mjs"></script>
+</body>
+</html>
