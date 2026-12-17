@@ -661,7 +661,11 @@
         </ol>
       </div>
 
+      <div id="appointmentInlineHost">
       <div class="appointment-card" id="appointmentFormCard">
+        <button type="button" class="modal-close-btn appt-modal-close" id="closeApptModal" aria-label="Close appointment booking modal" hidden>
+          <i class="fas fa-times"></i>
+        </button>
         <div class="appointment-card-head">
           <span class="appointment-brand">MISTIKAL Diagnostics</span>
           <h3>Appointment Booking</h3>
@@ -760,8 +764,14 @@
           <p id="bookingCopyMessage" class="booking-system-message" role="status" aria-live="polite"></p>
         </div>
       </div>
+      </div>
     </div>
   </section>
+
+  <!-- Appointment Booking Modal Popup -->
+  <div class="booking-modal-backdrop" id="appointmentModal" hidden>
+    <div class="appointment-modal-dialog" role="dialog" aria-modal="true" aria-label="Appointment Booking" id="appointmentModalSlot"></div>
+  </div>
 
   <!-- PATIENT PORTAL & LIVE INTERACTIVE GHANA MAP -->
   <section class="diag-portal-section" id="patient-portal">
@@ -1032,17 +1042,59 @@
       // 2. Appointment Request & Test Details Buttons
       const apptTestSelect = document.getElementById('apptTest');
       const apptFormCard = document.getElementById('appointmentFormCard');
+      const apptInlineHost = document.getElementById('appointmentInlineHost');
+      const apptModal = document.getElementById('appointmentModal');
+      const apptModalSlot = document.getElementById('appointmentModalSlot');
+      const closeApptModalBtn = document.getElementById('closeApptModal');
       const bookingModal = document.getElementById('bookingModal');
       const modalSelectedTest = document.getElementById('modalSelectedTest');
       const modalTitle = document.getElementById('bookingModalTitle');
       let selectedTestName = '';
+      let lastApptTrigger = null;
+
+      function openAppointmentModal(testValue, triggerEl) {
+        if (!apptFormCard || !apptModal || !apptModalSlot) return;
+        lastApptTrigger = triggerEl || null;
+        if (apptTestSelect && testValue) apptTestSelect.value = testValue;
+        apptFormCard.classList.add('is-modal-open');
+        if (closeApptModalBtn) closeApptModalBtn.hidden = false;
+        apptModalSlot.appendChild(apptFormCard);
+        apptModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        const branchSelect = document.getElementById('apptBranch');
+        if (branchSelect) branchSelect.focus();
+      }
+
+      function closeAppointmentModal() {
+        if (!apptFormCard || !apptModal || !apptInlineHost || apptModal.hidden) return;
+        apptModal.hidden = true;
+        document.body.style.overflow = '';
+        apptFormCard.classList.remove('is-modal-open');
+        if (closeApptModalBtn) closeApptModalBtn.hidden = true;
+        apptInlineHost.appendChild(apptFormCard);
+        if (lastApptTrigger && typeof lastApptTrigger.focus === 'function') {
+          lastApptTrigger.focus();
+        }
+      }
 
       document.querySelectorAll('.btn-book-item').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const apptVal = btn.dataset.appt;
-          if (apptTestSelect && apptVal) apptTestSelect.value = apptVal;
-          if (apptFormCard) apptFormCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          openAppointmentModal(btn.dataset.appt, btn);
         });
+      });
+
+      if (closeApptModalBtn) {
+        closeApptModalBtn.addEventListener('click', closeAppointmentModal);
+      }
+      if (apptModal) {
+        apptModal.addEventListener('click', function (e) {
+          if (e.target === apptModal) closeAppointmentModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && apptModal && !apptModal.hidden) {
+          closeAppointmentModal();
+        }
       });
 
       document.querySelectorAll('.btn-view-details').forEach(function (btn) {

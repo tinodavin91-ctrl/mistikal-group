@@ -6037,3 +6037,22 @@ body {
   outline: 3px solid #d79624;
   outline-offset: 3px;
 }
+
+/* Appointment Booking Modal Popup */
+.appointment-modal-dialog {
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+}
+
+.appointment-card.is-modal-open {
+  position: relative;
+  margin: 0;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.35);
+}
+
+.appt-modal-close {
+  z-index: 2;
+}
