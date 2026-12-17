@@ -43,7 +43,7 @@
         </div>
 
         <div class="gateway-options">
-          <a class="gateway-option gateway-option-primary" href="home.html">
+          <a class="gateway-option gateway-option-primary" href="home.html" data-gateway-signup data-destination="home.html" data-destination-label="Patients &amp; Customers">
             <span class="gateway-option-icon" aria-hidden="true"><i class="fas fa-user"></i></span>
             <span class="gateway-option-copy">
               <strong>Patients &amp; Customers</strong>
@@ -52,7 +52,7 @@
             <i class="fas fa-arrow-right gateway-option-arrow" aria-hidden="true"></i>
           </a>
 
-          <a class="gateway-option gateway-option-secondary" href="business/index.html">
+          <a class="gateway-option gateway-option-secondary" href="business/index.html" data-gateway-signup data-destination="business/index.html" data-destination-label="Businesses &amp; Sellers">
             <span class="gateway-option-icon" aria-hidden="true"><i class="fas fa-building"></i></span>
             <span class="gateway-option-copy">
               <strong>Businesses &amp; Sellers</strong>
@@ -71,5 +71,61 @@
       <a href="contact.html">Contact us</a>
     </footer>
   </div>
+
+  <div class="gateway-modal" id="gatewaySignupModal" hidden>
+    <div class="gateway-modal-backdrop" data-gateway-modal-close></div>
+    <section class="gateway-modal-dialog" id="gatewaySignupDialog" role="dialog" aria-modal="true" aria-labelledby="gatewaySignupTitle" tabindex="-1">
+      <button type="button" class="gateway-modal-close" id="gatewaySignupClose" aria-label="Close sign up">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+
+      <p class="gateway-modal-eyebrow">CREATE AN ACCOUNT</p>
+      <h2 id="gatewaySignupTitle">Create your account to continue</h2>
+      <p class="gateway-modal-context" id="gatewaySignupContext"></p>
+      <p class="gateway-modal-notice" id="gatewaySignupConfigNotice" role="alert" hidden></p>
+
+      <form id="gatewaySignUpForm" class="gateway-modal-form" novalidate>
+        <div class="gateway-modal-grid">
+          <div class="gateway-modal-field">
+            <label for="gatewaySignUpName">Full name</label>
+            <input id="gatewaySignUpName" name="full_name" type="text" autocomplete="name" maxlength="120" placeholder="e.g. Ama Mensah" required>
+          </div>
+          <div class="gateway-modal-field">
+            <label for="gatewaySignUpPhone">Phone number</label>
+            <input id="gatewaySignUpPhone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+233 20 123 4567" required>
+          </div>
+          <div class="gateway-modal-field gateway-modal-field-full">
+            <label for="gatewaySignUpEmail">Email address</label>
+            <input id="gatewaySignUpEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="gateway-modal-field">
+            <label for="gatewaySignUpPassword">Password</label>
+            <input id="gatewaySignUpPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          </div>
+          <div class="gateway-modal-field">
+            <label for="gatewaySignUpConfirm">Confirm password</label>
+            <input id="gatewaySignUpConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+        </div>
+
+        <p class="gateway-modal-message" id="gatewaySignUpMessage" role="status" aria-live="polite" hidden></p>
+
+        <div class="gateway-modal-actions">
+          <button type="submit" class="gateway-modal-btn gateway-modal-btn-primary" id="gatewaySignUpSubmit">Create account</button>
+          <a href="login.html" class="gateway-modal-link">Already have an account? Sign in</a>
+        </div>
+      </form>
+
+      <div class="gateway-modal-success" id="gatewaySignUpSuccess" hidden>
+        <div class="gateway-modal-actions">
+          <a href="login.html" class="gateway-modal-btn gateway-modal-btn-primary">Go to sign in</a>
+        </div>
+      </div>
+
+      <a href="home.html" class="gateway-modal-guest" id="gatewayGuestContinue">Continue without an account</a>
+    </section>
+  </div>
+
+  <script type="module" src="gateway-signup.mjs"></script>
 </body>
 </html>
