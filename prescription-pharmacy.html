@@ -659,6 +659,8 @@
     </a>
   </footer>
 
+  <script src="diagnostics-config.js"></script>
+  <script src="pharmacy-orders.js"></script>
   <script src="cart.js"></script>
   <script>
     (function () {
@@ -751,7 +753,7 @@
         handleFile(files && files[0]);
       });
 
-      form.addEventListener('submit', function (event) {
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
         const name = document.getElementById('rxPatientName').value.trim();
         const phone = document.getElementById('rxPhone').value.trim();
@@ -775,6 +777,38 @@
           feedback.classList.add('is-error');
           feedback.textContent = 'Please confirm that this is a valid prescription from a licensed healthcare provider.';
           return;
+        }
+
+        if (window.MistikalOrdersApi && window.MistikalOrdersApi.isConfigured()) {
+          feedback.hidden = false;
+          feedback.classList.remove('is-error');
+          feedback.textContent = 'Uploading prescription securely...';
+          try {
+            const result = await window.MistikalOrdersApi.submitPrescription({
+              patientName: name,
+              phone: phone,
+              notes: notes,
+              confirmed: confirmed
+            }, selectedFile);
+
+            if (!result.ok) {
+              feedback.classList.add('is-error');
+              feedback.textContent = result.error;
+              return;
+            }
+
+            feedback.classList.remove('is-error');
+            feedback.innerHTML = 'Prescription uploaded! Save your reference code: <strong>' +
+              String(result.data.reference || '').replace(/[<>&"]/g, '') + '</strong>. Our pharmacist team will review it shortly.';
+            form.reset();
+            selectedFile = null;
+            setFileStatus('', false);
+            return;
+          } catch (_) {
+            feedback.classList.add('is-error');
+            feedback.textContent = 'Upload failed. Please try again or call +233 59 438 1777.';
+            return;
+          }
         }
 
         const subject = encodeURIComponent('Prescription Submission — ' + name);

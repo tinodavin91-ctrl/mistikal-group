@@ -43,3 +43,18 @@ Applying the result-review migration moves previously published, unverified book
 Until Supabase is configured and the migration and functions are deployed, booking, results lookup, and branch staff sign-in remain unavailable and display a support message. Booking codes are shown on-screen only; patients must save the code themselves.
 
 The provider diagnostics dashboard is not connected to this booking workflow and intentionally displays no sample records. Its lab orders, prescriptions, patient records, inventory, partner results, and analytics views remain unavailable until their live data sources are implemented. The branch booking portal supports the booking, manual QC, secure report upload, and separate-verifier release workflow described above, but requires Supabase configuration and deployment before staff can use it. Analyser-specific QC validation, reagent inventory deductions, and real-time notifications have not yet been implemented or deployed. Do not treat this booking flow as a production laboratory information system.
+
+
+## Pharmacy, Retail & Wholesale Orders + Prescriptions
+
+Pharmacy orders (`retail_pharmacy`, `wholesale`, `retail_store`) and prescription uploads use the same Supabase project configured in `diagnostics-config.js`:
+
+- Migration: `supabase/migrations/20261217000000_pharmacy_retail_orders.sql` (`pharmacy_orders`, `pharmacy_prescriptions`, `pharmacy_order_audit`, and private `pharmacy-uploads` storage bucket)
+- Edge Functions:
+  ```sh
+  supabase functions deploy create-order --no-verify-jwt
+  supabase functions deploy submit-prescription --no-verify-jwt
+  supabase functions deploy lookup-order --no-verify-jwt
+  supabase functions deploy manage-pharmacy
+  ```
+- Client helper: `pharmacy-orders.js`, wired into `retail-pharmacy.html`, `wholesale.html`, and `prescription-pharmacy.html`.

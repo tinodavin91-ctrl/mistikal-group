@@ -6,3 +6,15 @@ verify_jwt = false
 
 [functions.manage-booking]
 verify_jwt = true
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.submit-prescription]
+verify_jwt = false
+
+[functions.lookup-order]
+verify_jwt = false
+
+[functions.manage-pharmacy]
+verify_jwt = true

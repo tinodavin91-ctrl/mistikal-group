@@ -174,6 +174,8 @@
     </section>
   </div>
 
+  <script src="diagnostics-config.js"></script>
+  <script src="pharmacy-orders.js"></script>
   <script src="cart.js"></script>
   <script src="delivery.js"></script>
   <script>
@@ -293,12 +295,39 @@
         else requestItems.focus();
       }
 
-      function submitOrder(order) {
+      async function submitOrder(order) {
         if (!order.items.length || !order.delivery) {
           orderStatus.textContent = 'Add items and delivery details before continuing.';
           return;
         }
-        orderStatus.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+        const submitBtn = document.getElementById('submitOrderRequest');
+        submitBtn.disabled = true;
+        orderStatus.textContent = 'Submitting order request...';
+
+        try {
+          const result = await window.MistikalOrdersApi.createOrder({
+            channel: 'retail_pharmacy',
+            customer_name: order.delivery.fullName,
+            customer_phone: order.delivery.phone,
+            delivery_method: 'delivery',
+            delivery_address: order.delivery.street,
+            delivery_city: order.delivery.areaTown,
+            notes: order.delivery.note || '',
+            items: order.items
+          });
+
+          if (!result.ok) {
+            orderStatus.textContent = result.error;
+            return;
+          }
+
+          orderStatus.textContent = 'Order submitted! Save your reference code: ' + result.data.reference;
+          retailCart.clear();
+        } catch (_) {
+          orderStatus.textContent = 'Network error submitting order. Please try again or call +233 594 381 777.';
+        } finally {
+          submitBtn.disabled = false;
+        }
       }
 
       function startOrderRequest() {

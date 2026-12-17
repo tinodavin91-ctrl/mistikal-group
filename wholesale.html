@@ -206,6 +206,8 @@
     <div data-delivery-summary></div>
   </template>
 
+  <script src="diagnostics-config.js"></script>
+  <script src="pharmacy-orders.js"></script>
   <script src="cart.js"></script>
   <script src="delivery.js"></script>
   <script>
@@ -324,13 +326,45 @@
         });
       });
 
-      function submitOrder(order) {
+      async function submitOrder(order) {
         const status = document.getElementById('wholesaleFormStatus');
         if (order.items.length === 0) {
           status.textContent = 'Add products to your cart before preparing an order request.';
           return;
         }
-        status.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+        const submitBtn = document.querySelector('#wholesaleQuoteForm .wholesale-submit-button');
+        submitBtn.disabled = true;
+        status.textContent = 'Submitting wholesale order request...';
+
+        try {
+          const deliveryDetails = window.MistikalDelivery && window.MistikalDelivery.init
+            ? null
+            : null;
+          const result = await window.MistikalOrdersApi.createOrder({
+            channel: 'wholesale',
+            customer_name: String(order.customer.name || ''),
+            organization_name: String(order.customer.organization || ''),
+            customer_email: String(order.customer.email || ''),
+            customer_phone: String(order.customer.phone || ''),
+            delivery_method: 'delivery',
+            notes: String(order.message || ''),
+            items: order.items
+          }, pictureInput.files[0] || null);
+
+          if (!result.ok) {
+            status.textContent = result.error;
+            return;
+          }
+
+          status.textContent = 'Wholesale order submitted! Save your reference code: ' + result.data.reference;
+          wholesaleCart.clear();
+          document.getElementById('wholesaleQuoteForm').reset();
+          pictureName.textContent = '';
+        } catch (_) {
+          status.textContent = 'Network error submitting order. Please try again or call +233 594 381 777.';
+        } finally {
+          submitBtn.disabled = false;
+        }
       }
 
       document.addEventListener('keydown', function (event) {
