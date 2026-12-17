@@ -58,3 +58,33 @@ Pharmacy orders (`retail_pharmacy`, `wholesale`, `retail_store`) and prescriptio
   supabase functions deploy manage-pharmacy
   ```
 - Client helper: `pharmacy-orders.js`, wired into `retail-pharmacy.html`, `wholesale.html`, and `prescription-pharmacy.html`.
+
+## Patient & customer accounts
+
+Customers and patients can create an email/password account, keep a profile, and save up to 10 delivery addresses. This first version stores the profile and saved addresses; diagnostics bookings, pharmacy, retail, and wholesale orders are still tracked with their booking or order reference codes until those records are linked to customer accounts.
+
+### Files
+
+- Migration: `supabase/migrations/20261217010000_customer_accounts.sql` (`customer_profiles`, `customer_addresses`)
+- Edge Function: `supabase/functions/customer-account` (JWT verification enabled) with shared validation in `supabase/functions/_shared/customer-account-policy.mjs`
+- Client: `account.html`, `account.css`, `account.mjs`, and the reusable `customer-account.mjs` helper (Supabase Auth email/password + `customer-account` function calls)
+- Tests: `tests/customer-account-policy.test.mjs` (`node --test tests/`)
+
+### Setup
+
+1. Apply the migration and deploy the function:
+   ```sh
+   supabase db push
+   supabase functions deploy customer-account
+   ```
+   `verify_jwt` stays enabled for `customer-account` (see `supabase/config.toml`); do not deploy it with `--no-verify-jwt`.
+2. In the Supabase dashboard, open **Authentication → Providers → Email** and enable the Email provider and **Allow new users to sign up** so patients and customers can self-register. Keep **Confirm email** enabled so new accounts verify their address before signing in. Staff accounts created manually for diagnostics/pharmacy keep working, and you should not assign staff roles to customer accounts.
+3. In **Authentication → URL Configuration**, set the Site URL to your published site and add `https://YOUR_SITE/account.html` (plus any preview URL, e.g. `http://localhost:8000/account.html`) to the allowed Redirect URLs. Email confirmation and password reset links redirect back to `account.html`.
+4. Set `url` and the publishable/anon key in `diagnostics-config.js` as before. Customer sessions are handled by Supabase Auth in the browser; no service-role key ever reaches the site.
+
+### Access model
+
+- Customer profile and address tables have Row Level Security enabled with no anon/authenticated policies; only the service-role Edge Function can read or write them.
+- The `customer-account` function requires a valid customer session and always scopes every query to the authenticated user id. It never accepts a user id from the request body.
+- Supported actions: `get_account`, `update_profile`, `save_address`, `delete_address`, `set_default_address`. Each account keeps at most one default address, and a database trigger enforces the 10-address limit.
+- If Supabase is not configured, `account.html` shows a support message and disables sign-up/sign-in until setup is complete.
