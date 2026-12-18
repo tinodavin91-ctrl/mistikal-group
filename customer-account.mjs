@@ -11,6 +11,12 @@ import {
   validateAddressInput,
   validateProfileInput,
 } from "./supabase/functions/_shared/customer-account-policy.mjs";
+import {
+  OWNER_EMAIL,
+  isOwnerEmail,
+  normalizeAccountEmail,
+  postAuthDestination,
+} from "./owner-access.mjs";
 
 const neonConfig = window.MISTIKAL_NEON_CONFIG || {};
 const authUrl = typeof neonConfig.authUrl === "string"
@@ -51,7 +57,7 @@ function sitePageUrl(path) {
 const PENDING_PROFILE_KEY = "mistikal.pendingProfile";
 
 function normalizeEmail(email) {
-  return String(email || "").trim().toLowerCase();
+  return normalizeAccountEmail(email);
 }
 
 function rememberPendingProfile(email, profile) {
@@ -185,13 +191,32 @@ async function signUp({ email, password, fullName, phone } = {}) {
         error: { message: friendlyAuthMessage(error) },
       };
     }
-    const needsEmailConfirmation = !data?.session;
+
+    // Neon's sign-up response returns { token, user } and sets the session cookie when
+    // "Verify at sign-up" is off; check the session explicitly so auto sign-in is
+    // not mistaken for "we sent you a verification email".
+    let sessionData = null;
+    try {
+      const sessionResult = await neon.auth.getSession();
+      sessionData = sessionResult?.data || null;
+    } catch {
+      sessionData = null;
+    }
+    const hasSession = Boolean(sessionData?.session);
+    const needsEmailConfirmation = !hasSession;
     if (needsEmailConfirmation) {
       rememberPendingProfile(address, pendingProfile);
     }
+    const responseData = hasSession
+      ? {
+          ...(data || {}),
+          session: sessionData.session,
+          user: sessionData.user || data?.user || null,
+        }
+      : data;
     return {
       configured: true,
-      data,
+      data: responseData,
       error: null,
       needsEmailConfirmation,
       pendingProfile,
@@ -662,6 +687,9 @@ async function setDefaultAddress(addressId) {
 const customerAccount = {
   isConfigured: () => configured,
   getClient: () => neon,
+  OWNER_EMAIL,
+  isOwnerEmail,
+  postAuthDestination,
   signUp,
   verifyEmail,
   resendVerificationCode,
@@ -681,12 +709,15 @@ const customerAccount = {
 window.MistikalCustomerAccount = customerAccount;
 
 export {
+  OWNER_EMAIL,
   configured,
   customerAccount,
   deleteAddress,
   getAccount,
   getSession,
+  isOwnerEmail,
   onAuthStateChange,
+  postAuthDestination,
   resendVerificationCode,
   resetPassword,
   saveAddress,

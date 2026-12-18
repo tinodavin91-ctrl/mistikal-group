@@ -176,7 +176,8 @@ if (modal && dialog && triggers.length) {
 
       if (data?.session) {
         await accountApi.updateProfile({ fullName, phone });
-        window.location.href = state.destination;
+        const user = data.user || data.session.user || { email };
+        window.location.href = accountApi.isOwnerEmail(user.email) ? "admin.html" : state.destination;
         return;
       }
 

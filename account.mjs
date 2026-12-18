@@ -408,6 +408,11 @@ async function init() {
   const { data } = await accountApi.getSession();
   const session = data?.session || null;
   if (session) {
+    const user = data.user || session.user || null;
+    if (accountApi.isOwnerEmail(user?.email)) {
+      window.location.replace("admin.html");
+      return;
+    }
     await enterDashboard(session);
   } else {
     showGate();

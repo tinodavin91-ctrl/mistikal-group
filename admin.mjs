@@ -1,0 +1,1915 @@
+import accountApi from "./customer-account.mjs";
+import { isOwnerEmail } from "./owner-access.mjs";
+
+const $ = (id) => document.getElementById(id);
+const root = $("adminViewRoot");
+
+const BUSINESSES = ["pharmacy", "retail", "wholesale"];
+const ORDER_STATUSES = ["pending", "processing", "ready", "dispatched", "completed", "cancelled"];
+const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
+const BOOKING_STATUSES = ["pending", "approved", "sample_collected", "processing", "ready", "completed", "cancelled"];
+
+const VIEW_META = {
+  overview: ["COMMAND CENTER", "Overview"],
+  patients: ["PATIENT & CUSTOMER ACCOUNTS", "Patients"],
+  orders: ["PHARMACY · RETAIL · WHOLESALE", "Orders"],
+  products: ["CATALOGUE & STOCK", "Products"],
+  diagnostics: ["LABORATORY OPERATIONS", "Diagnostics"],
+  content: ["PUBLIC WEBSITE COPY", "Site Content"],
+};
+
+const ENTITY_CONFIG = {
+  product: { table: "business_products", listKey: "products", idColumn: "id", label: "product" },
+  order: { table: "business_orders", listKey: "orders", idColumn: "id", label: "order" },
+  test: { table: "diagnostics_tests", listKey: "tests", idColumn: "id", label: "test" },
+  branch: { table: "diagnostics_branches", listKey: "branches", idColumn: "id", label: "branch" },
+  booking: { table: "diagnostics_bookings", listKey: "bookings", idColumn: "id", label: "booking" },
+  content: { table: "site_content", listKey: "content", idColumn: "key", label: "content entry" },
+};
+
+const MISSING_TABLE_RE = /does not exist|schema cache|could not find the table|not find the table/i;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
+const DIGITAL_ADDRESS_PATTERN = /^[A-Za-z0-9 -]{1,40}$/;
+
+const state = {
+  user: null,
+  client: null,
+  view: "overview",
+  diagTab: "bookings",
+  setupNeeded: false,
+  setupDetails: [],
+  customersFallback: false,
+  data: {
+    customers: [],
+    products: [],
+    orders: [],
+    tests: [],
+    branches: [],
+    bookings: [],
+    content: [],
+  },
+  filters: {
+    patientSearch: "",
+    orderSearch: "",
+    orderChannel: "all",
+    orderStatus: "all",
+    productSearch: "",
+    productBusiness: "all",
+    bookingSearch: "",
+    bookingStatus: "all",
+    testSearch: "",
+    contentSearch: "",
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[character]));
+}
+
+function humanize(value) {
+  const text = String(value ?? "").replace(/[_-]+/g, " ").trim();
+  if (!text) return "";
+  return text.replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function badge(status, fallbackLabel = "") {
+  const raw = String(status ?? "").trim();
+  const slug = raw.toLowerCase().replace(/\s+/g, "_");
+  const label = fallbackLabel || humanize(raw) || "—";
+  return `<span class="admin-badge is-${esc(slug || "neutral")}">${esc(label)}</span>`;
+}
+
+function money(value) {
+  const number = Number(value || 0);
+  return `GHS ${number.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GH", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+}
+
+function formatDateTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GH", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function initials(name, email) {
+  const source = String(name || "").trim() || String(email || "").trim();
+  if (!source) return "?";
+  const parts = source.split(/[\s@._-]+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return source.slice(0, 2).toUpperCase();
+}
+
+function displayName(customer) {
+  return customer?.full_name || customer?.auth_name || "Customer";
+}
+
+function byDateDesc(field) {
+  return (a, b) => new Date(b?.[field] || 0).getTime() - new Date(a?.[field] || 0).getTime();
+}
+
+function emptyRow(colspan, title, hint = "") {
+  return `<tr><td colspan="${colspan}"><div class="admin-empty"><i class="fas fa-inbox"></i><strong>${esc(title)}</strong>${hint ? `<br>${esc(hint)}` : ""}</div></td></tr>`;
+}
+
+function optionsWithAll(allLabel, values, labels = {}) {
+  return [
+    { value: "all", label: allLabel },
+    ...values.map((value) => ({ value, label: labels[value] || humanize(value) })),
+  ];
+}
+
+function selectOptions(options, selectedValue) {
+  return options.map((option) => {
+    const value = typeof option === "string" ? option : option.value;
+    const label = typeof option === "string" ? humanize(option) : option.label;
+    return `<option value="${esc(value)}" ${String(value) === String(selectedValue) ? "selected" : ""}>${esc(label)}</option>`;
+  }).join("");
+}
+
+function setFormMessage(element, text, kind = "") {
+  if (!element) return;
+  if (!text) {
+    element.hidden = true;
+    element.textContent = "";
+    delete element.dataset.kind;
+    return;
+  }
+  element.textContent = text;
+  element.hidden = false;
+  if (kind) element.dataset.kind = kind;
+  else delete element.dataset.kind;
+}
+
+let toastTimer = 0;
+function showToast(message, kind = "success") {
+  const toast = $("adminToast");
+  toast.textContent = message;
+  toast.dataset.kind = kind;
+  toast.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 3400);
+}
+
+// ---------------------------------------------------------------------------
+// Database helpers
+// ---------------------------------------------------------------------------
+function dbErrorMessage(error, fallback = "Something went wrong. Please try again.") {
+  const raw = error?.message ? String(error.message) : "";
+  const code = error?.code || "";
+  const lower = raw.toLowerCase();
+  if (code === "42501" || lower.includes("row-level security") || lower.includes("permission denied")) {
+    return "Neon refused this change. Run neon/003_admin_dashboard.sql in the Neon SQL Editor and make sure you are signed in as the owner email.";
+  }
+  if (code === "23505" || lower.includes("duplicate key")) {
+    return "An entry with that unique code or key already exists.";
+  }
+  if (code === "23514" || lower.includes("violates check constraint")) {
+    return `That value is not allowed by the database (${raw}).`;
+  }
+  if (code === "23503" || lower.includes("foreign key")) {
+    return "That record is linked to another record and cannot be changed.";
+  }
+  if (MISSING_TABLE_RE.test(raw)) {
+    return "The dashboard tables are not set up yet. Run neon/003_admin_dashboard.sql in the Neon SQL Editor.";
+  }
+  if (lower.includes("failed to fetch") || lower.includes("networkerror")) {
+    return "Could not reach Neon. Check your connection and try again.";
+  }
+  return raw || fallback;
+}
+
+async function fetchRows(table, orderColumn) {
+  try {
+    let query = state.client.from(table).select("*");
+    if (orderColumn) query = query.order(orderColumn, { ascending: false });
+    const { data, error } = await query;
+    if (error) {
+      const message = error.message || "";
+      if (MISSING_TABLE_RE.test(message) || error.code === "PGRST205" || error.code === "42P01") {
+        state.setupNeeded = true;
+        state.setupDetails.push(`${table}: ${message}`);
+      }
+      return { rows: [], error };
+    }
+    return { rows: Array.isArray(data) ? data : [], error: null };
+  } catch (error) {
+    return { rows: [], error: { message: error?.message || "Could not load data." } };
+  }
+}
+
+async function insertRow(table, values) {
+  try {
+    const { data, error } = await state.client.from(table).insert(values).select().single();
+    if (error) throw new Error(dbErrorMessage(error));
+    return data;
+  } catch (error) {
+    throw new Error(error?.message ? dbErrorMessage(error) : "Could not save. Please try again.");
+  }
+}
+
+async function updateRow(table, idColumn, idValue, values) {
+  try {
+    const { data, error } = await state.client.from(table).update(values).eq(idColumn, idValue).select().single();
+    if (error) throw new Error(dbErrorMessage(error));
+    return data;
+  } catch (error) {
+    throw new Error(error?.message ? dbErrorMessage(error) : "Could not save. Please try again.");
+  }
+}
+
+async function deleteRow(table, idColumn, idValue) {
+  try {
+    const { error } = await state.client.from(table).delete().eq(idColumn, idValue);
+    if (error) throw new Error(dbErrorMessage(error));
+  } catch (error) {
+    throw new Error(error?.message ? dbErrorMessage(error) : "Could not delete. Please try again.");
+  }
+}
+
+async function loadAll() {
+  state.setupNeeded = false;
+  state.setupDetails = [];
+  state.customersFallback = false;
+
+  const customersPromise = (async () => {
+    const result = await fetchRows("admin_customers", "account_created_at");
+    if (!result.error) return result.rows;
+    state.customersFallback = true;
+    const fallback = await fetchRows("customer_profiles", "created_at");
+    return fallback.rows.map((profile) => ({
+      user_id: profile.user_id,
+      email: "",
+      auth_name: "",
+      email_verified: null,
+      full_name: profile.full_name,
+      phone: profile.phone,
+      address_count: null,
+      account_created_at: profile.created_at,
+      profile_created_at: profile.created_at,
+    }));
+  })();
+
+  const [customers, products, orders, tests, branches, bookings, content] = await Promise.all([
+    customersPromise,
+    fetchRows("business_products", "created_at"),
+    fetchRows("business_orders", "created_at"),
+    fetchRows("diagnostics_tests", "created_at"),
+    fetchRows("diagnostics_branches", "created_at"),
+    fetchRows("diagnostics_bookings", "created_at"),
+    fetchRows("site_content", "page"),
+  ]);
+
+  state.data.customers = customers;
+  state.data.products = products.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  state.data.orders = orders.rows.sort(byDateDesc("created_at"));
+  state.data.tests = tests.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  state.data.branches = branches.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  state.data.bookings = bookings.rows.sort(byDateDesc("created_at"));
+  state.data.content = content.rows.sort((a, b) => String(a.page).localeCompare(String(b.page)) || String(a.label || a.key).localeCompare(String(b.label || b.key)));
+}
+
+async function refreshAndRender() {
+  await loadAll();
+  renderCurrentView();
+}
+
+// ---------------------------------------------------------------------------
+// Modal system
+// ---------------------------------------------------------------------------
+function openModal({ title, eyebrow = "", content, wide = false }) {
+  const modal = $("adminModal");
+  const dialog = modal.querySelector(".admin-modal-dialog");
+  dialog.classList.toggle("is-wide", Boolean(wide));
+  $("adminModalEyebrow").textContent = eyebrow;
+  $("adminModalTitle").textContent = title;
+  const body = $("adminModalBody");
+  body.replaceChildren(content);
+  modal.hidden = false;
+  document.body.classList.add("admin-modal-open");
+  window.setTimeout(() => {
+    const target = body.querySelector("input:not([disabled]):not([type=checkbox]), select, textarea, button") || dialog;
+    if (target && typeof target.focus === "function") target.focus();
+  }, 30);
+}
+
+function closeModal() {
+  const modal = $("adminModal");
+  if (modal.hidden) return;
+  modal.hidden = true;
+  $("adminModalBody").replaceChildren();
+  document.body.classList.remove("admin-modal-open");
+}
+
+function renderField(field, values) {
+  const id = `adminField-${field.name}`;
+  const value = values[field.name] ?? field.default ?? "";
+  const mark = field.required ? ' <span aria-hidden="true">*</span>' : "";
+
+  if (field.type === "checkbox") {
+    return `<div class="admin-field admin-field-check">
+      <label class="admin-check" for="${id}">
+        <input type="checkbox" id="${id}" name="${esc(field.name)}" ${value ? "checked" : ""} ${field.disabled ? "disabled" : ""}>
+        <span>${esc(field.label)}</span>
+      </label>
+      ${field.hint ? `<span class="admin-field-hint">${esc(field.hint)}</span>` : ""}
+    </div>`;
+  }
+
+  let control = "";
+  if (field.type === "select") {
+    control = `<select class="admin-select" id="${id}" name="${esc(field.name)}" ${field.disabled ? "disabled" : ""}>${selectOptions(field.options || [], value)}</select>`;
+  } else if (field.type === "textarea") {
+    control = `<textarea class="admin-textarea" id="${id}" name="${esc(field.name)}" rows="${Number(field.rows) || 3}" placeholder="${esc(field.placeholder || "")}" ${field.disabled ? "disabled" : ""}>${esc(value)}</textarea>`;
+  } else {
+    const type = field.type || "text";
+    const extra = [
+      type === "number" ? `step="${esc(field.step || "0.01")}"` : "",
+      field.min != null ? `min="${esc(field.min)}"` : "",
+      field.max != null ? `max="${esc(field.max)}"` : "",
+      field.placeholder ? `placeholder="${esc(field.placeholder)}"` : "",
+      field.disabled ? "disabled" : "",
+    ].filter(Boolean).join(" ");
+    control = `<input class="admin-input" id="${id}" name="${esc(field.name)}" type="${esc(type)}" value="${esc(value)}" autocomplete="off" ${extra}>`;
+  }
+
+  return `<div class="admin-field ${field.full ? "admin-field-full" : ""}">
+    <label for="${id}">${esc(field.label)}${mark}</label>
+    ${control}
+    ${field.hint ? `<span class="admin-field-hint">${esc(field.hint)}</span>` : ""}
+  </div>`;
+}
+
+function collectForm(fields, form) {
+  const raw = {};
+  fields.forEach((field) => {
+    const element = form.elements[field.name];
+    if (!element) return;
+    if (field.type === "checkbox") raw[field.name] = element.checked;
+    else if (field.type === "number") raw[field.name] = element.value === "" ? NaN : Number(element.value);
+    else raw[field.name] = element.value.trim();
+  });
+  return raw;
+}
+
+function validateFields(fields, raw) {
+  for (const field of fields) {
+    if (field.type === "checkbox") continue;
+    const value = raw[field.name];
+    const text = String(value ?? "").trim();
+
+    if (field.required && !text) return `${field.label} is required.`;
+    if (field.type === "number") {
+      if (!Number.isFinite(value)) return `${field.label} must be a number.`;
+      if (field.min != null && value < field.min) return `${field.label} must be at least ${field.min}.`;
+      if (field.max != null && value > field.max) return `${field.label} must be at most ${field.max}.`;
+    }
+    if (field.minLength != null && text.length < field.minLength) {
+      return `${field.label} must be at least ${field.minLength} characters.`;
+    }
+    if (field.optionalMinLength != null && text && text.length < field.optionalMinLength) {
+      return `${field.label} must be at least ${field.optionalMinLength} characters, or left blank.`;
+    }
+    if (field.maxLength != null && text.length > field.maxLength) {
+      return `${field.label} must be ${field.maxLength} characters or fewer.`;
+    }
+    if (field.type === "email" && text && !EMAIL_PATTERN.test(text)) {
+      return "Enter a valid email address, or leave it blank.";
+    }
+    if (field.pattern && text && !field.pattern.test(text)) {
+      return field.patternMessage || `${field.label} has an invalid format.`;
+    }
+  }
+  return "";
+}
+
+function openFormModal({
+  title,
+  eyebrow = "",
+  fields,
+  values = {},
+  submitLabel = "Save changes",
+  onSubmit,
+  onCancel = null,
+  afterClose = null,
+}) {
+  const form = document.createElement("form");
+  form.className = "admin-form";
+  form.noValidate = true;
+  form.innerHTML = `
+    <div class="admin-form-grid">${fields.map((field) => renderField(field, values)).join("")}</div>
+    <p class="admin-message" id="adminFormMessage" role="status" aria-live="polite" hidden></p>
+    <div class="admin-form-actions">
+      <button type="button" class="admin-btn admin-btn-ghost" data-form-cancel>Cancel</button>
+      <button type="submit" class="admin-btn admin-btn-primary" id="adminFormSubmit">${esc(submitLabel)}</button>
+    </div>`;
+  openModal({ title, eyebrow, content: form });
+
+  form.querySelector("[data-form-cancel]").addEventListener("click", () => {
+    if (typeof onCancel === "function") onCancel();
+    else closeModal();
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = form.querySelector("#adminFormMessage");
+    const submit = form.querySelector("#adminFormSubmit");
+    const raw = collectForm(fields, form);
+    const validationError = validateFields(fields, raw);
+    if (validationError) {
+      setFormMessage(message, validationError, "error");
+      return;
+    }
+    submit.disabled = true;
+    setFormMessage(message, "Saving…");
+    try {
+      await onSubmit(raw);
+      closeModal();
+      if (typeof afterClose === "function") afterClose();
+    } catch (error) {
+      setFormMessage(message, error?.message || "Could not save. Please try again.", "error");
+      submit.disabled = false;
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// View renderers
+// ---------------------------------------------------------------------------
+function updateSetupBanner() {
+  const banner = $("adminSetupBanner");
+  if (!state.setupNeeded) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  const detail = state.setupDetails.length ? ` (${state.setupDetails[0]})` : "";
+  $("adminSetupBannerText").textContent =
+    `The owner dashboard tables are not active in Neon yet. Open the Neon SQL Editor, paste and run neon/003_admin_dashboard.sql on the production branch, then press Refresh.${detail}`;
+}
+
+function setView(view) {
+  if (!VIEW_META[view]) view = "overview";
+  state.view = view;
+  setSidebarOpen(false);
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderCurrentView() {
+  const active = document.activeElement;
+  const activeId = active?.id || null;
+  const selectionStart = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
+  const selectionEnd = active && typeof active.selectionEnd === "number" ? active.selectionEnd : null;
+
+  document.querySelectorAll(".admin-nav-item").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.view === state.view);
+  });
+  const [eyebrow, title] = VIEW_META[state.view] || VIEW_META.overview;
+  $("adminTopEyebrow").textContent = eyebrow;
+  $("adminTopTitle").textContent = title;
+  updateSetupBanner();
+
+  const renderers = {
+    overview: renderOverview,
+    patients: renderPatients,
+    orders: renderOrders,
+    products: renderProducts,
+    diagnostics: renderDiagnostics,
+    content: renderContent,
+  };
+  root.innerHTML = (renderers[state.view] || renderOverview)();
+
+  if (activeId) {
+    const restored = document.getElementById(activeId);
+    if (restored && typeof restored.focus === "function") {
+      restored.focus({ preventScroll: true });
+      if (selectionStart != null && typeof restored.setSelectionRange === "function") {
+        try {
+          restored.setSelectionRange(selectionStart, selectionEnd ?? selectionStart);
+        } catch {
+          // Selects and date inputs do not expose a text selection range.
+        }
+      }
+    }
+  }
+}
+
+function renderOverview() {
+  const { customers, orders, products, bookings, tests, content } = state.data;
+  const openOrders = orders.filter((order) => ["pending", "processing", "ready"].includes(order.status)).length;
+  const activeProducts = products.filter((product) => product.is_active).length;
+  const lowStock = products.filter((product) => product.is_active && Number(product.stock) <= 10).length;
+  const upcomingBookings = bookings.filter((booking) => ["pending", "approved", "sample_collected", "processing"].includes(booking.status)).length;
+  const activeTests = tests.filter((test) => test.is_active).length;
+  const orderValue = orders
+    .filter((order) => order.status !== "cancelled")
+    .reduce((total, order) => total + Number(order.total_amount || 0), 0);
+  const recentOrders = [...orders].sort(byDateDesc("created_at")).slice(0, 5);
+  const recentBookings = [...bookings].sort(byDateDesc("created_at")).slice(0, 5);
+  const recentPatients = [...customers].sort(byDateDesc("account_created_at")).slice(0, 4);
+  const firstName = String(state.user?.name || "Owner").trim().split(/\s+/)[0] || "Owner";
+
+  const orderRows = recentOrders.length
+    ? recentOrders.map((order) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(order.order_code)}</span><span class="admin-cell-sub">${esc(formatDate(order.created_at))}</span></td>
+        <td><span class="admin-cell-strong">${esc(order.customer_name)}</span><span class="admin-cell-sub">${esc(order.customer_phone || "No phone")}</span></td>
+        <td>${badge(order.channel)}</td>
+        <td><span class="admin-cell-strong">${esc(money(order.total_amount))}</span></td>
+        <td>${badge(order.status)}</td>
+      </tr>`).join("")
+    : emptyRow(5, "No orders yet", "Add your first order to see it here.");
+
+  const bookingRows = recentBookings.length
+    ? recentBookings.map((booking) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(booking.patient_name)}</span><span class="admin-cell-sub">${esc(booking.test_name)}</span></td>
+        <td><span class="admin-cell-sub">${esc(formatDate(booking.appointment_date))}</span></td>
+        <td>${badge(booking.status)}</td>
+      </tr>`).join("")
+    : emptyRow(3, "No bookings yet");
+
+  const patientItems = recentPatients.length
+    ? recentPatients.map((customer) => `
+      <button type="button" class="admin-content-row" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer" data-action="manage-customer" data-user-id="${esc(customer.user_id)}">
+        <span class="admin-avatar">${esc(initials(displayName(customer), customer.email))}</span>
+        <span class="admin-content-meta">
+          <strong>${esc(displayName(customer))}</strong>
+          <span class="admin-cell-sub">${esc(customer.email || customer.phone || "Customer account")}</span>
+        </span>
+      </button>`).join("")
+    : `<p class="admin-empty"><i class="fas fa-user-plus"></i>No customer accounts yet.</p>`;
+
+  return `
+    <section class="admin-hero">
+      <div class="admin-hero-copy">
+        <p class="admin-hero-eyebrow">PRIME ADMIN CONTROL</p>
+        <h2>Welcome back, ${esc(firstName)}</h2>
+        <p>Everything in one place: patient accounts and saved addresses, pharmacy and retail orders, the product catalogue, diagnostics operations, and website content.</p>
+      </div>
+      <div class="admin-hero-actions">
+        <button type="button" class="admin-btn admin-btn-gold" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
+        <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="product"><i class="fas fa-box" aria-hidden="true"></i>Add product</button>
+        <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="booking"><i class="fas fa-flask" aria-hidden="true"></i>Add booking</button>
+      </div>
+    </section>
+
+    <section class="admin-stats" aria-label="Key numbers">
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Patients</span><span class="admin-stat-icon is-navy"><i class="fas fa-user-injured"></i></span></div>
+        <strong>${customers.length}</strong>
+        <small>Registered customer accounts</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Open orders</span><span class="admin-stat-icon is-blue"><i class="fas fa-bag-shopping"></i></span></div>
+        <strong>${openOrders}</strong>
+        <small>Pending, processing, or ready</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Order value</span><span class="admin-stat-icon is-gold"><i class="fas fa-coins"></i></span></div>
+        <strong style="font-size:22px">${esc(money(orderValue))}</strong>
+        <small>Excluding cancelled orders</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Products</span><span class="admin-stat-icon is-green"><i class="fas fa-boxes-stacked"></i></span></div>
+        <strong>${activeProducts}</strong>
+        <small>${lowStock ? `${lowStock} low on stock` : "Active in the catalogue"}</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Diagnostics</span><span class="admin-stat-icon is-purple"><i class="fas fa-flask-vial"></i></span></div>
+        <strong>${upcomingBookings}</strong>
+        <small>${activeTests} active test${activeTests === 1 ? "" : "s"} in catalogue</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Site content</span><span class="admin-stat-icon is-red"><i class="fas fa-pen-to-square"></i></span></div>
+        <strong>${content.length}</strong>
+        <small>Editable website entries</small>
+      </article>
+    </section>
+
+    <div class="admin-overview-grid">
+      <section class="admin-card">
+        <div class="admin-card-head">
+          <div><h3>Recent orders</h3><p>Latest pharmacy, retail, and wholesale activity.</p></div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="orders">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>${orderRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <div style="display:grid;gap:18px;align-content:start">
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Upcoming diagnostics</h3><p>Bookings that still need attention.</p></div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="diagnostics">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Patient &amp; test</th><th>Appointment</th><th>Status</th></tr></thead>
+              <tbody>${bookingRows}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Newest patients</h3><p>Recently created customer accounts.</p></div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="patients">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div style="padding:6px 8px">${patientItems}</div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function renderPatients() {
+  const query = state.filters.patientSearch.trim().toLowerCase();
+  const rows = [...state.data.customers]
+    .filter((customer) => {
+      if (!query) return true;
+      return [displayName(customer), customer.email, customer.phone, customer.auth_name]
+        .join(" ")
+        .toLowerCase()
+        .includes(query);
+    })
+    .sort(byDateDesc("account_created_at"));
+
+  const body = rows.length
+    ? rows.map((customer) => `
+      <tr>
+        <td>
+          <div class="admin-main-cell">
+            <span class="admin-avatar">${esc(initials(displayName(customer), customer.email))}</span>
+            <div>
+              <span class="admin-cell-strong">${esc(displayName(customer))}</span>
+              <span class="admin-cell-sub">${esc(customer.email || "Email not available")}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="admin-cell-strong">${esc(customer.phone || "—")}</span>
+          <span class="admin-cell-sub">${customer.email_verified === true ? "Email verified" : customer.email_verified === false ? "Email not verified" : "Account"}</span>
+        </td>
+        <td>${customer.address_count != null ? `<span class="admin-badge is-neutral">${Number(customer.address_count)} saved</span>` : `<span class="admin-cell-sub">—</span>`}</td>
+        <td><span class="admin-cell-sub">${esc(formatDate(customer.account_created_at))}</span></td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="manage-customer" data-user-id="${esc(customer.user_id)}">
+              <i class="fas fa-user-pen" aria-hidden="true"></i>Manage
+            </button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(5, "No patient accounts found", query ? "Try a different search." : "New customer sign-ups will appear here automatically.");
+
+  const fallbackNotice = state.customersFallback
+    ? `<div class="admin-banner" style="margin:14px 18px 0"><i class="fas fa-circle-info"></i><div><strong>Limited patient directory</strong><p>Neon Auth emails and address counts are unavailable until neon/003_admin_dashboard.sql is run in the Neon SQL Editor.</p></div></div>`
+    : "";
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-patientSearch" data-filter="patientSearch" type="search" placeholder="Search patients by name, email, or phone…" value="${esc(state.filters.patientSearch)}">
+        </div>
+        <span class="admin-toolbar-spacer"></span>
+        <span class="admin-filter-count">${rows.length} of ${state.data.customers.length} patients</span>
+      </div>
+      ${fallbackNotice}
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Customer</th><th>Phone</th><th>Addresses</th><th>Joined</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderOrders() {
+  const query = state.filters.orderSearch.trim().toLowerCase();
+  const rows = state.data.orders.filter((order) => {
+    if (state.filters.orderChannel !== "all" && order.channel !== state.filters.orderChannel) return false;
+    if (state.filters.orderStatus !== "all" && order.status !== state.filters.orderStatus) return false;
+    if (!query) return true;
+    return [order.order_code, order.customer_name, order.customer_phone, order.customer_email, order.items_summary, order.branch, order.notes]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
+
+  const body = rows.length
+    ? rows.map((order) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(order.order_code)}</span><span class="admin-cell-sub">${esc(formatDateTime(order.created_at))}</span></td>
+        <td>
+          <span class="admin-cell-strong">${esc(order.customer_name)}</span>
+          <span class="admin-cell-sub">${esc(order.customer_phone || order.customer_email || "No contact")}</span>
+        </td>
+        <td>${badge(order.channel)}</td>
+        <td><span class="admin-cell-clip">${esc(order.items_summary || "No items listed")}</span></td>
+        <td><span class="admin-cell-strong">${esc(money(order.total_amount))}</span><span class="admin-cell-sub">${badge(order.payment_status)}</span></td>
+        <td>
+          <select class="admin-select" data-inline-table="business_orders" data-inline-field="status" data-id="${esc(order.id)}" aria-label="Order status for ${esc(order.order_code)}">
+            ${selectOptions(ORDER_STATUSES, order.status)}
+          </select>
+        </td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="order" data-id="${esc(order.id)}" title="Edit order"><i class="fas fa-pen" aria-hidden="true"></i></button>
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="order" data-id="${esc(order.id)}" title="Delete order" aria-label="Delete order ${esc(order.order_code)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(7, "No orders match", "Adjust the filters or add a new order.");
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-orderSearch" data-filter="orderSearch" type="search" placeholder="Search orders, customers, items…" value="${esc(state.filters.orderSearch)}">
+        </div>
+        <select class="admin-select" id="filter-orderChannel" data-filter="orderChannel" aria-label="Filter by channel">
+          ${selectOptions(optionsWithAll("All channels", BUSINESSES), state.filters.orderChannel)}
+        </select>
+        <select class="admin-select" id="filter-orderStatus" data-filter="orderStatus" aria-label="Filter by status">
+          ${selectOptions(optionsWithAll("All statuses", ORDER_STATUSES), state.filters.orderStatus)}
+        </select>
+        <span class="admin-toolbar-spacer"></span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Items</th><th>Total &amp; payment</th><th>Status</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderProducts() {
+  const query = state.filters.productSearch.trim().toLowerCase();
+  const rows = state.data.products.filter((product) => {
+    if (state.filters.productBusiness !== "all" && product.business !== state.filters.productBusiness) return false;
+    if (!query) return true;
+    return [product.name, product.category, product.description, product.business].join(" ").toLowerCase().includes(query);
+  });
+
+  const body = rows.length
+    ? rows.map((product) => `
+      <tr>
+        <td>
+          <span class="admin-cell-strong">${esc(product.name)}</span>
+          <span class="admin-cell-sub">${esc(product.category || "General")}${product.description ? ` · ${esc(product.description)}` : ""}</span>
+        </td>
+        <td>${badge(product.business)}</td>
+        <td><span class="admin-cell-strong">${esc(money(product.price))}</span></td>
+        <td>
+          <span class="admin-cell-strong">${Number(product.stock)}</span>
+          ${Number(product.stock) <= 10 ? `<span class="admin-cell-sub" style="color:#a87317">Low stock</span>` : ""}
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:9px">
+            <button type="button" class="admin-switch ${product.is_active ? "is-on" : ""}" role="switch" aria-checked="${product.is_active ? "true" : "false"}" aria-label="Toggle ${esc(product.name)} active" data-action="toggle-active" data-table="business_products" data-id="${esc(product.id)}" data-field="is_active" data-value="${product.is_active ? "true" : "false"}"></button>
+            <span class="admin-cell-sub" style="margin:0">${product.is_active ? "Active" : "Hidden"}</span>
+          </div>
+        </td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="product" data-id="${esc(product.id)}" title="Edit product"><i class="fas fa-pen" aria-hidden="true"></i></button>
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="product" data-id="${esc(product.id)}" title="Delete product" aria-label="Delete product ${esc(product.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(6, "No products found", "Try another search or add a product.");
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-productSearch" data-filter="productSearch" type="search" placeholder="Search products by name, category, description…" value="${esc(state.filters.productSearch)}">
+        </div>
+        <select class="admin-select" id="filter-productBusiness" data-filter="productBusiness" aria-label="Filter by business line">
+          ${selectOptions(optionsWithAll("All business lines", BUSINESSES), state.filters.productBusiness)}
+        </select>
+        <span class="admin-toolbar-spacer"></span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="product"><i class="fas fa-plus" aria-hidden="true"></i>Add product</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Product</th><th>Business</th><th>Price</th><th>Stock</th><th>Visibility</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderDiagnostics() {
+  const tabs = [
+    ["bookings", "Bookings", state.data.bookings.length],
+    ["tests", "Test catalogue", state.data.tests.length],
+    ["branches", "Branches", state.data.branches.length],
+  ];
+  const subtabs = `<div class="admin-subtabs" role="tablist" aria-label="Diagnostics sections">
+    ${tabs.map(([tab, label, count]) => `
+      <button type="button" class="admin-subtab ${state.diagTab === tab ? "is-active" : ""}" role="tab" aria-selected="${state.diagTab === tab ? "true" : "false"}" data-action="diag-tab" data-tab="${tab}">
+        ${esc(label)} <span style="opacity:.68">(${count})</span>
+      </button>`).join("")}
+  </div>`;
+
+  if (state.diagTab === "tests") return subtabs + renderDiagTests();
+  if (state.diagTab === "branches") return subtabs + renderDiagBranches();
+  return subtabs + renderDiagBookings();
+}
+
+function renderDiagBookings() {
+  const query = state.filters.bookingSearch.trim().toLowerCase();
+  const rows = state.data.bookings.filter((booking) => {
+    if (state.filters.bookingStatus !== "all" && booking.status !== state.filters.bookingStatus) return false;
+    if (!query) return true;
+    return [booking.reference, booking.patient_name, booking.phone, booking.email, booking.test_name, booking.branch, booking.notes]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
+
+  const body = rows.length
+    ? rows.map((booking) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(booking.reference)}</span><span class="admin-cell-sub">${esc(formatDate(booking.created_at))}</span></td>
+        <td>
+          <span class="admin-cell-strong">${esc(booking.patient_name)}</span>
+          <span class="admin-cell-sub">${esc(booking.phone || booking.email || "No contact")}</span>
+        </td>
+        <td><span class="admin-cell-strong">${esc(booking.test_name)}</span></td>
+        <td><span class="admin-cell-sub">${esc(booking.branch || "No branch selected")}</span></td>
+        <td><span class="admin-cell-strong">${esc(formatDate(booking.appointment_date))}</span>${booking.notes ? `<span class="admin-cell-sub">${esc(booking.notes)}</span>` : ""}</td>
+        <td>
+          <select class="admin-select" data-inline-table="diagnostics_bookings" data-inline-field="status" data-id="${esc(booking.id)}" aria-label="Booking status for ${esc(booking.reference)}">
+            ${selectOptions(BOOKING_STATUSES, booking.status)}
+          </select>
+        </td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Edit booking"><i class="fas fa-pen" aria-hidden="true"></i></button>
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Delete booking" aria-label="Delete booking ${esc(booking.reference)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(7, "No bookings match", "Adjust the filters or add a new booking.");
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-bookingSearch" data-filter="bookingSearch" type="search" placeholder="Search reference, patient, test, branch…" value="${esc(state.filters.bookingSearch)}">
+        </div>
+        <select class="admin-select" id="filter-bookingStatus" data-filter="bookingStatus" aria-label="Filter bookings by status">
+          ${selectOptions(optionsWithAll("All statuses", BOOKING_STATUSES), state.filters.bookingStatus)}
+        </select>
+        <span class="admin-toolbar-spacer"></span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="booking"><i class="fas fa-plus" aria-hidden="true"></i>New booking</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Reference</th><th>Patient</th><th>Test</th><th>Branch</th><th>Appointment</th><th>Status</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderDiagTests() {
+  const query = state.filters.testSearch.trim().toLowerCase();
+  const rows = state.data.tests.filter((test) => {
+    if (!query) return true;
+    return [test.code, test.name, test.department, test.sample_type, test.turnaround, test.description]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
+
+  const body = rows.length
+    ? rows.map((test) => `
+      <tr>
+        <td>
+          <span class="admin-cell-strong">${esc(test.name)}</span>
+          <span class="admin-cell-sub">${esc(test.code || "No code")}${test.description ? ` · ${esc(test.description)}` : ""}</span>
+        </td>
+        <td><span class="admin-cell-strong">${esc(test.department || "General")}</span></td>
+        <td><span class="admin-cell-sub">${esc(test.sample_type || "—")} · ${esc(test.turnaround || "—")}</span></td>
+        <td><span class="admin-cell-strong">${esc(money(test.price))}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:9px">
+            <button type="button" class="admin-switch ${test.is_active ? "is-on" : ""}" role="switch" aria-checked="${test.is_active ? "true" : "false"}" aria-label="Toggle ${esc(test.name)} active" data-action="toggle-active" data-table="diagnostics_tests" data-id="${esc(test.id)}" data-field="is_active" data-value="${test.is_active ? "true" : "false"}"></button>
+            <span class="admin-cell-sub" style="margin:0">${test.is_active ? "Active" : "Hidden"}</span>
+          </div>
+        </td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="test" data-id="${esc(test.id)}" title="Edit test"><i class="fas fa-pen" aria-hidden="true"></i></button>
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="test" data-id="${esc(test.id)}" title="Delete test" aria-label="Delete test ${esc(test.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(6, "No tests found", "Try another search or add a test.");
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-testSearch" data-filter="testSearch" type="search" placeholder="Search tests by name, department, sample…" value="${esc(state.filters.testSearch)}">
+        </div>
+        <span class="admin-toolbar-spacer"></span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="test"><i class="fas fa-plus" aria-hidden="true"></i>Add test</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Test</th><th>Department</th><th>Sample &amp; turnaround</th><th>Price</th><th>Visibility</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderDiagBranches() {
+  const body = state.data.branches.length
+    ? state.data.branches.map((branch) => `
+      <tr>
+        <td>
+          <div class="admin-main-cell">
+            <span class="admin-avatar" style="border-radius:12px"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+            <div>
+              <span class="admin-cell-strong">${esc(branch.name)}</span>
+              <span class="admin-cell-sub">${esc(branch.city || "City not set")}</span>
+            </div>
+          </div>
+        </td>
+        <td><span class="admin-cell-clip">${esc(branch.address || "—")}</span></td>
+        <td><span class="admin-cell-strong">${esc(branch.phone || "—")}</span></td>
+        <td><span class="admin-cell-sub">${esc(branch.hours || "—")}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:9px">
+            <button type="button" class="admin-switch ${branch.is_active ? "is-on" : ""}" role="switch" aria-checked="${branch.is_active ? "true" : "false"}" aria-label="Toggle ${esc(branch.name)} active" data-action="toggle-active" data-table="diagnostics_branches" data-id="${esc(branch.id)}" data-field="is_active" data-value="${branch.is_active ? "true" : "false"}"></button>
+            <span class="admin-cell-sub" style="margin:0">${branch.is_active ? "Active" : "Hidden"}</span>
+          </div>
+        </td>
+        <td>
+          <div class="admin-row-actions">
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Edit branch"><i class="fas fa-pen" aria-hidden="true"></i></button>
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Delete branch" aria-label="Delete branch ${esc(branch.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </div>
+        </td>
+      </tr>`).join("")
+    : emptyRow(6, "No branches yet", "Add your first diagnostics branch.");
+
+  return `
+    <section class="admin-card">
+      <div class="admin-toolbar">
+        <span class="admin-filter-count">${state.data.branches.length} branch${state.data.branches.length === 1 ? "" : "es"} configured</span>
+        <span class="admin-toolbar-spacer"></span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="branch"><i class="fas fa-plus" aria-hidden="true"></i>Add branch</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Branch</th><th>Address</th><th>Phone</th><th>Opening hours</th><th>Visibility</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderContent() {
+  const query = state.filters.contentSearch.trim().toLowerCase();
+  const rows = state.data.content.filter((entry) => {
+    if (!query) return true;
+    return [entry.key, entry.page, entry.label, entry.value].join(" ").toLowerCase().includes(query);
+  });
+  const pages = [...new Set(rows.map((entry) => entry.page || "general"))];
+
+  const groups = pages.length
+    ? pages.map((page) => {
+        const entries = rows.filter((entry) => (entry.page || "general") === page);
+        return `
+          <section class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <div class="admin-content-page-title"><i class="fas fa-file-lines" aria-hidden="true"></i><h3>${esc(humanize(page))}</h3></div>
+                <p>${entries.length} editable ${entries.length === 1 ? "entry" : "entries"} on the ${esc(page)} page</p>
+              </div>
+            </div>
+            <div>
+              ${entries.map((entry) => `
+                <div class="admin-content-row">
+                  <div class="admin-content-meta">
+                    <strong>${esc(entry.label || humanize(entry.key))}</strong>
+                    <code>${esc(entry.key)}</code>
+                  </div>
+                  <div class="admin-content-value">${entry.value ? esc(entry.value) : `<span style="color:#8ba0bb">Empty value</span>`}</div>
+                  <div class="admin-row-actions">
+                    <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="content" data-id="${esc(entry.key)}"><i class="fas fa-pen" aria-hidden="true"></i>Edit</button>
+                    <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="content" data-id="${esc(entry.key)}" title="Delete content entry" aria-label="Delete content entry ${esc(entry.key)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </section>`;
+      }).join("")
+    : `<section class="admin-card"><div class="admin-empty"><i class="fas fa-pen-to-square"></i><strong>No content entries found</strong><br>${query ? "Try a different search." : "Add site content entries to manage website text from here."}</div></section>`;
+
+  return `
+    <section class="admin-card" style="margin-bottom:16px">
+      <div class="admin-toolbar" style="border-bottom:0">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-contentSearch" data-filter="contentSearch" type="search" placeholder="Search website text, labels, keys…" value="${esc(state.filters.contentSearch)}">
+        </div>
+        <span class="admin-toolbar-spacer"></span>
+        <span class="admin-filter-count">${rows.length} of ${state.data.content.length} entries</span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="content"><i class="fas fa-plus" aria-hidden="true"></i>Add content</button>
+      </div>
+    </section>
+    <div class="admin-content-groups">${groups}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Entity forms (create / edit)
+// ---------------------------------------------------------------------------
+function openEntityForm(entity, id = null) {
+  if (entity === "product") return openProductForm(id);
+  if (entity === "order") return openOrderForm(id);
+  if (entity === "test") return openTestForm(id);
+  if (entity === "branch") return openBranchForm(id);
+  if (entity === "booking") return openBookingForm(id);
+  if (entity === "content") return openContentForm(id);
+  return undefined;
+}
+
+function openProductForm(id) {
+  const row = id ? state.data.products.find((product) => product.id === id) : null;
+  if (id && !row) {
+    showToast("Product not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    { name: "name", label: "Product name", required: true, minLength: 2, maxLength: 140, full: true, placeholder: "e.g. Paracetamol 500mg" },
+    { name: "business", label: "Business line", type: "select", options: BUSINESSES.map((business) => ({ value: business, label: humanize(business) })), required: true },
+    { name: "category", label: "Category", required: true, maxLength: 80, placeholder: "e.g. Pain relief" },
+    { name: "price", label: "Price (GHS)", type: "number", min: 0, step: "0.01", required: true },
+    { name: "stock", label: "Stock quantity", type: "number", min: 0, step: "1", required: true },
+    { name: "description", label: "Description", type: "textarea", maxLength: 600, full: true, placeholder: "Short description shown to customers" },
+    { name: "is_active", label: "Visible and active in the catalogue", type: "checkbox" },
+  ];
+  const values = row
+    ? { ...row, price: Number(row.price), stock: Number(row.stock) }
+    : { name: "", business: "pharmacy", category: "", price: 0, stock: 0, description: "", is_active: true };
+
+  openFormModal({
+    title: row ? "Edit product" : "Add product",
+    eyebrow: "CATALOGUE",
+    fields,
+    values,
+    submitLabel: row ? "Save product" : "Add product",
+    async onSubmit(raw) {
+      const payload = {
+        name: raw.name,
+        business: raw.business,
+        category: raw.category,
+        description: raw.description,
+        price: raw.price,
+        stock: Math.round(raw.stock),
+        is_active: raw.is_active,
+      };
+      if (row) await updateRow("business_products", "id", row.id, payload);
+      else await insertRow("business_products", payload);
+      await refreshAndRender();
+      showToast(row ? "Product updated." : "Product added.");
+    },
+  });
+}
+
+function openOrderForm(id) {
+  const row = id ? state.data.orders.find((order) => order.id === id) : null;
+  if (id && !row) {
+    showToast("Order not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    { name: "order_code", label: "Order code", required: true, maxLength: 60, placeholder: "e.g. R#20261218-001" },
+    { name: "channel", label: "Channel", type: "select", options: BUSINESSES, required: true },
+    { name: "status", label: "Order status", type: "select", options: ORDER_STATUSES, required: true },
+    { name: "payment_status", label: "Payment", type: "select", options: PAYMENT_STATUSES, required: true },
+    { name: "customer_name", label: "Customer name", required: true, minLength: 2, maxLength: 120 },
+    { name: "customer_phone", label: "Phone", type: "tel", maxLength: 30, placeholder: "+233 20 123 4567" },
+    { name: "customer_email", label: "Email", type: "email", maxLength: 254, placeholder: "customer@example.com" },
+    { name: "total_amount", label: "Total (GHS)", type: "number", min: 0, step: "0.01", required: true },
+    { name: "items_summary", label: "Items", type: "textarea", maxLength: 1000, full: true, placeholder: "e.g. 2 x Paracetamol 500mg, 1 x Vitamin C" },
+    { name: "branch", label: "Branch / fulfilment point", maxLength: 160, full: true, placeholder: "Mistikal Pharmacy - Kumasi Branch" },
+    { name: "notes", label: "Internal notes", type: "textarea", maxLength: 1000, full: true, placeholder: "Optional notes for the team" },
+  ];
+  const newCode = `ORD-${Date.now().toString(36).toUpperCase()}`;
+  const values = row
+    ? { ...row, total_amount: Number(row.total_amount) }
+    : {
+        order_code: newCode,
+        channel: "pharmacy",
+        status: "pending",
+        payment_status: "unpaid",
+        customer_name: "",
+        customer_phone: "",
+        customer_email: "",
+        total_amount: 0,
+        items_summary: "",
+        branch: "",
+        notes: "",
+      };
+
+  openFormModal({
+    title: row ? `Edit ${row.order_code}` : "New order",
+    eyebrow: "ORDERS",
+    fields,
+    values,
+    submitLabel: row ? "Save order" : "Create order",
+    async onSubmit(raw) {
+      const payload = {
+        order_code: raw.order_code,
+        channel: raw.channel,
+        status: raw.status,
+        payment_status: raw.payment_status,
+        customer_name: raw.customer_name,
+        customer_phone: raw.customer_phone,
+        customer_email: raw.customer_email,
+        total_amount: raw.total_amount,
+        items_summary: raw.items_summary,
+        branch: raw.branch,
+        notes: raw.notes,
+      };
+      if (row) await updateRow("business_orders", "id", row.id, payload);
+      else await insertRow("business_orders", { ...payload, currency: "GHS" });
+      await refreshAndRender();
+      showToast(row ? "Order updated." : "Order created.");
+    },
+  });
+}
+
+function openTestForm(id) {
+  const row = id ? state.data.tests.find((test) => test.id === id) : null;
+  if (id && !row) {
+    showToast("Test not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    { name: "name", label: "Test name", required: true, minLength: 2, maxLength: 140, full: true, placeholder: "e.g. Full Blood Count (FBC)" },
+    { name: "code", label: "Short code", maxLength: 40, placeholder: "e.g. FBC" },
+    { name: "department", label: "Department", required: true, maxLength: 80, placeholder: "e.g. Haematology" },
+    { name: "sample_type", label: "Sample type", required: true, maxLength: 60, placeholder: "e.g. Blood" },
+    { name: "turnaround", label: "Turnaround", required: true, maxLength: 60, placeholder: "e.g. Same Day" },
+    { name: "price", label: "Price (GHS)", type: "number", min: 0, step: "0.01", required: true },
+    { name: "description", label: "Description", type: "textarea", maxLength: 600, full: true, placeholder: "What the test checks" },
+    { name: "is_active", label: "Visible and active in the test catalogue", type: "checkbox" },
+  ];
+  const values = row
+    ? { ...row, price: Number(row.price) }
+    : { name: "", code: "", department: "", sample_type: "Blood", turnaround: "Same Day", price: 0, description: "", is_active: true };
+
+  openFormModal({
+    title: row ? "Edit test" : "Add test",
+    eyebrow: "DIAGNOSTICS CATALOGUE",
+    fields,
+    values,
+    submitLabel: row ? "Save test" : "Add test",
+    async onSubmit(raw) {
+      const payload = {
+        name: raw.name,
+        code: raw.code,
+        department: raw.department,
+        sample_type: raw.sample_type,
+        turnaround: raw.turnaround,
+        price: raw.price,
+        description: raw.description,
+        is_active: raw.is_active,
+      };
+      if (row) await updateRow("diagnostics_tests", "id", row.id, payload);
+      else await insertRow("diagnostics_tests", payload);
+      await refreshAndRender();
+      showToast(row ? "Test updated." : "Test added.");
+    },
+  });
+}
+
+function openBranchForm(id) {
+  const row = id ? state.data.branches.find((branch) => branch.id === id) : null;
+  if (id && !row) {
+    showToast("Branch not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    { name: "name", label: "Branch name", required: true, minLength: 2, maxLength: 140, full: true, placeholder: "e.g. Accra - Main Laboratory" },
+    { name: "city", label: "City / town", required: true, maxLength: 100 },
+    { name: "phone", label: "Phone", type: "tel", maxLength: 40, placeholder: "+233 594 381 777" },
+    { name: "address", label: "Address / landmark", maxLength: 250, full: true },
+    { name: "hours", label: "Opening hours", maxLength: 120, full: true, placeholder: "Mon-Sat, 7:00 AM - 8:00 PM" },
+    { name: "is_active", label: "Branch is open and accepting bookings", type: "checkbox" },
+  ];
+  const values = row
+    ? { ...row }
+    : { name: "", city: "", phone: "", address: "", hours: "", is_active: true };
+
+  openFormModal({
+    title: row ? "Edit branch" : "Add branch",
+    eyebrow: "DIAGNOSTICS BRANCHES",
+    fields,
+    values,
+    submitLabel: row ? "Save branch" : "Add branch",
+    async onSubmit(raw) {
+      const payload = {
+        name: raw.name,
+        city: raw.city,
+        phone: raw.phone,
+        address: raw.address,
+        hours: raw.hours,
+        is_active: raw.is_active,
+      };
+      if (row) await updateRow("diagnostics_branches", "id", row.id, payload);
+      else await insertRow("diagnostics_branches", payload);
+      await refreshAndRender();
+      showToast(row ? "Branch updated." : "Branch added.");
+    },
+  });
+}
+
+function openBookingForm(id) {
+  const row = id ? state.data.bookings.find((booking) => booking.id === id) : null;
+  if (id && !row) {
+    showToast("Booking not found. Refresh and try again.", "error");
+    return;
+  }
+
+  const testNames = state.data.tests.map((test) => test.name);
+  if (row?.test_name && !testNames.includes(row.test_name)) testNames.unshift(row.test_name);
+  const branchNames = state.data.branches.map((branch) => branch.name);
+  if (row?.branch && !branchNames.includes(row.branch)) branchNames.unshift(row.branch);
+
+  const testField = testNames.length
+    ? { name: "test_name", label: "Test", type: "select", options: testNames, required: true }
+    : { name: "test_name", label: "Test name", required: true, maxLength: 140, placeholder: "e.g. Full Blood Count (FBC)" };
+  const branchField = branchNames.length
+    ? { name: "branch", label: "Branch", type: "select", options: [{ value: "", label: "No branch selected" }, ...branchNames.map((name) => ({ value: name, label: name }))] }
+    : { name: "branch", label: "Branch", maxLength: 140, placeholder: "e.g. Accra - Main Laboratory" };
+
+  const fields = [
+    { name: "reference", label: "Reference", required: true, maxLength: 60 },
+    { name: "status", label: "Booking status", type: "select", options: BOOKING_STATUSES, required: true },
+    { name: "patient_name", label: "Patient name", required: true, minLength: 2, maxLength: 120 },
+    { name: "phone", label: "Phone", type: "tel", maxLength: 30, placeholder: "+233 20 123 4567" },
+    { name: "email", label: "Email", type: "email", maxLength: 254, placeholder: "patient@example.com" },
+    testField,
+    branchField,
+    { name: "appointment_date", label: "Appointment date", type: "date" },
+    { name: "notes", label: "Notes", type: "textarea", maxLength: 1000, full: true, placeholder: "Optional notes for the laboratory team" },
+  ];
+
+  const newReference = `DIA-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${String(Math.floor(Math.random() * 900) + 100)}`;
+  const values = row
+    ? { ...row, appointment_date: row.appointment_date || "" }
+    : {
+        reference: newReference,
+        status: "pending",
+        patient_name: "",
+        phone: "",
+        email: "",
+        test_name: testNames[0] || "",
+        branch: branchNames[0] || "",
+        appointment_date: "",
+        notes: "",
+      };
+
+  openFormModal({
+    title: row ? `Edit ${row.reference}` : "New diagnostics booking",
+    eyebrow: "DIAGNOSTICS BOOKINGS",
+    fields,
+    values,
+    submitLabel: row ? "Save booking" : "Create booking",
+    async onSubmit(raw) {
+      const payload = {
+        reference: raw.reference,
+        status: raw.status,
+        patient_name: raw.patient_name,
+        phone: raw.phone,
+        email: raw.email,
+        test_name: raw.test_name,
+        branch: raw.branch,
+        appointment_date: raw.appointment_date || null,
+        notes: raw.notes,
+      };
+      if (row) await updateRow("diagnostics_bookings", "id", row.id, payload);
+      else await insertRow("diagnostics_bookings", payload);
+      await refreshAndRender();
+      showToast(row ? "Booking updated." : "Booking created.");
+    },
+  });
+}
+
+function openContentForm(key) {
+  const row = key ? state.data.content.find((entry) => entry.key === key) : null;
+  if (key && !row) {
+    showToast("Content entry not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    {
+      name: "key",
+      label: "Content key",
+      required: true,
+      minLength: 2,
+      maxLength: 80,
+      pattern: /^[a-z0-9][a-z0-9._-]{1,79}$/,
+      patternMessage: "Use lowercase letters, numbers, dots, dashes, or underscores, e.g. home.hero.title.",
+      disabled: Boolean(row),
+      hint: row ? "The key cannot be changed after creation." : "Lowercase identifier, e.g. home.hero.title",
+    },
+    { name: "page", label: "Page", required: true, maxLength: 60, placeholder: "home" },
+    { name: "label", label: "Label", required: true, maxLength: 120, placeholder: "Home hero heading" },
+    { name: "value", label: "Text value", type: "textarea", rows: 5, maxLength: 4000, full: true, placeholder: "Website text shown for this key" },
+  ];
+  const values = row
+    ? { ...row }
+    : { key: "", page: "home", label: "", value: "" };
+
+  openFormModal({
+    title: row ? "Edit content entry" : "Add content entry",
+    eyebrow: "WEBSITE CONTENT",
+    fields,
+    values,
+    submitLabel: row ? "Save entry" : "Add entry",
+    async onSubmit(raw) {
+      const payload = {
+        page: raw.page,
+        label: raw.label,
+        value: raw.value,
+      };
+      if (row) {
+        await updateRow("site_content", "key", row.key, payload);
+      } else {
+        await insertRow("site_content", { key: raw.key, ...payload });
+      }
+      await refreshAndRender();
+      showToast(row ? "Content entry updated." : "Content entry added.");
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Row actions
+// ---------------------------------------------------------------------------
+async function handleDeleteEntity(entity, id) {
+  const config = ENTITY_CONFIG[entity];
+  if (!config) return;
+  const list = state.data[config.listKey] || [];
+  const row = list.find((item) => String(item[config.idColumn]) === String(id));
+  if (!row) return;
+  const label = entity === "order"
+    ? row.order_code
+    : entity === "booking"
+      ? row.reference
+      : entity === "content"
+        ? (row.label || row.key)
+        : row.name;
+  if (!window.confirm(`Delete the ${config.label} "${label}"? This cannot be undone.`)) return;
+
+  try {
+    await deleteRow(config.table, config.idColumn, id);
+    await refreshAndRender();
+    showToast(`${humanize(config.label)} deleted.`);
+  } catch (error) {
+    showToast(error.message || "Could not delete.", "error");
+  }
+}
+
+async function handleToggleActive(table, id, field, currentValue, button) {
+  if (button) button.disabled = true;
+  try {
+    await updateRow(table, "id", id, { [field]: !currentValue });
+    await refreshAndRender();
+    showToast(!currentValue ? "Now visible and active." : "Now hidden from the public catalogue.");
+  } catch (error) {
+    showToast(error.message || "Could not update visibility.", "error");
+    if (button) button.disabled = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Patient detail + saved addresses
+// ---------------------------------------------------------------------------
+async function clearOtherDefaults(userId, exceptId = null) {
+  try {
+    let query = state.client
+      .from("customer_addresses")
+      .update({ is_default: false })
+      .eq("user_id", userId)
+      .eq("is_default", true);
+    if (exceptId) query = query.neq("id", exceptId);
+    const { error } = await query;
+    if (error) throw new Error(dbErrorMessage(error, "The default address could not be updated."));
+  } catch (error) {
+    throw new Error(error?.message ? dbErrorMessage(error) : "The default address could not be updated.");
+  }
+}
+
+async function setDefaultAddressFor(userId, addressId) {
+  await clearOtherDefaults(userId, addressId);
+  await updateRow("customer_addresses", "id", addressId, { is_default: true });
+}
+
+async function deleteCustomerAddress(userId, address) {
+  await deleteRow("customer_addresses", "id", address.id);
+  if (!address.is_default) return;
+  const { data } = await state.client
+    .from("customer_addresses")
+    .select("id")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const next = data?.[0];
+  if (next) await updateRow("customer_addresses", "id", next.id, { is_default: true });
+}
+
+async function openCustomerModal(userId) {
+  const customer = state.data.customers.find((item) => item.user_id === userId);
+  if (!customer) {
+    showToast("Customer not found. Refresh and try again.", "error");
+    return;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "admin-customer";
+  wrapper.innerHTML = `
+    <div class="admin-customer-banner">
+      <span class="admin-avatar">${esc(initials(displayName(customer), customer.email))}</span>
+      <div class="admin-customer-identity">
+        <strong>${esc(displayName(customer))}</strong>
+        <span>${esc(customer.email || "Email not available")}${customer.account_created_at ? ` · Joined ${esc(formatDate(customer.account_created_at))}` : ""}</span>
+      </div>
+      ${customer.email_verified === true ? `<span class="admin-badge is-green">Email verified</span>` : customer.email_verified === false ? `<span class="admin-badge is-amber">Email not verified</span>` : ""}
+    </div>
+
+    <section class="admin-customer-section">
+      <div class="admin-customer-section-head">
+        <div><h3>Profile details</h3><p>Update the patient's name and phone number.</p></div>
+      </div>
+      <form id="adminProfileForm" class="admin-form" novalidate>
+        <div class="admin-form-grid">
+          <div class="admin-field">
+            <label for="adminProfileName">Full name</label>
+            <input class="admin-input" id="adminProfileName" name="fullName" type="text" value="${esc(customer.full_name || customer.auth_name || "")}" autocomplete="off">
+          </div>
+          <div class="admin-field">
+            <label for="adminProfilePhone">Phone number</label>
+            <input class="admin-input" id="adminProfilePhone" name="phone" type="tel" value="${esc(customer.phone || "")}" placeholder="+233 20 123 4567" autocomplete="off">
+          </div>
+        </div>
+        <p class="admin-message" id="adminProfileMessage" role="status" aria-live="polite" hidden></p>
+        <div class="admin-form-actions">
+          <button type="submit" class="admin-btn admin-btn-primary" id="adminProfileSave"><i class="fas fa-floppy-disk" aria-hidden="true"></i>Save profile</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-customer-section">
+      <div class="admin-customer-section-head">
+        <div><h3>Saved addresses</h3><p id="adminAddressSummary">Loading addresses…</p></div>
+        <button type="button" class="admin-btn admin-btn-gold admin-btn-sm" id="adminAddAddressBtn"><i class="fas fa-plus" aria-hidden="true"></i>Add address</button>
+      </div>
+      <p class="admin-message" id="adminAddressMessage" role="status" aria-live="polite" hidden></p>
+      <div class="admin-address-list" id="adminAddressList"></div>
+    </section>`;
+
+  openModal({ title: displayName(customer), eyebrow: "PATIENT & CUSTOMER", content: wrapper, wide: true });
+
+  const profileForm = wrapper.querySelector("#adminProfileForm");
+  const profileMessage = wrapper.querySelector("#adminProfileMessage");
+  const addressList = wrapper.querySelector("#adminAddressList");
+  const addressSummary = wrapper.querySelector("#adminAddressSummary");
+  const addressMessage = wrapper.querySelector("#adminAddressMessage");
+  let addresses = [];
+
+  async function loadAddresses(message = "", kind = "") {
+    setFormMessage(addressMessage, "Loading addresses…");
+    if (!state.setupNeeded || customer.address_count != null) {
+      const { data, error } = await state.client
+        .from("customer_addresses")
+        .select("*")
+        .eq("user_id", userId)
+        .order("is_default", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) {
+        addresses = [];
+        addressSummary.textContent = "Addresses unavailable";
+        addressList.innerHTML = `<p class="admin-empty" style="padding:18px 8px"><i class="fas fa-location-dot"></i>${esc(dbErrorMessage(error, "Addresses could not be loaded."))}</p>`;
+        setFormMessage(addressMessage, "", "");
+        return;
+      }
+      addresses = Array.isArray(data) ? data : [];
+    } else {
+      addresses = [];
+    }
+    addressSummary.textContent = addresses.length
+      ? `${addresses.length} saved address${addresses.length === 1 ? "" : "es"} · up to 10 allowed`
+      : "No saved addresses yet";
+    renderAddresses();
+    setFormMessage(addressMessage, message, kind);
+  }
+
+  function renderAddresses() {
+    if (!addresses.length) {
+      addressList.innerHTML = `<p class="admin-empty" style="padding:18px 8px"><i class="fas fa-location-dot"></i>This patient has not saved an address yet.</p>`;
+      return;
+    }
+    addressList.innerHTML = addresses.map((address) => {
+      const locality = [address.city, address.region].filter(Boolean).join(", ");
+      const recipient = [address.recipient_name, address.recipient_phone].filter(Boolean).join(" · ");
+      return `
+        <article class="admin-address-card ${address.is_default ? "is-default" : ""}">
+          <div class="admin-address-head">
+            <strong>${esc(address.label)}</strong>
+            ${address.is_default ? `<span class="admin-badge is-gold">Default</span>` : ""}
+          </div>
+          <p class="admin-address-lines">
+            ${esc(address.address_line)}<br>
+            ${esc(locality)}${address.digital_address ? `<br>Digital address: ${esc(address.digital_address)}` : ""}${recipient ? `<br>Recipient: ${esc(recipient)}` : ""}
+          </p>
+          <div class="admin-address-actions">
+            <button type="button" class="admin-btn admin-btn-subtle admin-btn-sm" data-addr-action="edit" data-id="${esc(address.id)}">Edit</button>
+            ${address.is_default ? "" : `<button type="button" class="admin-btn admin-btn-subtle admin-btn-sm" data-addr-action="default" data-id="${esc(address.id)}">Set as default</button>`}
+            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-addr-action="delete" data-id="${esc(address.id)}">Delete</button>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const fullName = wrapper.querySelector("#adminProfileName").value.trim();
+    const phone = wrapper.querySelector("#adminProfilePhone").value.trim();
+    if (fullName.length < 2 || fullName.length > 120) {
+      setFormMessage(profileMessage, "Enter a full name between 2 and 120 characters.", "error");
+      return;
+    }
+    if (!PHONE_PATTERN.test(phone)) {
+      setFormMessage(profileMessage, "Enter a valid phone number, for example +233 20 123 4567.", "error");
+      return;
+    }
+    const saveButton = wrapper.querySelector("#adminProfileSave");
+    saveButton.disabled = true;
+    setFormMessage(profileMessage, "Saving profile…");
+    try {
+      if (customer.profile_created_at) {
+        await updateRow("customer_profiles", "user_id", userId, { full_name: fullName, phone });
+      } else {
+        await insertRow("customer_profiles", { user_id: userId, full_name: fullName, phone });
+      }
+      await refreshAndRender();
+      customer.full_name = fullName;
+      customer.phone = phone;
+      customer.profile_created_at = customer.profile_created_at || new Date().toISOString();
+      const heading = wrapper.querySelector(".admin-customer-identity strong");
+      if (heading) heading.textContent = fullName;
+      $("adminModalTitle").textContent = fullName;
+      setFormMessage(profileMessage, "Profile saved.", "success");
+      showToast("Patient profile saved.");
+    } catch (error) {
+      setFormMessage(profileMessage, error.message || "Could not save the profile.", "error");
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  wrapper.querySelector("#adminAddAddressBtn").addEventListener("click", () => {
+    openAddressForm({
+      userId,
+      customer,
+      address: null,
+      onCancel: () => openCustomerModal(userId),
+      onDone: () => openCustomerModal(userId),
+    });
+  });
+
+  addressList.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-addr-action]");
+    if (!button) return;
+    const address = addresses.find((item) => String(item.id) === String(button.dataset.id));
+    if (!address) return;
+    const action = button.dataset.addrAction;
+
+    if (action === "edit") {
+      openAddressForm({
+        userId,
+        customer,
+        address,
+        onCancel: () => openCustomerModal(userId),
+        onDone: () => openCustomerModal(userId),
+      });
+      return;
+    }
+
+    if (action === "default") {
+      button.disabled = true;
+      setFormMessage(addressMessage, "Updating default address…");
+      try {
+        await setDefaultAddressFor(userId, address.id);
+        await refreshAndRender();
+        await loadAddresses(`"${address.label}" is now the default address.`, "success");
+        showToast("Default address updated.");
+      } catch (error) {
+        setFormMessage(addressMessage, error.message || "Could not update the default address.", "error");
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (action === "delete") {
+      if (!window.confirm(`Delete the saved address "${address.label}"?`)) return;
+      button.disabled = true;
+      setFormMessage(addressMessage, "Deleting address…");
+      try {
+        await deleteCustomerAddress(userId, address);
+        await refreshAndRender();
+        await loadAddresses("Address deleted.", "success");
+        showToast("Address deleted.");
+      } catch (error) {
+        setFormMessage(addressMessage, error.message || "Could not delete the address.", "error");
+        button.disabled = false;
+      }
+    }
+  });
+
+  await loadAddresses();
+}
+
+function openAddressForm({ userId, customer, address, onDone, onCancel }) {
+  const fields = [
+    { name: "label", label: "Label", required: true, maxLength: 40, placeholder: "Home, Work, Pharmacy pickup…" },
+    { name: "recipient_name", label: "Recipient name", optionalMinLength: 2, maxLength: 120, placeholder: customer.full_name || customer.auth_name || "Who receives the delivery?" },
+    { name: "recipient_phone", label: "Recipient phone", type: "tel", pattern: PHONE_PATTERN, patternMessage: "Enter a valid phone number, or leave it blank.", maxLength: 24, placeholder: "+233 20 123 4567" },
+    { name: "address_line", label: "Street address / landmark", required: true, minLength: 3, maxLength: 250, full: true, placeholder: "House number, street, nearest landmark" },
+    { name: "city", label: "City / town", required: true, minLength: 2, maxLength: 100 },
+    { name: "region", label: "Region / state", maxLength: 100 },
+    { name: "digital_address", label: "GhanaPost GPS / digital address", pattern: DIGITAL_ADDRESS_PATTERN, patternMessage: "Use letters, numbers, spaces, or dashes, up to 40 characters.", maxLength: 40, placeholder: "GA-123-4567" },
+    {
+      name: "is_default",
+      label: "Make this the default address",
+      type: "checkbox",
+      disabled: Boolean(address?.is_default),
+      hint: address?.is_default ? "This address is already the default." : "",
+    },
+  ];
+  const values = address
+    ? { ...address }
+    : {
+        label: "",
+        recipient_name: customer.full_name || customer.auth_name || "",
+        recipient_phone: customer.phone || "",
+        address_line: "",
+        city: "",
+        region: "",
+        digital_address: "",
+        is_default: false,
+      };
+
+  openFormModal({
+    title: address ? `Edit "${address.label}"` : `Add address for ${displayName(customer)}`,
+    eyebrow: "SAVED ADDRESS",
+    fields,
+    values,
+    submitLabel: address ? "Save address" : "Add address",
+    onCancel,
+    afterClose: onDone,
+    async onSubmit(raw) {
+      const { data: existingRows, error: listError } = await state.client
+        .from("customer_addresses")
+        .select("id, is_default")
+        .eq("user_id", userId);
+      if (listError) throw new Error(dbErrorMessage(listError, "Address could not be saved."));
+      const rows = Array.isArray(existingRows) ? existingRows : [];
+      if (!address && rows.length >= 10) {
+        throw new Error("This customer already has 10 saved addresses. Delete one before adding another.");
+      }
+      const requestedDefault = Boolean(raw.is_default) || Boolean(address?.is_default);
+      const shouldDefault = requestedDefault || rows.length === 0;
+      if (shouldDefault) await clearOtherDefaults(userId, address?.id || null);
+
+      const record = {
+        label: raw.label,
+        recipient_name: raw.recipient_name || null,
+        recipient_phone: raw.recipient_phone || null,
+        address_line: raw.address_line,
+        city: raw.city,
+        region: raw.region || null,
+        digital_address: raw.digital_address ? raw.digital_address.toUpperCase() : null,
+        is_default: shouldDefault,
+      };
+      if (address) {
+        await updateRow("customer_addresses", "id", address.id, record);
+      } else {
+        await insertRow("customer_addresses", { ...record, user_id: userId });
+      }
+      await refreshAndRender();
+      showToast(address ? "Address updated." : "Address added.");
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Navigation, events & boot
+// ---------------------------------------------------------------------------
+function setSidebarOpen(open) {
+  const sidebar = $("adminSidebar");
+  const backdrop = $("adminSidebarBackdrop");
+  const button = $("adminMenuBtn");
+  sidebar.classList.toggle("is-open", open);
+  backdrop.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  document.body.classList.toggle("admin-drawer-open", open);
+}
+
+function bindStaticEvents() {
+  document.querySelectorAll(".admin-nav-item").forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.view));
+  });
+
+  $("adminMenuBtn").addEventListener("click", () => {
+    setSidebarOpen(!$("adminSidebar").classList.contains("is-open"));
+  });
+  $("adminSidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
+
+  $("adminSignOut").addEventListener("click", async () => {
+    const button = $("adminSignOut");
+    button.disabled = true;
+    try {
+      await accountApi.signOut();
+    } finally {
+      window.location.replace("login.html");
+    }
+  });
+
+  $("adminRefreshBtn").addEventListener("click", async () => {
+    const button = $("adminRefreshBtn");
+    button.disabled = true;
+    try {
+      await loadAll();
+      renderCurrentView();
+      showToast(state.setupNeeded ? "Dashboard refreshed. Database setup is still needed." : "Dashboard refreshed.", state.setupNeeded ? "error" : "success");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.querySelectorAll("[data-modal-close]").forEach((element) => {
+    element.addEventListener("click", closeModal);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!$("adminModal").hidden) {
+      closeModal();
+      return;
+    }
+    if ($("adminSidebar").classList.contains("is-open")) setSidebarOpen(false);
+  });
+
+  root.addEventListener("click", async (event) => {
+    const trigger = event.target.closest("[data-action]");
+    if (!trigger) return;
+    const action = trigger.dataset.action;
+    if (action === "goto") {
+      setView(trigger.dataset.target);
+      return;
+    }
+    if (action === "diag-tab") {
+      state.diagTab = trigger.dataset.tab;
+      renderCurrentView();
+      return;
+    }
+    if (action === "add-entity") {
+      openEntityForm(trigger.dataset.entity);
+      return;
+    }
+    if (action === "edit-entity") {
+      openEntityForm(trigger.dataset.entity, trigger.dataset.id);
+      return;
+    }
+    if (action === "delete-entity") {
+      await handleDeleteEntity(trigger.dataset.entity, trigger.dataset.id);
+      return;
+    }
+    if (action === "toggle-active") {
+      await handleToggleActive(trigger.dataset.table, trigger.dataset.id, trigger.dataset.field, trigger.dataset.value === "true", trigger);
+      return;
+    }
+    if (action === "manage-customer") {
+      await openCustomerModal(trigger.dataset.userId);
+    }
+  });
+
+  root.addEventListener("input", (event) => {
+    const key = event.target?.dataset?.filter;
+    if (!key) return;
+    state.filters[key] = event.target.value;
+    renderCurrentView();
+  });
+
+  root.addEventListener("change", async (event) => {
+    const target = event.target;
+    if (target?.dataset?.filter) {
+      state.filters[target.dataset.filter] = target.value;
+      renderCurrentView();
+      return;
+    }
+    if (target?.dataset?.inlineTable) {
+      target.disabled = true;
+      try {
+        await updateRow(target.dataset.inlineTable, "id", target.dataset.id, { [target.dataset.inlineField]: target.value });
+        await refreshAndRender();
+        showToast("Status updated.");
+      } catch (error) {
+        showToast(error.message || "Could not update the status.", "error");
+        await refreshAndRender();
+      }
+    }
+  });
+}
+
+async function init() {
+  bindStaticEvents();
+
+  if (!accountApi.isConfigured()) {
+    $("adminSplashSpinner").hidden = true;
+    $("adminSplashText").textContent = "Online accounts are not active yet, so the owner dashboard cannot connect.";
+    return;
+  }
+
+  try {
+    const { data } = await accountApi.getSession();
+    const session = data?.session || null;
+    const user = data?.user || session?.user || null;
+    if (!session || !user) {
+      window.location.replace("login.html");
+      return;
+    }
+    if (!isOwnerEmail(user.email)) {
+      window.location.replace("account.html");
+      return;
+    }
+
+    state.user = user;
+    state.client = accountApi.getClient();
+    $("adminOwnerEmail").textContent = user.email;
+    $("adminSplash").hidden = true;
+    $("adminShell").hidden = false;
+
+    accountApi.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") window.location.replace("login.html");
+    });
+
+    await loadAll();
+    renderCurrentView();
+  } catch {
+    $("adminSplashSpinner").hidden = true;
+    $("adminSplashText").textContent = "The owner dashboard could not start. Please refresh the page or sign in again.";
+  }
+}
+
+void init();

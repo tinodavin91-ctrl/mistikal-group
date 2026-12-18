@@ -117,12 +117,13 @@ async function initLogin() {
 
   const { data } = await accountApi.getSession();
   const session = data?.session || null;
+  const user = data?.user || session?.user || null;
   if (session) {
     state.session = session;
     if (state.recoveryMode) {
       show("recoveryView");
     } else {
-      window.location.replace("account.html");
+      window.location.replace(accountApi.postAuthDestination(user));
     }
   }
 }
@@ -164,8 +165,13 @@ function bindLoginForms(show, state) {
         setMessage($("signInMessage"), error.message, "error");
         return;
       }
-      if (data.session) {
-        window.location.href = "account.html";
+      // Neon's sign-in response carries { token, user } and sets the session cookie;
+      // confirm the session before routing the user.
+      const sessionResult = await accountApi.getSession();
+      const session = sessionResult?.data?.session || data?.session || null;
+      const user = sessionResult?.data?.user || session?.user || data?.user || { email };
+      if (session || data?.token || data?.user) {
+        window.location.href = accountApi.postAuthDestination(user);
       } else {
         setMessage($("signInMessage"), "Sign in did not complete. Confirm your email address or try again.", "error");
       }
@@ -228,7 +234,8 @@ function bindLoginForms(show, state) {
       const sessionResult = await accountApi.getSession();
       if (sessionResult?.data?.session) {
         state.recoveryMode = false;
-        window.location.href = "account.html";
+        const user = sessionResult.data.user || sessionResult.data.session.user || null;
+        window.location.href = accountApi.postAuthDestination(user);
         return;
       }
       $("recoveryForm").reset();
@@ -251,7 +258,8 @@ async function initSignup() {
 
   const { data } = await accountApi.getSession();
   if (data?.session) {
-    window.location.replace("account.html");
+    const user = data.user || data.session.user || null;
+    window.location.replace(accountApi.postAuthDestination(user));
     return;
   }
 
@@ -312,7 +320,8 @@ async function initSignup() {
       const session = data?.session;
       if (session) {
         await accountApi.updateProfile({ fullName, phone });
-        window.location.href = "account.html";
+        const user = data.user || session.user || { email };
+        window.location.href = accountApi.postAuthDestination(user);
         return;
       }
 
