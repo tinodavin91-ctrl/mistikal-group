@@ -16,7 +16,7 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select lower(coalesce(auth.session() ->> 'email', '')) in (
+  select lower(coalesce(public.request_jwt_claims() ->> 'email', '')) in (
     'ntiriaddoemmanuel@gmail.com',
     'tinodavin91@gmail.com'
   );

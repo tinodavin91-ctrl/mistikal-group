@@ -66,17 +66,17 @@ Customers and patients can create an email/password account, keep a profile, and
 ### Files
 
 - Neon schema: `neon/001_customer_accounts.sql` (`customer_profiles`, `customer_addresses`)
-- Neon RLS policies: `neon/002_data_api_policies.sql` (signed-in users can only access rows where `auth.user_id() = user_id`)
+- Neon RLS policies: `neon/002_data_api_policies.sql` (signed-in users can only access rows where the JWT `sub` claim matches `user_id`)
 - Client: `account.html` (access options gate + signed-in dashboard), `login.html` / `signup.html` (dedicated auth pages), shared `auth-pages.mjs`, `account.css`, `account.mjs`, gateway sign-up modal on `index.html` (`gateway-signup.mjs`), and the reusable `customer-account.mjs` helper (Neon Managed Better Auth email/password + Neon Data API)
 - Configuration: `window.MISTIKAL_NEON_CONFIG` in `diagnostics-config.js` (`authUrl` and `dataApiUrl`)
 - Policy rules: `supabase/functions/_shared/customer-account-policy.mjs`
 - Tests: `tests/customer-account-policy.test.mjs`, `tests/owner-access.test.mjs` (`node --test tests/*.test.mjs`)
-- Owner admin: `neon/003_admin_dashboard.sql`, `neon/004_add_second_owner.sql`, `admin.html`, `admin.css`, `admin.mjs`, and shared owner routing helpers in `owner-access.mjs`
+- Owner admin: `neon/003_admin_dashboard.sql`, `neon/004_add_second_owner.sql`, `neon/005_fix_data_api_rls.sql`, `admin.html`, `admin.css`, `admin.mjs`, and shared owner routing helpers in `owner-access.mjs`
 
 ### Setup (Neon)
 
 1. In the Neon project, enable **Managed Better Auth** with **Sign-in with Email** enabled.
-2. In the Neon SQL Editor on the production branch, run `neon/001_customer_accounts.sql`, then `neon/002_data_api_policies.sql`.
+2. In the Neon SQL Editor on the production branch, run the SQL files in order: `neon/001_customer_accounts.sql`, `neon/002_data_api_policies.sql`, `neon/003_admin_dashboard.sql`, `neon/005_fix_data_api_rls.sql` (and `neon/004_add_second_owner.sql` only if you ran an older version of `003` before the second owner email was added).
 3. Enable the **Data API** for the branch with Neon Auth as the JWT provider and public schema access granted.
 4. In the Neon Console under **Auth → Configuration → Domains**, add the site origin (for example `https://tinodavin91-ctrl.github.io`). Sign-up and sign-in requests from origins not on this list are rejected with `INVALID_ORIGIN`.
 5. Copy the Auth URL (ending in `/auth`) and Data API URL (ending in `/rest/v1`) from the Neon Console into `window.MISTIKAL_NEON_CONFIG` in `diagnostics-config.js`. These are public client endpoints; no database password or secret key is ever placed in website files.
@@ -84,7 +84,7 @@ Customers and patients can create an email/password account, keep a profile, and
 
 ### Access model
 
-- Both customer tables have Row Level Security enabled. Authenticated users may only read and write rows where `user_id` equals `auth.user_id()` from their Managed Better Auth JWT; anonymous requests have no access.
+- Both customer tables have Row Level Security enabled. Authenticated users may only read and write rows where `user_id` equals the JWT `sub` claim, read through `public.request_jwt_claims()`; anonymous requests have no access. This reads the request claims directly because Neon's internal `auth` schema is not readable by the `authenticated` API role.
 - The browser calls the Neon Data API directly with the signed-in user's token, so no separate account server or service-role secret exists.
 - Every account keeps at most one default address (unique partial index), and a database trigger enforces the 10-address limit.
 - The client still validates profile and address input with the shared policy module, and always scopes queries to the signed-in user id; it never accepts a user id from the request body.
@@ -95,9 +95,9 @@ Customers and patients can create an email/password account, keep a profile, and
 
 The owner accounts for `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com` are sent to `admin.html` after sign-in or sign-up instead of the customer dashboard. Other customer accounts are sent to `account.html`, and any signed-in non-owner who opens `admin.html` directly is redirected away.
 
-1. In the Neon SQL Editor on the production branch, run `neon/003_admin_dashboard.sql` after `001` and `002`. This adds owner-only RLS policies for all customer profiles and saved addresses, the owner-only `admin_customers` directory view, and the admin-managed tables for products, orders, diagnostics branches/tests/bookings, and site content. It also seeds starter catalogue, orders, bookings, branches, tests, and website copy when each table is empty. If you already ran an earlier version of `003` before `tinodavin91@gmail.com` was added, run `neon/004_add_second_owner.sql` instead to update the owner check.
+1. In the Neon SQL Editor on the production branch, run `neon/003_admin_dashboard.sql` after `001` and `002`, then run `neon/005_fix_data_api_rls.sql`. This adds owner-only RLS policies for all customer profiles and saved addresses, the owner-only `admin_customers` directory view, and the admin-managed tables for products, orders, diagnostics branches/tests/bookings, and site content. It also seeds starter catalogue, orders, bookings, branches, tests, and website copy when each table is empty. If you already ran `003`, just run `neon/005_fix_data_api_rls.sql` — it switches the customer and owner policies to direct JWT claims so the Data API role no longer needs access to Neon's internal `auth` schema. If you already ran an earlier version of `003` before `tinodavin91@gmail.com` was added, also run `neon/004_add_second_owner.sql`.
 2. Sign in at `login.html` (or create the account at `signup.html`) using either owner email. The browser redirects to `admin.html`.
-3. Use the sidebar to manage patients and their saved addresses, orders, products, diagnostics bookings/tests/branches, and website content. If the page shows a "Database setup needed" banner, run `neon/003_admin_dashboard.sql` in the Neon SQL Editor, then press **Refresh**.
+3. Use the sidebar to manage patients and their saved addresses, orders, products, diagnostics bookings/tests/branches, and website content. If the page shows a "Database setup needed" banner, run `neon/003_admin_dashboard.sql` and `neon/005_fix_data_api_rls.sql` in the Neon SQL Editor, then press **Refresh**.
 
 Owner access is enforced by Neon RLS, not just by the page redirect: every owner policy checks the verified Better Auth JWT email claim through `public.is_owner_admin()`. A different signed-in user receives no admin rows from the Data API even if they open `admin.html` manually.
 
