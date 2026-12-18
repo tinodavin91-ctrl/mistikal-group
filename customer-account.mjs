@@ -1,21 +1,44 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {
+  createClient,
+  BetterAuthVanillaAdapter,
+} from "https://cdn.jsdelivr.net/npm/@neon/neon-js@0.10.3/+esm";
+import {
+  MAX_SAVED_ADDRESSES,
+  canAddSavedAddress,
+  isValidCustomerId,
+  serializeAddress,
+  serializeProfile,
+  validateAddressInput,
+  validateProfileInput,
+} from "./supabase/functions/_shared/customer-account-policy.mjs";
 
-const config = window.MISTIKAL_SUPABASE_CONFIG || {};
-const supabaseUrl = typeof config.url === "string" ? config.url.trim().replace(/\/+$/, "") : "";
-const anonKey = typeof config.anonKey === "string" ? config.anonKey.trim() : "";
-const configured = Boolean(supabaseUrl && anonKey);
+const neonConfig = window.MISTIKAL_NEON_CONFIG || {};
+const authUrl = typeof neonConfig.authUrl === "string"
+  ? neonConfig.authUrl.trim().replace(/\/+$/, "")
+  : "";
+const dataApiUrl = typeof neonConfig.dataApiUrl === "string"
+  ? neonConfig.dataApiUrl.trim().replace(/\/+$/, "")
+  : "";
+const configured = Boolean(authUrl && dataApiUrl);
 
-const supabase = configured
-  ? createClient(supabaseUrl, anonKey, {
+const neon = configured
+  ? createClient({
       auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
+        url: authUrl,
+        adapter: BetterAuthVanillaAdapter({
+          fetchOptions: { credentials: "include" },
+        }),
       },
+      dataApi: { url: dataApiUrl },
     })
   : null;
 
-const UNCONFIGURED_MESSAGE = "Online accounts are not active yet. Please call +233 594 381 777.";
+const UNCONFIGURED_MESSAGE =
+  "Online accounts are not active yet. Please call +233 594 381 777.";
+
+const PROFILE_COLUMNS = "full_name, phone, created_at, updated_at";
+const ADDRESS_COLUMNS =
+  "id, label, recipient_name, recipient_phone, address_line, city, region, digital_address, is_default, created_at, updated_at";
 
 function sitePageUrl(path) {
   try {
@@ -25,29 +48,25 @@ function sitePageUrl(path) {
   }
 }
 
-async function extractFunctionError(error) {
-  if (error && error.context instanceof Response) {
-    try {
-      const body = await error.context.clone().json();
-      if (typeof body.error === "string" && body.error) return body.error;
-    } catch {
-      // Fall through to the generic message below.
-    }
-  }
-  return error && error.message ? error.message : "The request failed. Please try again.";
-}
-
 function friendlyAuthMessage(error) {
   const raw = error && error.message ? String(error.message) : "";
+  const code = error && typeof error.code === "string" ? error.code.toLowerCase() : "";
   const lower = raw.toLowerCase();
-  if (lower.includes("invalid login credentials")) return "Incorrect email or password.";
-  if (lower.includes("email not confirmed")) {
-    return "Confirm your email address using the link we sent you, then sign in.";
+
+  if (code === "invalid_credentials" || lower.includes("invalid login credentials") || lower.includes("invalid email or password")) {
+    return "Incorrect email or password.";
   }
-  if (lower.includes("already registered") || lower.includes("already been registered")) {
+  if (code === "email_not_verified" || lower.includes("email not verified") || lower.includes("verify your email")) {
+    return "Confirm your email address using the link or code we sent you, then sign in.";
+  }
+  if (
+    code === "user_already_exists"
+    || lower.includes("already registered")
+    || lower.includes("already exists")
+  ) {
     return "An account with this email already exists. Sign in instead.";
   }
-  if (lower.includes("password should be at least") || lower.includes("password is too short")) {
+  if (code === "password_too_short" || lower.includes("password") && lower.includes("8")) {
     return "Use a password with at least 8 characters.";
   }
   if (lower.includes("invalid email") || lower.includes("unable to validate email")) {
@@ -59,114 +78,291 @@ function friendlyAuthMessage(error) {
   if (lower.includes("failed to fetch") || lower.includes("networkerror")) {
     return "We could not reach the account service. Check your connection and try again.";
   }
+  if (lower.includes("trusted origin") || lower.includes("invalid origin") || code === "invalid_origin") {
+    return "This website is not allowed to use the account service yet. Please contact support.";
+  }
   return raw || "Something went wrong. Please try again.";
 }
 
-async function invokeAccount(body) {
-  if (!supabase) {
+function dataError(error, fallback) {
+  const message = error && error.message ? String(error.message) : "";
+  return { configured: true, data: null, error: { message: message || fallback } };
+}
+
+async function authCall(callback, fallback) {
+  if (!neon) {
     return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
   }
-  const { data, error } = await supabase.functions.invoke("customer-account", { body });
-  if (error) {
+  try {
+    const result = await callback();
+    if (result && result.error) {
+      return {
+        configured: true,
+        data: result.data ?? null,
+        error: { message: friendlyAuthMessage(result.error) },
+      };
+    }
+    return { configured: true, data: result?.data ?? null, error: null };
+  } catch (error) {
     return {
       configured: true,
       data: null,
-      error: { message: await extractFunctionError(error) },
+      error: { message: friendlyAuthMessage(error) || fallback },
     };
   }
-  return { configured: true, data, error: null };
 }
 
 async function signUp({ email, password, fullName, phone } = {}) {
-  if (!supabase) return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
-
-  const metadata = {};
-  if (typeof fullName === "string" && fullName.trim()) metadata.full_name = fullName.trim();
-  if (typeof phone === "string" && phone.trim()) metadata.phone = phone.trim();
-
-  const { data, error } = await supabase.auth.signUp({
-    email: String(email || "").trim(),
-    password: String(password || ""),
-    options: {
-      emailRedirectTo: sitePageUrl("account.html"),
-      data: metadata,
-    },
-  });
-
-  if (error) {
-    return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
   }
-  return { configured: true, data, error: null, needsEmailConfirmation: !data.session };
+  try {
+    const { data, error } = await neon.auth.signUp.email({
+      email: String(email || "").trim(),
+      password: String(password || ""),
+      name: String(fullName || "").trim() || "Customer",
+    });
+    if (error) {
+      return {
+        configured: true,
+        data: null,
+        error: { message: friendlyAuthMessage(error) },
+      };
+    }
+    return {
+      configured: true,
+      data,
+      error: null,
+      needsEmailConfirmation: !data?.session,
+      pendingProfile: { fullName: String(fullName || "").trim(), phone: String(phone || "").trim() },
+    };
+  } catch (error) {
+    return {
+      configured: true,
+      data: null,
+      error: { message: friendlyAuthMessage(error) },
+    };
+  }
 }
 
 async function signIn(email, password) {
-  if (!supabase) return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: String(email || "").trim(),
-    password: String(password || ""),
-  });
-  if (error) {
-    return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };
-  }
-  return { configured: true, data, error: null };
+  return authCall(
+    () => neon.auth.signIn.email({
+      email: String(email || "").trim(),
+      password: String(password || ""),
+    }),
+    "Sign in failed. Please try again.",
+  );
 }
 
 async function signOut() {
-  if (!supabase) return { configured: false, error: { message: UNCONFIGURED_MESSAGE } };
-  const { error } = await supabase.auth.signOut();
-  if (error) {
+  if (!neon) return { configured: false, error: { message: UNCONFIGURED_MESSAGE } };
+  try {
+    const { error } = await neon.auth.signOut();
+    if (error) {
+      return { configured: true, error: { message: friendlyAuthMessage(error) } };
+    }
+    return { configured: true, error: null };
+  } catch (error) {
     return { configured: true, error: { message: friendlyAuthMessage(error) } };
   }
-  return { configured: true, error: null };
 }
 
 async function resetPassword(email) {
-  if (!supabase) return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
-  const { data, error } = await supabase.auth.resetPasswordForEmail(String(email || "").trim(), {
-    redirectTo: sitePageUrl("login.html"),
-  });
-  if (error) {
-    return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };
-  }
-  return { configured: true, data, error: null };
+  return authCall(
+    () => neon.auth.requestPasswordReset({
+      email: String(email || "").trim(),
+      redirectTo: sitePageUrl("login.html"),
+    }),
+    "The reset email could not be sent. Please try again.",
+  );
 }
 
-async function updatePassword(newPassword) {
-  if (!supabase) return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
-  const { data, error } = await supabase.auth.updateUser({ password: String(newPassword || "") });
-  if (error) {
-    return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };
+function readResetToken() {
+  try {
+    const query = new URLSearchParams(window.location.search);
+    return query.get("token") || "";
+  } catch {
+    return "";
   }
-  return { configured: true, data, error: null };
+}
+
+async function updatePassword(newPassword, token) {
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  const resetToken = String(token || readResetToken() || "");
+  if (!resetToken) {
+    return {
+      configured: true,
+      data: null,
+      error: { message: "That password reset link is invalid or has expired. Request a new one." },
+    };
+  }
+  return authCall(
+    () => neon.auth.resetPassword({
+      newPassword: String(newPassword || ""),
+      token: resetToken,
+    }),
+    "Your password could not be updated. Please request a new reset link.",
+  );
 }
 
 async function getSession() {
-  if (!supabase) return { data: { session: null }, error: null };
-  return supabase.auth.getSession();
+  if (!neon) return { data: { session: null }, error: null };
+  try {
+    const { data, error } = await neon.auth.getSession();
+    if (error) {
+      return { data: { session: null }, error: { message: friendlyAuthMessage(error) } };
+    }
+    return { data: data ?? { session: null }, error: null };
+  } catch (error) {
+    return { data: { session: null }, error: { message: friendlyAuthMessage(error) } };
+  }
 }
 
 function onAuthStateChange(callback) {
-  if (!supabase) {
+  if (!neon) {
     return { data: { subscription: { unsubscribe() {} } } };
   }
-  return supabase.auth.onAuthStateChange(callback);
+
+  let lastSignedIn = null;
+  const check = async () => {
+    const { data } = await getSession();
+    const signedIn = Boolean(data?.session);
+    if (lastSignedIn !== null && signedIn !== lastSignedIn) {
+      callback(signedIn ? "SIGNED_IN" : "SIGNED_OUT", data?.session || null);
+    }
+    lastSignedIn = signedIn;
+  };
+
+  const onFocus = () => { void check(); };
+  const onVisibility = () => {
+    if (!document.hidden) void check();
+  };
+
+  window.addEventListener("focus", onFocus);
+  document.addEventListener("visibilitychange", onVisibility);
+  void check();
+
+  return {
+    data: {
+      subscription: {
+        unsubscribe() {
+          window.removeEventListener("focus", onFocus);
+          document.removeEventListener("visibilitychange", onVisibility);
+        },
+      },
+    },
+  };
+}
+
+async function sessionContext() {
+  const { data, error } = await getSession();
+  if (error) return { error };
+  const session = data?.session || null;
+  const user = data?.user || session?.user || null;
+  if (!user?.id) {
+    return { error: { message: "Please sign in to continue." } };
+  }
+  return { userId: user.id, email: user.email || "", session };
 }
 
 async function getAccount() {
-  return invokeAccount({ action: "get_account" });
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  const context = await sessionContext();
+  if (context.error) return { configured: true, data: null, error: context.error };
+
+  const [profileResult, addressesResult] = await Promise.all([
+    neon
+      .from("customer_profiles")
+      .select(PROFILE_COLUMNS)
+      .eq("user_id", context.userId)
+      .maybeSingle(),
+    neon
+      .from("customer_addresses")
+      .select(ADDRESS_COLUMNS)
+      .eq("user_id", context.userId)
+      .order("is_default", { ascending: false })
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (profileResult.error || addressesResult.error) {
+    return dataError(
+      profileResult.error || addressesResult.error,
+      "Your account could not be loaded. Please try again.",
+    );
+  }
+
+  return {
+    configured: true,
+    data: {
+      profile: serializeProfile(profileResult.data, context.email),
+      addresses: (addressesResult.data || []).map(serializeAddress),
+    },
+    error: null,
+  };
 }
 
 async function updateProfile({ fullName, phone } = {}) {
-  return invokeAccount({
-    action: "update_profile",
-    full_name: fullName,
-    phone,
-  });
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  const validated = validateProfileInput({ full_name: fullName, phone });
+  if (!validated.ok) {
+    return { configured: true, data: null, error: { message: validated.error } };
+  }
+
+  const context = await sessionContext();
+  if (context.error) return { configured: true, data: null, error: context.error };
+
+  const existing = await neon
+    .from("customer_profiles")
+    .select("user_id")
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (existing.error) {
+    return dataError(existing.error, "Your profile could not be saved. Please try again.");
+  }
+
+  const record = {
+    full_name: validated.value.full_name,
+    phone: validated.value.phone,
+  };
+
+  const result = existing.data
+    ? await neon
+      .from("customer_profiles")
+      .update(record)
+      .eq("user_id", context.userId)
+      .select(PROFILE_COLUMNS)
+      .single()
+    : await neon
+      .from("customer_profiles")
+      .insert({ ...record, user_id: context.userId })
+      .select(PROFILE_COLUMNS)
+      .single();
+
+  if (result.error || !result.data) {
+    return dataError(result.error, "Your profile could not be saved. Please try again.");
+  }
+
+  return {
+    configured: true,
+    data: { profile: serializeProfile(result.data, context.email) },
+    error: null,
+  };
 }
 
 async function saveAddress(address = {}) {
-  const payload = {
-    action: "save_address",
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+
+  const validated = validateAddressInput({
+    address_id: address.id || null,
     label: address.label,
     recipient_name: address.recipientName || "",
     recipient_phone: address.recipientPhone || "",
@@ -175,22 +371,190 @@ async function saveAddress(address = {}) {
     region: address.region || "",
     digital_address: address.digitalAddress || "",
     is_default: Boolean(address.isDefault),
+  });
+  if (!validated.ok) {
+    return { configured: true, data: null, error: { message: validated.error } };
+  }
+  const value = validated.value;
+  const addressId = value.address_id;
+
+  const context = await sessionContext();
+  if (context.error) return { configured: true, data: null, error: context.error };
+
+  const { data: rows, error: listError } = await neon
+    .from("customer_addresses")
+    .select("id, is_default")
+    .eq("user_id", context.userId);
+  if (listError) {
+    return dataError(listError, "Your address could not be saved. Please try again.");
+  }
+
+  const existingRows = rows || [];
+  let existing = null;
+  if (addressId) {
+    existing = existingRows.find((row) => row.id === addressId) || null;
+    if (!existing) {
+      return { configured: true, data: null, error: { message: "That saved address was not found." } };
+    }
+  } else if (!canAddSavedAddress(existingRows.length)) {
+    return {
+      configured: true,
+      data: null,
+      error: {
+        message: `You can save up to ${MAX_SAVED_ADDRESSES} addresses. Delete one before adding another.`,
+      },
+    };
+  }
+
+  const makeDefault = value.is_default
+    || Boolean(existing?.is_default)
+    || (!addressId && !existingRows.some((row) => row.is_default));
+
+  if (makeDefault && existingRows.some((row) => row.is_default && row.id !== addressId)) {
+    const { error: clearError } = await neon
+      .from("customer_addresses")
+      .update({ is_default: false })
+      .eq("user_id", context.userId)
+      .eq("is_default", true);
+    if (clearError) {
+      return dataError(clearError, "Your address could not be saved. Please try again.");
+    }
+  }
+
+  const record = {
+    label: value.label,
+    recipient_name: value.recipient_name,
+    recipient_phone: value.recipient_phone,
+    address_line: value.address_line,
+    city: value.city,
+    region: value.region,
+    digital_address: value.digital_address,
+    is_default: makeDefault,
   };
-  if (address.id) payload.address_id = address.id;
-  return invokeAccount(payload);
+
+  const result = addressId
+    ? await neon
+      .from("customer_addresses")
+      .update(record)
+      .eq("id", addressId)
+      .eq("user_id", context.userId)
+      .select(ADDRESS_COLUMNS)
+      .single()
+    : await neon
+      .from("customer_addresses")
+      .insert({ ...record, user_id: context.userId })
+      .select(ADDRESS_COLUMNS)
+      .single();
+
+  if (result.error || !result.data) {
+    return dataError(result.error, "Your address could not be saved. Please try again.");
+  }
+
+  return {
+    configured: true,
+    data: { address: serializeAddress(result.data) },
+    error: null,
+  };
 }
 
 async function deleteAddress(addressId) {
-  return invokeAccount({ action: "delete_address", address_id: addressId });
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  if (!isValidCustomerId(addressId)) {
+    return { configured: true, data: null, error: { message: "The address identifier is invalid." } };
+  }
+
+  const context = await sessionContext();
+  if (context.error) return { configured: true, data: null, error: context.error };
+
+  const { data: deleted, error: deleteError } = await neon
+    .from("customer_addresses")
+    .delete()
+    .eq("id", addressId)
+    .eq("user_id", context.userId)
+    .select("id, is_default")
+    .maybeSingle();
+
+  if (deleteError) {
+    return dataError(deleteError, "Your address could not be deleted. Please try again.");
+  }
+  if (!deleted) {
+    return { configured: true, data: null, error: { message: "That saved address was not found." } };
+  }
+
+  if (deleted.is_default) {
+    const { data: nextRows } = await neon
+      .from("customer_addresses")
+      .select("id")
+      .eq("user_id", context.userId)
+      .order("updated_at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const next = nextRows?.[0];
+    if (next) {
+      await neon
+        .from("customer_addresses")
+        .update({ is_default: true })
+        .eq("id", next.id)
+        .eq("user_id", context.userId);
+    }
+  }
+
+  return { configured: true, data: { deleted: true, id: addressId }, error: null };
 }
 
 async function setDefaultAddress(addressId) {
-  return invokeAccount({ action: "set_default_address", address_id: addressId });
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  if (!isValidCustomerId(addressId)) {
+    return { configured: true, data: null, error: { message: "The address identifier is invalid." } };
+  }
+
+  const context = await sessionContext();
+  if (context.error) return { configured: true, data: null, error: context.error };
+
+  const { data: target, error: targetError } = await neon
+    .from("customer_addresses")
+    .select("id")
+    .eq("id", addressId)
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (targetError) {
+    return dataError(targetError, "Your default address could not be updated. Please try again.");
+  }
+  if (!target) {
+    return { configured: true, data: null, error: { message: "That saved address was not found." } };
+  }
+
+  const { error: clearError } = await neon
+    .from("customer_addresses")
+    .update({ is_default: false })
+    .eq("user_id", context.userId)
+    .eq("is_default", true)
+    .neq("id", addressId);
+  if (clearError) {
+    return dataError(clearError, "Your default address could not be updated. Please try again.");
+  }
+
+  const { data: updated, error: setError } = await neon
+    .from("customer_addresses")
+    .update({ is_default: true })
+    .eq("id", addressId)
+    .eq("user_id", context.userId)
+    .select(ADDRESS_COLUMNS)
+    .single();
+  if (setError || !updated) {
+    return dataError(setError, "Your default address could not be updated. Please try again.");
+  }
+
+  return { configured: true, data: { address: serializeAddress(updated) }, error: null };
 }
 
 const customerAccount = {
   isConfigured: () => configured,
-  getClient: () => supabase,
+  getClient: () => neon,
   signUp,
   signIn,
   signOut,

@@ -87,7 +87,8 @@ async function initLogin() {
   }
 
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  if (hash.get("type") === "recovery") state.recoveryMode = true;
+  const query = new URLSearchParams(window.location.search);
+  if (hash.get("type") === "recovery" || query.get("token")) state.recoveryMode = true;
 
   accountApi.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
@@ -223,6 +224,7 @@ function bindLoginForms(show, state) {
         return;
       }
       setMessage($("recoveryMessage"), "");
+      clearUrlParams();
       const sessionResult = await accountApi.getSession();
       if (sessionResult?.data?.session) {
         state.recoveryMode = false;
