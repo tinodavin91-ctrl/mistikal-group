@@ -50,7 +50,7 @@ drop view if exists public.admin_customers;
 create view public.admin_customers
 with (security_barrier = true) as
 select
-  u.id as user_id,
+  u.id::text as user_id,
   u.email,
   u.name as auth_name,
   u."emailVerified" as email_verified,
@@ -62,10 +62,10 @@ select
   (
     select count(*)::int
     from public.customer_addresses a
-    where a.user_id = u.id
+    where a.user_id = u.id::text
   ) as address_count
 from neon_auth."user" u
-left join public.customer_profiles p on p.user_id = u.id
+left join public.customer_profiles p on p.user_id = u.id::text
 where public.is_owner_admin();
 
 grant select on public.admin_customers to authenticated;
