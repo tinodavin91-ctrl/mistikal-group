@@ -71,7 +71,7 @@ Customers and patients can create an email/password account, keep a profile, and
 - Configuration: `window.MISTIKAL_NEON_CONFIG` in `diagnostics-config.js` (`authUrl` and `dataApiUrl`)
 - Policy rules: `supabase/functions/_shared/customer-account-policy.mjs`
 - Tests: `tests/customer-account-policy.test.mjs`, `tests/owner-access.test.mjs` (`node --test tests/*.test.mjs`)
-- Owner admin: `neon/003_admin_dashboard.sql`, `admin.html`, `admin.css`, `admin.mjs`, and shared owner routing helpers in `owner-access.mjs`
+- Owner admin: `neon/003_admin_dashboard.sql`, `neon/004_add_second_owner.sql`, `admin.html`, `admin.css`, `admin.mjs`, and shared owner routing helpers in `owner-access.mjs`
 
 ### Setup (Neon)
 
@@ -93,10 +93,10 @@ Customers and patients can create an email/password account, keep a profile, and
 
 ## Prime owner admin dashboard
 
-The owner account for `ntiriaddoemmanuel@gmail.com` is sent to `admin.html` after sign-in or sign-up instead of the customer dashboard. Other customer accounts are sent to `account.html`, and any signed-in non-owner who opens `admin.html` directly is redirected away.
+The owner accounts for `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com` are sent to `admin.html` after sign-in or sign-up instead of the customer dashboard. Other customer accounts are sent to `account.html`, and any signed-in non-owner who opens `admin.html` directly is redirected away.
 
-1. In the Neon SQL Editor on the production branch, run `neon/003_admin_dashboard.sql` after `001` and `002`. This adds owner-only RLS policies for all customer profiles and saved addresses, the owner-only `admin_customers` directory view, and the admin-managed tables for products, orders, diagnostics branches/tests/bookings, and site content. It also seeds starter catalogue, orders, bookings, branches, tests, and website copy when each table is empty.
-2. Sign in at `login.html` (or create the account at `signup.html`) using `ntiriaddoemmanuel@gmail.com`. The browser redirects to `admin.html`.
+1. In the Neon SQL Editor on the production branch, run `neon/003_admin_dashboard.sql` after `001` and `002`. This adds owner-only RLS policies for all customer profiles and saved addresses, the owner-only `admin_customers` directory view, and the admin-managed tables for products, orders, diagnostics branches/tests/bookings, and site content. It also seeds starter catalogue, orders, bookings, branches, tests, and website copy when each table is empty. If you already ran an earlier version of `003` before `tinodavin91@gmail.com` was added, run `neon/004_add_second_owner.sql` instead to update the owner check.
+2. Sign in at `login.html` (or create the account at `signup.html`) using either owner email. The browser redirects to `admin.html`.
 3. Use the sidebar to manage patients and their saved addresses, orders, products, diagnostics bookings/tests/branches, and website content. If the page shows a "Database setup needed" banner, run `neon/003_admin_dashboard.sql` in the Neon SQL Editor, then press **Refresh**.
 
 Owner access is enforced by Neon RLS, not just by the page redirect: every owner policy checks the verified Better Auth JWT email claim through `public.is_owner_admin()`. A different signed-in user receives no admin rows from the Data API even if they open `admin.html` manually.

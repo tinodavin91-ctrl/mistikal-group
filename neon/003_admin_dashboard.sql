@@ -3,6 +3,7 @@
 --
 -- Owner access is tied to the verified Neon Auth JWT email claim:
 --   ntiriaddoemmanuel@gmail.com
+--   tinodavin91@gmail.com
 -- Any other signed-in user is blocked by RLS even if they open admin.html manually.
 
 -- ---------------------------------------------------------------------------
@@ -15,7 +16,10 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select lower(coalesce(auth.session() ->> 'email', '')) = 'ntiriaddoemmanuel@gmail.com';
+  select lower(coalesce(auth.session() ->> 'email', '')) in (
+    'ntiriaddoemmanuel@gmail.com',
+    'tinodavin91@gmail.com'
+  );
 $$;
 
 grant execute on function public.is_owner_admin() to authenticated;
