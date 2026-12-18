@@ -48,6 +48,47 @@ function sitePageUrl(path) {
   }
 }
 
+const PENDING_PROFILE_KEY = "mistikal.pendingProfile";
+
+function normalizeEmail(email) {
+  return String(email || "").trim().toLowerCase();
+}
+
+function rememberPendingProfile(email, profile) {
+  try {
+    window.sessionStorage.setItem(
+      PENDING_PROFILE_KEY,
+      JSON.stringify({
+        email: normalizeEmail(email),
+        fullName: String(profile?.fullName || "").trim(),
+        phone: String(profile?.phone || "").trim(),
+      }),
+    );
+  } catch {
+    // Ignore storage failures (private mode, blocked storage).
+  }
+}
+
+function readPendingProfile(email) {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || normalizeEmail(parsed.email) !== normalizeEmail(email)) return null;
+    return { fullName: String(parsed.fullName || ""), phone: String(parsed.phone || "") };
+  } catch {
+    return null;
+  }
+}
+
+function clearPendingProfile() {
+  try {
+    window.sessionStorage.removeItem(PENDING_PROFILE_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 function friendlyAuthMessage(error) {
   const raw = error && error.message ? String(error.message) : "";
   const code = error && typeof error.code === "string" ? error.code.toLowerCase() : "";
@@ -69,8 +110,17 @@ function friendlyAuthMessage(error) {
   if (code === "password_too_short" || lower.includes("password") && lower.includes("8")) {
     return "Use a password with at least 8 characters.";
   }
-  if (lower.includes("invalid email") || lower.includes("unable to validate email")) {
+  if (code === "invalid_email" || code === "user_not_found" || lower.includes("invalid email") || lower.includes("unable to validate email")) {
     return "Enter a valid email address.";
+  }
+  if (code === "invalid_otp" || lower.includes("invalid otp") || lower.includes("invalid code")) {
+    return "That code is not correct. Check the 6-digit code in your email and try again.";
+  }
+  if (code === "otp_expired" || lower.includes("otp expired") || lower.includes("code has expired")) {
+    return "That code has expired. Request a new code and try again.";
+  }
+  if (code === "too_many_attempts" || lower.includes("too many attempts")) {
+    return "Too many attempts. Request a new code and try again.";
   }
   if (lower.includes("rate limit") || lower.includes("too many")) {
     return "Too many attempts. Please wait a moment and try again.";
@@ -116,11 +166,17 @@ async function signUp({ email, password, fullName, phone } = {}) {
   if (!neon) {
     return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
   }
+  const address = normalizeEmail(email);
+  const pendingProfile = {
+    fullName: String(fullName || "").trim(),
+    phone: String(phone || "").trim(),
+  };
   try {
     const { data, error } = await neon.auth.signUp.email({
-      email: String(email || "").trim(),
+      email: address,
       password: String(password || ""),
-      name: String(fullName || "").trim() || "Customer",
+      name: pendingProfile.fullName || "Customer",
+      callbackURL: sitePageUrl("login.html"),
     });
     if (error) {
       return {
@@ -129,12 +185,16 @@ async function signUp({ email, password, fullName, phone } = {}) {
         error: { message: friendlyAuthMessage(error) },
       };
     }
+    const needsEmailConfirmation = !data?.session;
+    if (needsEmailConfirmation) {
+      rememberPendingProfile(address, pendingProfile);
+    }
     return {
       configured: true,
       data,
       error: null,
-      needsEmailConfirmation: !data?.session,
-      pendingProfile: { fullName: String(fullName || "").trim(), phone: String(phone || "").trim() },
+      needsEmailConfirmation,
+      pendingProfile,
     };
   } catch (error) {
     return {
@@ -143,6 +203,53 @@ async function signUp({ email, password, fullName, phone } = {}) {
       error: { message: friendlyAuthMessage(error) },
     };
   }
+}
+
+async function verifyEmail({ email, otp } = {}) {
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  const address = normalizeEmail(email);
+  const code = String(otp || "").trim();
+  if (!/^[0-9]{6}$/.test(code)) {
+    return {
+      configured: true,
+      data: null,
+      error: { message: "Enter the 6-digit code from your email." },
+    };
+  }
+  try {
+    const { data, error } = await neon.auth.emailOtp.verifyEmail({ email: address, otp: code });
+    if (error) {
+      return {
+        configured: true,
+        data: null,
+        error: { message: friendlyAuthMessage(error) },
+      };
+    }
+    const pending = readPendingProfile(address);
+    if (pending) {
+      await updateProfile(pending);
+      clearPendingProfile();
+    }
+    return { configured: true, data, error: null };
+  } catch (error) {
+    return {
+      configured: true,
+      data: null,
+      error: { message: friendlyAuthMessage(error) },
+    };
+  }
+}
+
+async function resendVerificationCode(email) {
+  return authCall(
+    () => neon.auth.emailOtp.sendVerificationOtp({
+      email: normalizeEmail(email),
+      type: "email-verification",
+    }),
+    "A new code could not be sent. Please try again in a moment.",
+  );
 }
 
 async function signIn(email, password) {
@@ -556,6 +663,8 @@ const customerAccount = {
   isConfigured: () => configured,
   getClient: () => neon,
   signUp,
+  verifyEmail,
+  resendVerificationCode,
   signIn,
   signOut,
   resetPassword,
@@ -578,6 +687,7 @@ export {
   getAccount,
   getSession,
   onAuthStateChange,
+  resendVerificationCode,
   resetPassword,
   saveAddress,
   setDefaultAddress,
@@ -586,5 +696,6 @@ export {
   signUp,
   updatePassword,
   updateProfile,
+  verifyEmail,
 };
 export default customerAccount;

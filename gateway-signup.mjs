@@ -168,7 +168,7 @@ if (modal && dialog && triggers.length) {
         setMessage("");
         els.title.textContent = "Check your email";
         els.context.textContent =
-          `We sent a confirmation link to ${email}. Open it to activate your account, then sign in to continue to ${state.destinationLabel}.`;
+          `We sent a verification message to ${email}. Complete the verification step, then sign in to continue to ${state.destinationLabel}.`;
         els.form.hidden = true;
         els.success.hidden = false;
         return;

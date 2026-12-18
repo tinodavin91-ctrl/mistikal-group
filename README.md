@@ -79,7 +79,7 @@ Customers and patients can create an email/password account, keep a profile, and
 3. Enable the **Data API** for the branch with Neon Auth as the JWT provider and public schema access granted.
 4. In the Neon Console under **Auth → Configuration → Domains**, add the site origin (for example `https://tinodavin91-ctrl.github.io`). Sign-up and sign-in requests from origins not on this list are rejected with `INVALID_ORIGIN`.
 5. Copy the Auth URL (ending in `/auth`) and Data API URL (ending in `/rest/v1`) from the Neon Console into `window.MISTIKAL_NEON_CONFIG` in `diagnostics-config.js`. These are public client endpoints; no database password or secret key is ever placed in website files.
-6. The shared Neon email provider sends verification **codes**, not links. Either turn **Verify at sign-up** off/optional, or configure a custom SMTP provider before requiring email verification.
+6. In **Settings → Better Auth**, leave **Verify at Sign-up** OFF if you want people signed in immediately after creating an account. If you turn it on, the shared Neon email provider sends a 6-digit code (not a link); verification links require a custom SMTP provider, and the site needs a code-entry step to complete verification.
 
 ### Access model
 

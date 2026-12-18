@@ -302,7 +302,7 @@ async function initSignup() {
       if (needsEmailConfirmation) {
         setMessage($("signUpMessage"), "");
         $("signUpSuccessText").textContent =
-          `We sent a confirmation link to ${email}. Open it to activate your account, then sign in.`;
+          `We sent a verification message to ${email}. Complete the verification step, then sign in.`;
         $("signUpForm").hidden = true;
         $("signUpSwitch").hidden = true;
         $("signUpSuccess").hidden = false;
