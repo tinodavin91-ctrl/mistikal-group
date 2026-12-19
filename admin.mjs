@@ -1,12 +1,12 @@
-import accountApi from "./customer-account.mjs?v=20261219b";
+import accountApi from "./customer-account.mjs?v=20261219c";
 import {
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs?v=20261219b";
-import { versionedUrl } from "./owner-access.mjs?v=20261219b";
+} from "./staff-access.mjs?v=20261219c";
+import { versionedUrl } from "./owner-access.mjs?v=20261219c";
 
 async function recordMemberEvent(eventName) {
   try {
@@ -22,10 +22,10 @@ async function recordMemberEvent(eventName) {
 const $ = (id) => document.getElementById(id);
 const root = $("adminViewRoot");
 
-// staff.html is the owner prime-admin dashboard; admin.html is the
+// admin.html is the owner prime-admin dashboard; staff.html is the
 // role/area-scoped staff workspace. Both share this module and admin.css.
 const PAGE_MODE = document.body.dataset.adminMode
-  || (/\/staff\.html$/i.test(window.location.pathname) ? "owner" : "staff");
+  || (/\/staff\.html$/i.test(window.location.pathname) ? "staff" : "owner");
 const OWNER_MODE = PAGE_MODE === "owner";
 
 const BUSINESSES = ["pharmacy", "retail", "wholesale"];
@@ -1949,7 +1949,7 @@ function renderStaff() {
     </section>
     <section class="admin-card" style="padding:16px 18px">
       <p class="admin-card-note" style="margin:0">
-        <strong>How staff access works:</strong> an active staff email signs in with <em>Are you a staff?</em> ticked and opens the scoped workspace at <a href="admin.html" target="_blank" rel="noopener">admin.html</a>. Each role only sees its area and Neon RLS enforces the allowed writes (see <code>neon/009_staff_scoped_controls.sql</code>). Setting status to <em>Inactive</em> or removing the record blocks access immediately. Prime admin owner emails always keep full access at <a href="staff.html">staff.html</a>.
+        <strong>How staff access works:</strong> an active staff email signs in with <em>Are you a staff?</em> ticked and opens the scoped workspace at <a href="staff.html" target="_blank" rel="noopener">staff.html</a>. Each role only sees its area and Neon RLS enforces the allowed writes (see <code>neon/009_staff_scoped_controls.sql</code>). Setting status to <em>Inactive</em> or removing the record blocks access immediately. Prime admin owner emails always keep full access at <a href="admin.html">admin.html</a>.
       </p>
     </section>`;
 }
@@ -2945,12 +2945,12 @@ async function init() {
     if (state.ownerMode) {
       if (!access.isOwner) {
         // Approved staff use the scoped staff workspace; everyone else uses account.html.
-        window.location.replace(versionedUrl(access.member ? "admin.html" : "account.html"));
+        window.location.replace(versionedUrl(access.member ? "staff.html" : "account.html"));
         return;
       }
     } else {
       if (access.isOwner) {
-        window.location.replace(versionedUrl("staff.html"));
+        window.location.replace(versionedUrl("admin.html"));
         return;
       }
       if (!access.member) {

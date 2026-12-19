@@ -1,5 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261219b";
-import { versionedUrl } from "./owner-access.mjs?v=20261219b";
+import accountApi from "./customer-account.mjs?v=20261219c";
+import { versionedUrl } from "./owner-access.mjs?v=20261219c";
 
 const $ = (id) => document.getElementById(id);
 
@@ -552,7 +552,7 @@ async function init() {
   if (session) {
     const user = data.user || session.user || null;
     if (accountApi.isOwnerEmail(user?.email)) {
-      window.location.replace(versionedUrl("staff.html"));
+      window.location.replace(versionedUrl("admin.html"));
       return;
     }
     await enterDashboard(session);

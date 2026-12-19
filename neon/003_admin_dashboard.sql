@@ -5,7 +5,7 @@
 --   ntiriaddoemmanuel@gmail.com
 --   tinodavin91@gmail.com
 -- Owner-only tables and actions stay blocked by RLS for any non-owner account,
--- even if they open staff.html manually. Scoped staff access is in 008/009.
+-- even if they open admin.html or staff.html manually. Scoped staff access is in 008/009.
 
 -- ---------------------------------------------------------------------------
 -- Owner check used by every policy below
@@ -243,4 +243,4 @@ create policy site_content_owner
   using (public.is_owner_admin())
   with check (public.is_owner_admin());
 
--- Admin tables intentionally start empty; add real records from staff.html.
+-- Admin tables intentionally start empty; add real records from admin.html.

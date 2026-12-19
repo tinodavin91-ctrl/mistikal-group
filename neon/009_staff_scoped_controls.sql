@@ -1,4 +1,4 @@
--- Role/area-scoped staff controls for the staff workspace (admin.html).
+-- Role/area-scoped staff controls for the staff workspace (staff.html).
 -- Run in the Neon SQL Editor on the production branch after 001-008.
 -- Safe to run more than once.
 --

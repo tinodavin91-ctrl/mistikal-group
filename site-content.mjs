@@ -26,7 +26,7 @@ function applyContent(rows) {
 async function loadSiteContent() {
   if (!document.querySelector("[data-site-content]")) return null;
   try {
-    const module = await import("./storefront-api.mjs?v=20261219b");
+    const module = await import("./storefront-api.mjs?v=20261219c");
     const { data, error } = await module.getSiteContent();
     if (error || !data) return null;
     return applyContent(data);

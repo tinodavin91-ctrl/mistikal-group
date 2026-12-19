@@ -1,6 +1,6 @@
-import accountApi from "../customer-account.mjs?v=20261219b";
-import { isOwnerEmail, versionedUrl } from "../owner-access.mjs?v=20261219b";
-import { checkStaffAccess } from "../staff-access.mjs?v=20261219b";
+import accountApi from "../customer-account.mjs?v=20261219c";
+import { isOwnerEmail, versionedUrl } from "../owner-access.mjs?v=20261219c";
+import { checkStaffAccess } from "../staff-access.mjs?v=20261219c";
 
 const GATE_STYLE_ID = "portalGateStyles";
 const rootUrl = new URL("../", import.meta.url);
@@ -210,7 +210,7 @@ function showOwnerChip(user) {
   const label = document.createElement("span");
   label.textContent = `Owner: ${user.email}`;
   const admin = document.createElement("a");
-  admin.href = sitePage("staff.html");
+  admin.href = sitePage("admin.html");
   admin.textContent = "Prime Admin";
   const signOut = document.createElement("button");
   signOut.type = "button";
@@ -272,7 +272,7 @@ async function start() {
       }
       const availability = await checkStaffAccess(accountApi, user);
       if (availability.member) {
-        window.location.replace(sitePage("admin.html"));
+        window.location.replace(sitePage("staff.html"));
         return;
       }
       await accountApi.signOut();
@@ -314,7 +314,7 @@ async function start() {
       if (wantsStaff) {
         const availability = await checkStaffAccess(accountApi, user);
         if (availability.member) {
-          window.location.href = sitePage("admin.html");
+          window.location.href = sitePage("staff.html");
           return;
         }
         await accountApi.signOut();

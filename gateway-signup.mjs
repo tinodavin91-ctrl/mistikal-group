@@ -1,5 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261219b";
-import { versionedUrl } from "./owner-access.mjs?v=20261219b";
+import accountApi from "./customer-account.mjs?v=20261219c";
+import { versionedUrl } from "./owner-access.mjs?v=20261219c";
 
 const triggers = Array.from(document.querySelectorAll("[data-gateway-signup]"));
 const modal = document.getElementById("gatewaySignupModal");
@@ -186,7 +186,7 @@ if (modal && dialog && triggers.length) {
         } catch {
           // Activity tracking must never block sign-up.
         }
-        window.location.href = versionedUrl(accountApi.isOwnerEmail(user.email) ? "staff.html" : state.destination);
+        window.location.href = versionedUrl(accountApi.isOwnerEmail(user.email) ? "admin.html" : state.destination);
         return;
       }
 

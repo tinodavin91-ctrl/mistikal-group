@@ -2,9 +2,9 @@
 // The real data protection lives in Postgres RLS (see neon/003_admin_dashboard.sql,
 // neon/004_add_second_owner.sql, and neon/009_staff_scoped_controls.sql); these
 // helpers only control where the browser sends the user after authentication.
-// Owners use the prime admin at staff.html; approved staff use admin.html.
+// Owners use the prime admin at admin.html; approved staff use staff.html.
 
-export const ASSET_VERSION = "20261219b";
+export const ASSET_VERSION = "20261219c";
 
 export const OWNER_EMAILS = Object.freeze([
   "ntiriaddoemmanuel@gmail.com",
@@ -24,8 +24,8 @@ export function isOwnerEmail(email) {
 }
 
 export function postAuthDestination(user, { staff = false } = {}) {
-  if (isOwnerEmail(user?.email)) return "staff.html";
-  if (staff) return "admin.html";
+  if (isOwnerEmail(user?.email)) return "admin.html";
+  if (staff) return "staff.html";
   return "account.html";
 }
 

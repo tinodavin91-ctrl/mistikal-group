@@ -24,17 +24,17 @@ test("owner emails are normalised and matched case-insensitively", () => {
 });
 
 test("owner emails are sent to the prime admin dashboard", () => {
-  assert.equal(postAuthDestination({ email: "ntiriaddoemmanuel@gmail.com" }), "staff.html");
-  assert.equal(postAuthDestination({ email: "NTIRIADDOEMMANUEL@GMAIL.COM" }), "staff.html");
-  assert.equal(postAuthDestination({ email: "tinodavin91@gmail.com" }), "staff.html");
-  assert.equal(postAuthDestination({ email: "TINODAVIN91@GMAIL.COM" }), "staff.html");
+  assert.equal(postAuthDestination({ email: "ntiriaddoemmanuel@gmail.com" }), "admin.html");
+  assert.equal(postAuthDestination({ email: "NTIRIADDOEMMANUEL@GMAIL.COM" }), "admin.html");
+  assert.equal(postAuthDestination({ email: "tinodavin91@gmail.com" }), "admin.html");
+  assert.equal(postAuthDestination({ email: "TINODAVIN91@GMAIL.COM" }), "admin.html");
   assert.equal(postAuthDestination({ email: "patient@example.com" }), "account.html");
   assert.equal(postAuthDestination(null), "account.html");
   assert.equal(postAuthDestination(undefined), "account.html");
 });
 
 test("approved staff sign-in routes to the scoped staff workspace", () => {
-  assert.equal(postAuthDestination({ email: "staff@example.com" }, { staff: true }), "admin.html");
+  assert.equal(postAuthDestination({ email: "staff@example.com" }, { staff: true }), "staff.html");
   assert.equal(postAuthDestination({ email: "staff@example.com" }, { staff: false }), "account.html");
-  assert.equal(postAuthDestination({ email: "ntiriaddoemmanuel@gmail.com" }, { staff: true }), "staff.html");
+  assert.equal(postAuthDestination({ email: "ntiriaddoemmanuel@gmail.com" }, { staff: true }), "admin.html");
 });

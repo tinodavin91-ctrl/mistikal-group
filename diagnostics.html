@@ -100,7 +100,7 @@
     // Bust stale GitHub Pages caches: reload old bfcache copies, compare this
     // page against version.json, and tag internal page links with the deploy token.
     (function () {
-      var pageVersion = "20261219b";
+      var pageVersion = "20261219c";
       window.addEventListener("pageshow", function (event) {
         if (!event.persisted) return;
         var url = new URL(window.location.href);
@@ -155,7 +155,7 @@
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About Us</a>
         <a href="home.html#quick-links" class="nav-link">Media</a>
-        <a href="staff.html" class="nav-link" data-staff-link hidden>Staff</a>
+        <a href="admin.html" class="nav-link" data-staff-link hidden>Staff</a>
         <a href="contact.html" class="btn-contact">Contact Us</a>
         <div class="diag-mobile-action-links" role="group" aria-labelledby="diagMobileActionHeading">
           <p class="diag-mobile-action-heading" id="diagMobileActionHeading">Diagnostics sections</p>
@@ -1244,7 +1244,7 @@
     })();
   </script>
   <script src="diagnostics-config.js"></script>
-  <script type="module" src="diagnostics-booking.mjs?v=20261219b"></script>
+  <script type="module" src="diagnostics-booking.mjs?v=20261219c"></script>
 
   <!-- Leaflet Live Map Script -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1388,7 +1388,7 @@
       }
     })();
   </script>
-  <script type="module" src="site-content.mjs?v=20261219b"></script>
-  <script type="module" src="site-tracking.mjs?v=20261219b"></script>
+  <script type="module" src="site-content.mjs?v=20261219c"></script>
+  <script type="module" src="site-tracking.mjs?v=20261219c"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import accountApi from "./customer-account.mjs?v=20261219b";
-import { checkStaffAccess } from "./staff-access.mjs?v=20261219b";
-import { versionedUrl } from "./owner-access.mjs?v=20261219b";
+import accountApi from "./customer-account.mjs?v=20261219c";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261219c";
+import { versionedUrl } from "./owner-access.mjs?v=20261219c";
 
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";
@@ -19,8 +19,8 @@ async function recordMemberEvent(eventName) {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
 
-// Owners always start in the prime admin (staff.html). Approved active staff
-// start in the scoped staff workspace (admin.html); everyone else goes to
+// Owners always start in the prime admin (admin.html). Approved active staff
+// start in the scoped staff workspace (staff.html); everyone else goes to
 // their customer account page.
 async function destinationForUser(user, { wantsStaff = false, autoStaff = false } = {}) {
   if (!user || accountApi.isOwnerEmail(user.email)) return accountApi.postAuthDestination(user);
@@ -157,9 +157,9 @@ async function initLogin() {
       const continueBtn = $("sessionContinueBtn");
       if (continueBtn) {
         continueBtn.href = versionedUrl(destination);
-        continueBtn.textContent = destination === "staff.html"
+        continueBtn.textContent = destination === "admin.html"
           ? "Open Prime Admin"
-          : destination === "admin.html"
+          : destination === "staff.html"
             ? "Open Staff Workspace"
             : "Open My Account";
       }

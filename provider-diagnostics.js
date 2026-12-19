@@ -1,4 +1,4 @@
-import portalGate from './business/portal-access.mjs?v=20261219b';
+import portalGate from './business/portal-access.mjs?v=20261219c';
 
 const BOOKING_STATUSES = ['pending', 'approved', 'sample_collected', 'processing', 'ready', 'completed', 'cancelled'];
 const STYLE_ID = 'labLiveStyles';
@@ -745,7 +745,7 @@ function renderTestCatalogue() {
   const activeCount = activeTests().length;
   const departments = new Set(state.tests.map((test) => test.department || 'General')).size;
   section.innerHTML = `
-    <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>Live tests and services configured for the laboratory.</p></div><a class="lab-view-link" href="staff.html">Manage in Prime Admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+    <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>Live tests and services configured for the laboratory.</p></div><a class="lab-view-link" href="admin.html">Manage in Prime Admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
     <div class="lab-page-stat-grid">
       ${pageStat('All tests', String(state.tests.length))}
       ${pageStat('Active tests', String(activeCount))}
@@ -908,7 +908,7 @@ function renderHelp() {
     <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPORT CENTRE</p><h1>Help &amp; Support</h1><p>Contact Mistikal Group for workspace assistance.</p></div></div>
     <div class="lab-help-grid">
       <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-headset" aria-hidden="true"></i></span><h2>Contact support</h2><p>Our team can help with diagnostics bookings and workspace access.</p><a class="lab-primary-link" href="contact.html">Contact Mistikal Group <i class="fas fa-arrow-right" aria-hidden="true"></i></a><p class="lab-support-phone">+233 594 381 777</p></section>
-      <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>Live workspace</h2><p>Bookings, tests, branches and settings are stored in Neon and protected by owner-only RLS. Tests, branches and site content can be managed in the prime admin dashboard; diagnostics staff use the scoped staff workspace.</p><a class="lab-primary-link" href="staff.html">Open prime admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
+      <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>Live workspace</h2><p>Bookings, tests, branches and settings are stored in Neon and protected by owner-only RLS. Tests, branches and site content can be managed in the prime admin dashboard; diagnostics staff use the scoped staff workspace.</p><a class="lab-primary-link" href="admin.html">Open prime admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
     </div>`;
 }
 

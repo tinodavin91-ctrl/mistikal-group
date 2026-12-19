@@ -22,7 +22,7 @@
     // Bust stale GitHub Pages caches: reload old bfcache copies, compare this
     // page against version.json, and tag internal page links with the deploy token.
     (function () {
-      var pageVersion = "20261219b";
+      var pageVersion = "20261219c";
       window.addEventListener("pageshow", function (event) {
         if (!event.persisted) return;
         var url = new URL(window.location.href);
@@ -71,7 +71,7 @@
       <a href="wholesale.html">Wholesale</a>
       <a href="#shop-categories">Health Products</a>
       <a href="prescription-pharmacy.html">Prescription Services</a>
-      <a href="staff.html" data-staff-link hidden>Staff</a>
+      <a href="admin.html" data-staff-link hidden>Staff</a>
       <a href="contact.html#corporate-contact">Our Branches</a>
       <a href="contact.html#corporate-contact">Contact Us</a>
     </nav>
@@ -523,7 +523,7 @@
       currentCategoryButtons().forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
     })();
   </script>
-  <script type="module" src="site-content.mjs?v=20261219b"></script>
-  <script type="module" src="site-tracking.mjs?v=20261219b"></script>
+  <script type="module" src="site-content.mjs?v=20261219c"></script>
+  <script type="module" src="site-tracking.mjs?v=20261219c"></script>
 </body>
 </html>

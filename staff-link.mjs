@@ -1,9 +1,9 @@
 // Reveals the static Staff back-office links only for verified owners or
 // approved active staff. The links stay hidden in the HTML by default.
 
-import accountApi from "./customer-account.mjs?v=20261219b";
-import { checkStaffAccess } from "./staff-access.mjs?v=20261219b";
-import { versionedUrl } from "./owner-access.mjs?v=20261219b";
+import accountApi from "./customer-account.mjs?v=20261219c";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261219c";
+import { versionedUrl } from "./owner-access.mjs?v=20261219c";
 
 const STYLE_ID = "staffLinkVisibilityStyles";
 
@@ -17,7 +17,7 @@ function ensureStyles() {
 
 function revealStaffLinks(access) {
   if (!access?.isOwner && !access?.member) return;
-  const href = versionedUrl(access.isOwner ? "staff.html" : "admin.html");
+  const href = versionedUrl(access.isOwner ? "admin.html" : "staff.html");
   document.querySelectorAll("[data-staff-link]").forEach((link) => {
     link.setAttribute("href", href);
     link.removeAttribute("aria-hidden");
