@@ -1,4 +1,4 @@
-import accountApi from "./customer-account.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
 
 const triggers = Array.from(document.querySelectorAll("[data-gateway-signup]"));
 const modal = document.getElementById("gatewaySignupModal");

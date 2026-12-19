@@ -1,6 +1,6 @@
-import accountApi from "../customer-account.mjs";
-import { isOwnerEmail } from "../owner-access.mjs";
-import { checkStaffAccess } from "../staff-access.mjs";
+import accountApi from "../customer-account.mjs?v=20261219";
+import { isOwnerEmail } from "../owner-access.mjs?v=20261219";
+import { checkStaffAccess } from "../staff-access.mjs?v=20261219";
 
 const GATE_STYLE_ID = "portalGateStyles";
 const rootUrl = new URL("../", import.meta.url);

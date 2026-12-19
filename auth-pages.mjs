@@ -1,5 +1,5 @@
-import accountApi from "./customer-account.mjs";
-import { checkStaffAccess } from "./staff-access.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261219";
 
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";
@@ -17,6 +17,18 @@ async function recordMemberEvent(eventName) {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
+
+// Owners always start in the prime admin (staff.html). Approved active staff
+// start in the scoped staff workspace (admin.html); everyone else goes to
+// their customer account page.
+async function destinationForUser(user, { wantsStaff = false, autoStaff = false } = {}) {
+  if (!user || accountApi.isOwnerEmail(user.email)) return accountApi.postAuthDestination(user);
+  if (wantsStaff || autoStaff) {
+    const access = await checkStaffAccess(accountApi, user);
+    if (access.member) return accountApi.postAuthDestination(user, { staff: true });
+  }
+  return accountApi.postAuthDestination(user);
+}
 
 function setMessage(element, text, kind = "") {
   if (!element) return;
@@ -135,7 +147,7 @@ async function initLogin() {
     if (state.recoveryMode) {
       show("recoveryView");
     } else {
-      window.location.replace(accountApi.postAuthDestination(user));
+      window.location.replace(await destinationForUser(user, { autoStaff: true }));
     }
   }
 }
@@ -184,13 +196,8 @@ function bindLoginForms(show, state) {
       const session = sessionResult?.data?.session || data?.session || null;
       const user = sessionResult?.data?.user || session?.user || data?.user || { email };
       if (session || data?.token || data?.user) {
-        let approvedStaff = false;
-        if (wantsStaff) {
-          const access = await checkStaffAccess(accountApi, user);
-          approvedStaff = Boolean(access.member);
-        }
         await recordMemberEvent("signed_in");
-        window.location.href = accountApi.postAuthDestination(user, { staff: wantsStaff && approvedStaff });
+        window.location.href = await destinationForUser(user, { wantsStaff });
       } else {
         setMessage($("signInMessage"), "Sign in did not complete. Confirm your email address or try again.", "error");
       }
@@ -254,7 +261,7 @@ function bindLoginForms(show, state) {
       if (sessionResult?.data?.session) {
         state.recoveryMode = false;
         const user = sessionResult.data.user || sessionResult.data.session.user || null;
-        window.location.href = accountApi.postAuthDestination(user);
+        window.location.href = await destinationForUser(user, { autoStaff: true });
         return;
       }
       $("recoveryForm").reset();
@@ -278,7 +285,7 @@ async function initSignup() {
   const { data } = await accountApi.getSession();
   if (data?.session) {
     const user = data.user || data.session.user || null;
-    window.location.replace(accountApi.postAuthDestination(user));
+    window.location.replace(await destinationForUser(user, { autoStaff: true }));
     return;
   }
 
@@ -289,6 +296,7 @@ async function initSignup() {
     const email = $("signUpEmail").value.trim();
     const password = $("signUpPassword").value;
     const confirm = $("signUpConfirm").value;
+    const wantsStaff = Boolean($("signUpIsStaff")?.checked);
 
     if (fullName.length < 2 || fullName.length > 120) {
       setMessage($("signUpMessage"), "Enter your full name (2 to 120 characters).", "error");
@@ -340,8 +348,9 @@ async function initSignup() {
       if (session) {
         await accountApi.updateProfile({ fullName, phone });
         const user = data.user || session.user || { email };
+        const routedUser = { ...user, email: user?.email || email };
         await recordMemberEvent("signed_up");
-        window.location.href = accountApi.postAuthDestination(user);
+        window.location.href = await destinationForUser(routedUser, { wantsStaff });
         return;
       }
 

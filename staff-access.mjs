@@ -2,7 +2,7 @@
 // These mirror the Postgres RLS policies in neon/009_staff_scoped_controls.sql;
 // the database remains the source of truth for write access.
 
-import { isOwnerEmail, normalizeAccountEmail } from "./owner-access.mjs";
+import { isOwnerEmail, normalizeAccountEmail } from "./owner-access.mjs?v=20261219";
 
 export const STAFF_ROLES = Object.freeze([
   "manager",

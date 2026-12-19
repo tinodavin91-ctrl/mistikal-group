@@ -1,8 +1,8 @@
 // Reveals the static Staff back-office links only for verified owners or
 // approved active staff. The links stay hidden in the HTML by default.
 
-import accountApi from "./customer-account.mjs";
-import { checkStaffAccess } from "./staff-access.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261219";
 
 const STYLE_ID = "staffLinkVisibilityStyles";
 

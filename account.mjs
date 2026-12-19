@@ -1,4 +1,4 @@
-import accountApi from "./customer-account.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
 
 const $ = (id) => document.getElementById(id);
 

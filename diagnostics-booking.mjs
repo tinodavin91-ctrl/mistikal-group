@@ -1,16 +1,16 @@
-import accountApi from "./customer-account.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
 import {
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs";
+} from "./staff-access.mjs?v=20261219";
 import {
   createBooking,
   escapeHtml,
   listBranches,
   listTests,
   lookupBooking,
-} from "./storefront-api.mjs";
+} from "./storefront-api.mjs?v=20261219";
 
 const branchNames = {
   accra: "Accra — Main Laboratory",

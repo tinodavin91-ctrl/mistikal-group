@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="account.css?v=20261219">
 </head>
 <body class="account-page" data-auth-page="signup">
 
@@ -56,6 +56,11 @@
           </div>
         </div>
 
+        <label class="account-checkbox account-staff-check" for="signUpIsStaff">
+          <input id="signUpIsStaff" name="isStaff" type="checkbox">
+          <span>Are you a staff?</span>
+        </label>
+
         <p class="account-message" id="signUpMessage" role="status" aria-live="polite" hidden></p>
 
         <div class="account-form-actions" id="signUpActions">
@@ -90,7 +95,7 @@
   </footer>
 
   <script src="diagnostics-config.js"></script>
-  <script type="module" src="auth-pages.mjs"></script>
-  <script type="module" src="site-tracking.mjs"></script>
+  <script type="module" src="auth-pages.mjs?v=20261219"></script>
+  <script type="module" src="site-tracking.mjs?v=20261219"></script>
 </body>
 </html>

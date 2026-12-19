@@ -1,11 +1,11 @@
-import accountApi from "./customer-account.mjs";
+import accountApi from "./customer-account.mjs?v=20261219";
 import {
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs";
+} from "./staff-access.mjs?v=20261219";
 
 async function recordMemberEvent(eventName) {
   try {

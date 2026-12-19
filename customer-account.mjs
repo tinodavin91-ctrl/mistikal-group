@@ -10,13 +10,13 @@ import {
   serializeProfile,
   validateAddressInput,
   validateProfileInput,
-} from "./supabase/functions/_shared/customer-account-policy.mjs";
+} from "./supabase/functions/_shared/customer-account-policy.mjs?v=20261219";
 import {
   OWNER_EMAIL,
   isOwnerEmail,
   normalizeAccountEmail,
   postAuthDestination,
-} from "./owner-access.mjs";
+} from "./owner-access.mjs?v=20261219";
 
 const neonConfig = window.MISTIKAL_NEON_CONFIG || {};
 const authUrl = typeof neonConfig.authUrl === "string"
