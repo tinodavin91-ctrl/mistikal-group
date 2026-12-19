@@ -4,6 +4,8 @@
 // helpers only control where the browser sends the user after authentication.
 // Owners use the prime admin at staff.html; approved staff use admin.html.
 
+export const ASSET_VERSION = "20261219b";
+
 export const OWNER_EMAILS = Object.freeze([
   "ntiriaddoemmanuel@gmail.com",
   "tinodavin91@gmail.com",
@@ -25,4 +27,20 @@ export function postAuthDestination(user, { staff = false } = {}) {
   if (isOwnerEmail(user?.email)) return "staff.html";
   if (staff) return "admin.html";
   return "account.html";
+}
+
+// Adds the deploy token to an HTML page URL so a browser never navigates to a
+// previously cached copy of a page whose modules changed in the same deploy.
+export function versionedUrl(path) {
+  const value = String(path ?? "");
+  if (!value) return value;
+  const hashIndex = value.indexOf("#");
+  const hash = hashIndex >= 0 ? value.slice(hashIndex) : "";
+  const beforeHash = hashIndex >= 0 ? value.slice(0, hashIndex) : value;
+  const queryIndex = beforeHash.indexOf("?");
+  const pagePart = queryIndex >= 0 ? beforeHash.slice(0, queryIndex) : beforeHash;
+  if (!/\.html$/i.test(pagePart)) return value;
+  if (/(?:[?&])v=/.test(beforeHash)) return value;
+  const separator = queryIndex >= 0 ? "&" : "?";
+  return `${beforeHash}${separator}v=${ASSET_VERSION}${hash}`;
 }

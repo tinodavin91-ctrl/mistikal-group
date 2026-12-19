@@ -1,11 +1,12 @@
-import accountApi from "./customer-account.mjs?v=20261219";
+import accountApi from "./customer-account.mjs?v=20261219b";
 import {
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs?v=20261219";
+} from "./staff-access.mjs?v=20261219b";
+import { versionedUrl } from "./owner-access.mjs?v=20261219b";
 
 async function recordMemberEvent(eventName) {
   try {
@@ -2813,7 +2814,7 @@ function bindStaticEvents() {
       await recordMemberEvent("signed_out");
       await accountApi.signOut();
     } finally {
-      window.location.replace("login.html");
+      window.location.replace(versionedUrl("login.html"));
     }
   });
 
@@ -2936,7 +2937,7 @@ async function init() {
     const session = data?.session || null;
     const user = data?.user || session?.user || null;
     if (!session || !user) {
-      window.location.replace("login.html");
+      window.location.replace(versionedUrl("login.html"));
       return;
     }
 
@@ -2944,12 +2945,12 @@ async function init() {
     if (state.ownerMode) {
       if (!access.isOwner) {
         // Approved staff use the scoped staff workspace; everyone else uses account.html.
-        window.location.replace(access.member ? "admin.html" : "account.html");
+        window.location.replace(versionedUrl(access.member ? "admin.html" : "account.html"));
         return;
       }
     } else {
       if (access.isOwner) {
-        window.location.replace("staff.html");
+        window.location.replace(versionedUrl("staff.html"));
         return;
       }
       if (!access.member) {
@@ -2957,7 +2958,7 @@ async function init() {
           $("adminSplashSpinner").hidden = true;
           splashText.textContent = "Staff access could not be verified. Please refresh the page or sign in again.";
         } else {
-          window.location.replace("account.html");
+          window.location.replace(versionedUrl("account.html"));
         }
         return;
       }
@@ -2982,7 +2983,7 @@ async function init() {
     $("adminShell").hidden = false;
 
     accountApi.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") window.location.replace("login.html");
+      if (event === "SIGNED_OUT") window.location.replace(versionedUrl("login.html"));
     });
 
     await loadAll();

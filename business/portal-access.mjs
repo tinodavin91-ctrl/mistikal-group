@@ -1,10 +1,11 @@
-import accountApi from "../customer-account.mjs?v=20261219";
-import { isOwnerEmail } from "../owner-access.mjs?v=20261219";
-import { checkStaffAccess } from "../staff-access.mjs?v=20261219";
+import accountApi from "../customer-account.mjs?v=20261219b";
+import { isOwnerEmail, versionedUrl } from "../owner-access.mjs?v=20261219b";
+import { checkStaffAccess } from "../staff-access.mjs?v=20261219b";
 
 const GATE_STYLE_ID = "portalGateStyles";
 const rootUrl = new URL("../", import.meta.url);
 const siteUrl = (path) => new URL(path, rootUrl).href;
+const sitePage = (path) => siteUrl(versionedUrl(path));
 
 function injectStyles() {
   if (document.getElementById(GATE_STYLE_ID)) return;
@@ -183,9 +184,9 @@ function createGate() {
         <button type="submit" id="portalGateSubmit">Sign in</button>
       </form>
       <div class="portal-gate-links">
-        <a href="${siteUrl("login.html")}">Account sign-in</a>
-        <a href="${siteUrl("business/index.html")}">Business workspace</a>
-        <a href="${siteUrl("index.html")}">Main website</a>
+        <a href="${sitePage("login.html")}">Account sign-in</a>
+        <a href="${sitePage("business/index.html")}">Business workspace</a>
+        <a href="${sitePage("index.html")}">Main website</a>
       </div>
     </div>
   `;
@@ -209,7 +210,7 @@ function showOwnerChip(user) {
   const label = document.createElement("span");
   label.textContent = `Owner: ${user.email}`;
   const admin = document.createElement("a");
-  admin.href = siteUrl("staff.html");
+  admin.href = sitePage("staff.html");
   admin.textContent = "Prime Admin";
   const signOut = document.createElement("button");
   signOut.type = "button";
@@ -271,7 +272,7 @@ async function start() {
       }
       const availability = await checkStaffAccess(accountApi, user);
       if (availability.member) {
-        window.location.replace(siteUrl("admin.html"));
+        window.location.replace(sitePage("admin.html"));
         return;
       }
       await accountApi.signOut();
@@ -313,7 +314,7 @@ async function start() {
       if (wantsStaff) {
         const availability = await checkStaffAccess(accountApi, user);
         if (availability.member) {
-          window.location.href = siteUrl("admin.html");
+          window.location.href = sitePage("admin.html");
           return;
         }
         await accountApi.signOut();

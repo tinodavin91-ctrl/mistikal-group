@@ -1,4 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261219";
+import accountApi from "./customer-account.mjs?v=20261219b";
+import { versionedUrl } from "./owner-access.mjs?v=20261219b";
 
 const $ = (id) => document.getElementById(id);
 
@@ -536,7 +537,7 @@ async function init() {
   // Auth email links (recovery or errors) are handled on login.html.
   const hash = window.location.hash;
   if (hash.includes("type=recovery") || hash.includes("error=")) {
-    window.location.replace("login.html" + window.location.search + hash);
+    window.location.replace(versionedUrl("login.html" + window.location.search) + hash);
     return;
   }
 
@@ -551,7 +552,7 @@ async function init() {
   if (session) {
     const user = data.user || session.user || null;
     if (accountApi.isOwnerEmail(user?.email)) {
-      window.location.replace("staff.html");
+      window.location.replace(versionedUrl("staff.html"));
       return;
     }
     await enterDashboard(session);

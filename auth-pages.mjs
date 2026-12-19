@@ -1,5 +1,6 @@
-import accountApi from "./customer-account.mjs?v=20261219";
-import { checkStaffAccess } from "./staff-access.mjs?v=20261219";
+import accountApi from "./customer-account.mjs?v=20261219b";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261219b";
+import { versionedUrl } from "./owner-access.mjs?v=20261219b";
 
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";
@@ -98,7 +99,7 @@ function clearUrlParams() {
 }
 
 async function initLogin() {
-  const views = ["loginView", "forgotView", "recoveryView"];
+  const views = ["loginView", "sessionView", "forgotView", "recoveryView"];
   const show = (id) => showOnly(id, views);
   const state = { recoveryMode: false, session: null };
 
@@ -146,8 +147,36 @@ async function initLogin() {
     state.session = session;
     if (state.recoveryMode) {
       show("recoveryView");
+    } else if (user?.email) {
+      // Never silently bounce a signed-in visitor through a possibly cached
+      // dashboard URL. Show who is signed in and an explicit continue action.
+      const destination = await destinationForUser(user, { autoStaff: true });
+      show("sessionView");
+      const emailEl = $("sessionEmail");
+      if (emailEl) emailEl.textContent = user.email;
+      const continueBtn = $("sessionContinueBtn");
+      if (continueBtn) {
+        continueBtn.href = versionedUrl(destination);
+        continueBtn.textContent = destination === "staff.html"
+          ? "Open Prime Admin"
+          : destination === "admin.html"
+            ? "Open Staff Workspace"
+            : "Open My Account";
+      }
+      const signOutBtn = $("sessionSignOutBtn");
+      if (signOutBtn) {
+        signOutBtn.addEventListener("click", async () => {
+          signOutBtn.disabled = true;
+          await accountApi.signOut();
+          state.session = null;
+          show("loginView");
+          $("signInEmail").value = user.email || "";
+          setMessage($("signInMessage"), "Signed out. You can sign in with a different account.", "success");
+          signOutBtn.disabled = false;
+        });
+      }
     } else {
-      window.location.replace(await destinationForUser(user, { autoStaff: true }));
+      window.location.replace(versionedUrl(await destinationForUser(user, { autoStaff: true })));
     }
   }
 }
@@ -197,7 +226,7 @@ function bindLoginForms(show, state) {
       const user = sessionResult?.data?.user || session?.user || data?.user || { email };
       if (session || data?.token || data?.user) {
         await recordMemberEvent("signed_in");
-        window.location.href = await destinationForUser(user, { wantsStaff });
+        window.location.href = versionedUrl(await destinationForUser(user, { wantsStaff }));
       } else {
         setMessage($("signInMessage"), "Sign in did not complete. Confirm your email address or try again.", "error");
       }
@@ -261,7 +290,7 @@ function bindLoginForms(show, state) {
       if (sessionResult?.data?.session) {
         state.recoveryMode = false;
         const user = sessionResult.data.user || sessionResult.data.session.user || null;
-        window.location.href = await destinationForUser(user, { autoStaff: true });
+        window.location.href = versionedUrl(await destinationForUser(user, { autoStaff: true }));
         return;
       }
       $("recoveryForm").reset();
@@ -285,7 +314,7 @@ async function initSignup() {
   const { data } = await accountApi.getSession();
   if (data?.session) {
     const user = data.user || data.session.user || null;
-    window.location.replace(await destinationForUser(user, { autoStaff: true }));
+    window.location.replace(versionedUrl(await destinationForUser(user, { autoStaff: true })));
     return;
   }
 
@@ -350,11 +379,11 @@ async function initSignup() {
         const user = data.user || session.user || { email };
         const routedUser = { ...user, email: user?.email || email };
         await recordMemberEvent("signed_up");
-        window.location.href = await destinationForUser(routedUser, { wantsStaff });
+        window.location.href = versionedUrl(await destinationForUser(routedUser, { wantsStaff }));
         return;
       }
 
-      window.location.href = "login.html";
+      window.location.href = versionedUrl("login.html");
     } finally {
       button.disabled = false;
     }

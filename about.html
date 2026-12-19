@@ -20,6 +20,44 @@
   <script src="back-button.js" defer></script>
   <link rel="stylesheet" href="dev-switch.css" data-dev-switch>
   <script src="dev-switch.js" defer data-dev-switch></script>
+  <script>
+    // Bust stale GitHub Pages caches: reload old bfcache copies, compare this
+    // page against version.json, and tag internal page links with the deploy token.
+    (function () {
+      var pageVersion = "20261219b";
+      window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set("v", pageVersion);
+        window.location.replace(url.toString());
+      });
+      document.addEventListener("click", function (event) {
+        var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link || link.hasAttribute("download")) return;
+        var rawHref = link.getAttribute("href") || "";
+        if (!rawHref || rawHref.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(rawHref)) return;
+        try {
+          var url = new URL(link.href, window.location.href);
+          if (url.origin !== window.location.origin || !/\.html$/i.test(url.pathname)) return;
+          if (url.searchParams.has("v")) return;
+          url.searchParams.set("v", pageVersion);
+          link.href = url.toString();
+        } catch (error) {}
+      }, true);
+      if (!window.fetch || !window.URL) return;
+      fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          var latest = data && typeof data.version === "string" ? data.version : "";
+          if (!latest || latest === pageVersion) return;
+          var url = new URL(window.location.href);
+          if (url.searchParams.get("v") === latest) return;
+          url.searchParams.set("v", latest);
+          window.location.replace(url.toString());
+        })
+        .catch(function () {});
+    })();
+  </script>
 </head>
 <body class="about-page">
 
@@ -473,7 +511,7 @@
       }
     })();
   </script>
-  <script type="module" src="site-content.mjs?v=20261219"></script>
-  <script type="module" src="site-tracking.mjs?v=20261219"></script>
+  <script type="module" src="site-content.mjs?v=20261219b"></script>
+  <script type="module" src="site-tracking.mjs?v=20261219b"></script>
 </body>
 </html>

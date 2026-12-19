@@ -1,4 +1,4 @@
-import portalGate from '../portal-access.mjs?v=20261219';
+import portalGate from '../portal-access.mjs?v=20261219b';
 
 (function () {
   'use strict';

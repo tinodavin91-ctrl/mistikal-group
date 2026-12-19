@@ -1,4 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261219";
+import accountApi from "./customer-account.mjs?v=20261219b";
+import { versionedUrl } from "./owner-access.mjs?v=20261219b";
 
 const triggers = Array.from(document.querySelectorAll("[data-gateway-signup]"));
 const modal = document.getElementById("gatewaySignupModal");
@@ -55,7 +56,7 @@ if (modal && dialog && triggers.length) {
     els.context.textContent = `Sign up to continue to ${state.destinationLabel}.`;
     els.context.hidden = false;
     els.guest.textContent = `Continue to ${state.destinationLabel} without an account`;
-    els.guest.href = state.destination;
+    els.guest.href = versionedUrl(state.destination);
     setMessage("");
 
     const configured = accountApi.isConfigured();
@@ -185,11 +186,11 @@ if (modal && dialog && triggers.length) {
         } catch {
           // Activity tracking must never block sign-up.
         }
-        window.location.href = accountApi.isOwnerEmail(user.email) ? "staff.html" : state.destination;
+        window.location.href = versionedUrl(accountApi.isOwnerEmail(user.email) ? "staff.html" : state.destination);
         return;
       }
 
-      window.location.href = "login.html";
+      window.location.href = versionedUrl("login.html");
     } finally {
       els.submit.disabled = !accountApi.isConfigured();
     }

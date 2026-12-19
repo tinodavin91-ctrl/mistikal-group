@@ -16,6 +16,44 @@
   <script src="../dev-switch.js" defer data-dev-switch></script>
   <script src="../back-button.js" defer data-business-back></script>
   <script src="../diagnostics-config.js"></script>
+  <script>
+    // Bust stale GitHub Pages caches: reload old bfcache copies, compare this
+    // page against version.json, and tag internal page links with the deploy token.
+    (function () {
+      var pageVersion = "20261219b";
+      window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set("v", pageVersion);
+        window.location.replace(url.toString());
+      });
+      document.addEventListener("click", function (event) {
+        var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link || link.hasAttribute("download")) return;
+        var rawHref = link.getAttribute("href") || "";
+        if (!rawHref || rawHref.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(rawHref)) return;
+        try {
+          var url = new URL(link.href, window.location.href);
+          if (url.origin !== window.location.origin || !/\.html$/i.test(url.pathname)) return;
+          if (url.searchParams.has("v")) return;
+          url.searchParams.set("v", pageVersion);
+          link.href = url.toString();
+        } catch (error) {}
+      }, true);
+      if (!window.fetch || !window.URL) return;
+      fetch("../version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          var latest = data && typeof data.version === "string" ? data.version : "";
+          if (!latest || latest === pageVersion) return;
+          var url = new URL(window.location.href);
+          if (url.searchParams.get("v") === latest) return;
+          url.searchParams.set("v", latest);
+          window.location.replace(url.toString());
+        })
+        .catch(function () {});
+    })();
+  </script>
 </head>
 <body>
   <div class="business-home">
@@ -92,9 +130,9 @@
     </main>
   </div>
   <script type="module">
-    import accountApi from "../customer-account.mjs?v=20261219";
-    import { isOwnerEmail } from "../owner-access.mjs?v=20261219";
-    import { checkStaffAccess } from "../staff-access.mjs?v=20261219";
+    import accountApi from "../customer-account.mjs?v=20261219b";
+    import { isOwnerEmail, versionedUrl } from "../owner-access.mjs?v=20261219b";
+    import { checkStaffAccess } from "../staff-access.mjs?v=20261219b";
 
     (async () => {
       const notice = document.getElementById("businessAccessNotice");
@@ -105,17 +143,17 @@
         const session = data && data.session ? data.session : null;
         const user = (data && data.user) || (session && session.user) || null;
         if (session && user && isOwnerEmail(user.email)) {
-          notice.innerHTML = `Signed in as owner <strong>${escape(user.email)}</strong>. The dashboards below use live Neon data. <a href="../staff.html">Open prime admin</a>.`;
+          notice.innerHTML = `Signed in as owner <strong>${escape(user.email)}</strong>. The dashboards below use live Neon data. <a href="${versionedUrl("../staff.html")}">Open prime admin</a>.`;
           return;
         }
         if (session && user) {
           const access = await checkStaffAccess(accountApi, user);
           if (access.member) {
-            notice.innerHTML = `Signed in as staff <strong>${escape(user.email)}</strong>. Business workspaces are owner-only. <a href="../admin.html">Open staff workspace</a>.`;
+            notice.innerHTML = `Signed in as staff <strong>${escape(user.email)}</strong>. Business workspaces are owner-only. <a href="${versionedUrl("../admin.html")}">Open staff workspace</a>.`;
             return;
           }
         }
-        notice.innerHTML = `Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to live Neon data and require owner sign-in. <a href="../login.html">Sign in as owner</a> or use the <a href="../home.html">customer site</a>.`;
+        notice.innerHTML = `Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to live Neon data and require owner sign-in. <a href="${versionedUrl("../login.html")}">Sign in as owner</a> or use the <a href="${versionedUrl("../home.html")}">customer site</a>.`;
       } catch (_) {
         // Keep the default notice when the session cannot be checked.
       }
