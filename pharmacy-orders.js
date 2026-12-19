@@ -12,7 +12,7 @@
   async function getStorefront() {
     if (!neonConfigReady()) return null;
     try {
-      const module = await import('./storefront-api.mjs?v=20261219d');
+      const module = await import('./storefront-api.mjs?v=20261219e');
       return module.default || module;
     } catch (_) {
       return null;

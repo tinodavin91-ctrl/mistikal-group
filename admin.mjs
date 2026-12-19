@@ -1,12 +1,12 @@
-import accountApi from "./customer-account.mjs?v=20261219d";
+import accountApi from "./customer-account.mjs?v=20261219e";
 import {
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs?v=20261219d";
-import { versionedUrl } from "./owner-access.mjs?v=20261219d";
+} from "./staff-access.mjs?v=20261219e";
+import { ASSET_VERSION, versionedUrl } from "./owner-access.mjs?v=20261219e";
 
 async function recordMemberEvent(eventName) {
   try {
@@ -36,13 +36,17 @@ const STAFF_STATUSES = ["active", "inactive"];
 
 const VIEW_META = {
   overview: ["COMMAND CENTER", "Overview"],
+  operations: ["DAILY OPERATIONS", "Operations"],
+  subsidiaries: ["BUSINESS LINES", "Subsidiaries"],
+  performance: ["GROUP PERFORMANCE", "Performance"],
   activity: ["WEBSITE ACTIVITY", "Activity"],
   patients: ["PATIENT & CUSTOMER ACCOUNTS", "Patients"],
   orders: ["PHARMACY · RETAIL · WHOLESALE", "Orders"],
   products: ["CATALOGUE & STOCK", "Products"],
   diagnostics: ["LABORATORY OPERATIONS", "Diagnostics"],
   content: ["PUBLIC WEBSITE COPY", "Site Content"],
-  staff: ["STAFF WORKSPACE ACCESS", "Staff"],
+  staff: ["STAFF DIRECTORY", "Staff Directory"],
+  settings: ["OWNER WORKSPACE", "Settings"],
 };
 
 const ENTITY_CONFIG = {
@@ -64,6 +68,7 @@ const state = {
   mode: PAGE_MODE,
   ownerMode: OWNER_MODE,
   owner: false,
+  ownerPreview: false,
   staff: null,
   scope: null,
   user: null,
@@ -833,6 +838,9 @@ function renderCurrentView() {
 
   const renderers = {
     overview: renderOverview,
+    operations: renderOperations,
+    subsidiaries: renderSubsidiariesView,
+    performance: renderPerformanceView,
     activity: renderActivity,
     patients: renderPatients,
     orders: renderOrders,
@@ -840,6 +848,7 @@ function renderCurrentView() {
     diagnostics: renderDiagnostics,
     content: renderContent,
     staff: renderStaff,
+    settings: renderSettings,
   };
   root.innerHTML = (renderers[state.view] || renderOverview)();
 
@@ -860,7 +869,9 @@ function renderCurrentView() {
 
 function renderStaffOverview() {
   const scope = state.scope || getStaffScope("support");
-  const roleLabel = STAFF_ROLE_LABELS[state.staff?.role] || scope.label || "Staff";
+  const roleLabel = state.ownerPreview
+    ? "Owner preview"
+    : (STAFF_ROLE_LABELS[state.staff?.role] || scope.label || "Staff");
   const { orders, products, bookings, tests, branches } = state.data;
   const canOrders = scope.views.includes("orders");
   const canProducts = scope.views.includes("products");
@@ -999,6 +1010,7 @@ function renderStaffOverview() {
     : "";
 
   return `
+    ${state.ownerPreview ? `<div class="admin-banner" style="margin:0 0 16px"><i class="fas fa-eye" aria-hidden="true"></i><div><strong>Owner preview</strong><p>You are viewing the separate Staff Workspace. Approved staff see only the sections allowed by their role; owner-only tools remain in <a href="admin.html">Prime Admin</a>.</p></div></div>` : ""}
     <section class="admin-hero">
       <div class="admin-hero-copy">
         <p class="admin-hero-eyebrow">STAFF WORKSPACE &#183; ${esc(roleLabel.toUpperCase())}</p>
@@ -1339,6 +1351,473 @@ function renderOverview() {
           <div style="padding:6px 8px">${activityFeed}</div>
         </section>
       </div>
+    </div>`;
+}
+
+function subsidiaryStat(label, value) {
+  return `<div class="admin-sub-stat"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
+}
+
+function renderOperations() {
+  const { orders, products, bookings, tests, branches, staff } = state.data;
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isToday = (value) => {
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && date >= todayStart;
+  };
+  const openStatuses = ["pending", "processing", "ready"];
+  const pendingBookingStatuses = ["pending", "approved", "sample_collected", "processing"];
+  const openOrders = orders.filter((order) => openStatuses.includes(order.status));
+  const ordersToday = orders.filter((order) => isToday(order.created_at));
+  const unpaidOrders = orders.filter((order) => order.payment_status === "unpaid" && order.status !== "cancelled");
+  const unpaidValue = unpaidOrders.reduce((total, order) => total + numeric(order.total_amount), 0);
+  const pendingBookings = bookings.filter((booking) => pendingBookingStatuses.includes(booking.status));
+  const activeProducts = products.filter((product) => product.is_active);
+  const lowStock = activeProducts
+    .filter((product) => numeric(product.stock) <= 10)
+    .sort((a, b) => numeric(a.stock) - numeric(b.stock));
+  const activeBranches = branches.filter((branch) => branch.is_active);
+  const activeTests = tests.filter((test) => test.is_active);
+  const activeStaff = staff.filter((member) => member.status === "active").length;
+
+  const orderQueue = [...openOrders].sort(byDateDesc("created_at")).slice(0, 8);
+  const orderRows = orderQueue.length
+    ? orderQueue.map((order) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(order.order_code)}</span><span class="admin-cell-sub">${esc(formatDate(order.created_at))}</span></td>
+        <td><span class="admin-cell-strong">${esc(order.customer_name)}</span><span class="admin-cell-sub">${esc(order.customer_phone || order.customer_email || "No contact")}</span></td>
+        <td>${badge(order.channel)}</td>
+        <td><span class="admin-cell-strong">${esc(money(order.total_amount))}</span><span class="admin-cell-sub">${badge(order.payment_status)}</span></td>
+        <td>
+          <select class="admin-select" data-inline-table="business_orders" data-inline-field="status" data-id="${esc(order.id)}" aria-label="Order status for ${esc(order.order_code)}">
+            ${selectOptions(ORDER_STATUSES, order.status)}
+          </select>
+        </td>
+      </tr>`).join("")
+    : emptyRow(5, "No open orders", "Pending, processing, and ready orders will appear here.");
+
+  const bookingQueue = [...pendingBookings].sort(byDateDesc("created_at")).slice(0, 8);
+  const bookingRows = bookingQueue.length
+    ? bookingQueue.map((booking) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(booking.patient_name)}</span><span class="admin-cell-sub">${esc(booking.test_name || "Diagnostics test")}</span></td>
+        <td><span class="admin-cell-strong">${esc(formatDate(booking.appointment_date))}</span><span class="admin-cell-sub">${esc(booking.branch || "No branch")}</span></td>
+        <td>${badge(booking.status)}</td>
+      </tr>`).join("")
+    : emptyRow(3, "No pending bookings", "Approved and in-progress bookings will appear here.");
+
+  const lowStockRows = lowStock.length
+    ? lowStock.slice(0, 8).map((product) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(product.name)}</span><span class="admin-cell-sub">${esc(product.category || "General")}</span></td>
+        <td>${badge(product.business)}</td>
+        <td><span class="admin-cell-strong">${esc(String(numeric(product.stock)))}</span><span class="admin-cell-sub">${numeric(product.stock) === 0 ? "Out of stock" : "Low stock"}</span></td>
+        <td><span class="admin-cell-strong">${esc(money(product.price))}</span></td>
+        <td><button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="product" data-id="${esc(product.id)}"><i class="fas fa-pen" aria-hidden="true"></i>Restock</button></td>
+      </tr>`).join("")
+    : emptyRow(5, "Stock levels are healthy", "Products with 10 units or fewer will appear here.");
+
+  return `
+    <section class="admin-kpis" aria-label="Operations snapshot">
+      ${ownerKpiCard("fa-bag-shopping", "Open Orders", String(openOrders.length), `${ordersToday.length} placed today`)}
+      ${ownerKpiCard("fa-credit-card", "Awaiting Payment", String(unpaidOrders.length), `${money(unpaidValue)} outstanding`)}
+      ${ownerKpiCard("fa-flask-vial", "Pending Bookings", String(pendingBookings.length), `${activeTests.length} active tests`)}
+      ${ownerKpiCard("fa-triangle-exclamation", "Low Stock", String(lowStock.length), `of ${activeProducts.length} active products`)}
+      ${ownerKpiCard("fa-hospital", "Branches Online", String(activeBranches.length), `of ${branches.length} branches`)}
+    </section>
+
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-7">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+            <div><h3>Orders needing action</h3><p>Pending, processing, and ready orders across all business lines.</p></div>
+          </div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="orders">Open orders <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </header>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>${orderRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-card admin-span-5">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-flask-vial" aria-hidden="true"></i>
+            <div><h3>Diagnostics queue</h3><p>Bookings still moving through the laboratory.</p></div>
+          </div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="diagnostics">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </header>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Patient &amp; test</th><th>Appointment</th><th>Status</th></tr></thead>
+            <tbody>${bookingRows}</tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-7">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-boxes-stacked" aria-hidden="true"></i>
+            <div><h3>Low stock watchlist</h3><p>Active products with 10 units or fewer.</p></div>
+          </div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="products">Open products <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </header>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Product</th><th>Business</th><th>Stock</th><th>Price</th><th></th></tr></thead>
+            <tbody>${lowStockRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-card admin-span-5">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-bolt" aria-hidden="true"></i>
+            <div><h3>Quick actions</h3><p>Create records without leaving the operations view.</p></div>
+          </div>
+        </header>
+        <div class="admin-settings-actions">
+          <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="add-entity" data-entity="product"><i class="fas fa-box" aria-hidden="true"></i>Add product</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="add-entity" data-entity="booking"><i class="fas fa-flask" aria-hidden="true"></i>Add booking</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="add-entity" data-entity="test"><i class="fas fa-vial" aria-hidden="true"></i>Add test</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="add-entity" data-entity="branch"><i class="fas fa-hospital" aria-hidden="true"></i>Add branch</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="add-entity" data-entity="staff"><i class="fas fa-user-plus" aria-hidden="true"></i>Add staff</button>
+        </div>
+        <div class="admin-settings-list">
+          <div class="admin-settings-row"><span>Open orders</span><strong>${openOrders.length}</strong></div>
+          <div class="admin-settings-row"><span>Bookings awaiting action</span><strong>${pendingBookings.length}</strong></div>
+          <div class="admin-settings-row"><span>Active staff</span><strong>${activeStaff}</strong></div>
+        </div>
+      </section>
+    </div>`;
+}
+
+function renderSubsidiariesView() {
+  const { products, orders, bookings, tests, branches } = state.data;
+  const channelOf = (order) => String(order.channel || "").toLowerCase();
+  const channelOrders = (channel) => orders.filter((order) => channelOf(order) === channel);
+  const channelProducts = (channel) => products.filter((product) => String(product.business || "").toLowerCase() === channel);
+  const channelRevenue = (channel) => channelOrders(channel)
+    .filter((order) => order.status !== "cancelled")
+    .reduce((total, order) => total + numeric(order.total_amount), 0);
+  const activeProducts = (channel) => channelProducts(channel).filter((product) => product.is_active).length;
+  const lowStock = (channel) => channelProducts(channel).filter((product) => product.is_active && numeric(product.stock) <= 10).length;
+  const activeTestCount = tests.filter((test) => test.is_active).length;
+  const activeBranches = branches.filter((branch) => branch.is_active).length;
+  const pendingBookings = bookings.filter((booking) => ["pending", "approved", "sample_collected", "processing"].includes(booking.status)).length;
+  const totalPaid = orders
+    .filter((order) => order.payment_status === "paid" && order.status !== "cancelled")
+    .reduce((total, order) => total + numeric(order.total_amount), 0);
+
+  const businessMeta = {
+    pharmacy: { name: "Mistikal Pharmacy", desc: "Pharmaceutical Business", icon: "fa-capsules", href: "pharmacy.html" },
+    retail: { name: "Mistikal Retail", desc: "Retail & Commerce", icon: "fa-bag-shopping", href: "retail.html" },
+    wholesale: { name: "Mistikal Wholesale", desc: "Wholesale Supply", icon: "fa-boxes-stacked", href: "wholesale.html" },
+  };
+
+  const businessPanels = BUSINESSES.map((channel) => {
+    const meta = businessMeta[channel];
+    return `
+      <section class="admin-card admin-sub-panel">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas ${meta.icon}" aria-hidden="true"></i>
+            <div><h3>${esc(meta.name)}</h3><p>${esc(meta.desc)}</p></div>
+          </div>
+          <a class="admin-head-tag" href="${meta.href}">Public page <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </header>
+        <div class="admin-sub-stats">
+          ${subsidiaryStat("Active products", String(activeProducts(channel)))}
+          ${subsidiaryStat("Low stock", String(lowStock(channel)))}
+          ${subsidiaryStat("Orders", String(channelOrders(channel).length))}
+          ${subsidiaryStat("Order value", money(channelRevenue(channel)))}
+        </div>
+        <div class="admin-sub-actions">
+          <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" data-action="goto" data-target="orders"><i class="fas fa-bag-shopping" aria-hidden="true"></i>Manage orders</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="products"><i class="fas fa-box" aria-hidden="true"></i>Manage products</button>
+        </div>
+      </section>`;
+  }).join("");
+
+  const diagnosticsPanel = `
+    <section class="admin-card admin-sub-panel">
+      <header class="admin-card-head">
+        <div class="admin-panel-heading">
+          <i class="fas fa-microscope" aria-hidden="true"></i>
+          <div><h3>Mistikal Diagnostics</h3><p>Laboratory Services</p></div>
+        </div>
+        <a class="admin-head-tag" href="diagnostics.html">Public page <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      </header>
+      <div class="admin-sub-stats">
+        ${subsidiaryStat("Active tests", String(activeTestCount))}
+        ${subsidiaryStat("Active branches", String(activeBranches))}
+        ${subsidiaryStat("Bookings", String(bookings.length))}
+        ${subsidiaryStat("Pending", String(pendingBookings))}
+      </div>
+      <div class="admin-sub-actions">
+        <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" data-action="open-diagnostics" data-tab="bookings"><i class="fas fa-calendar-check" aria-hidden="true"></i>Bookings</button>
+        <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="open-diagnostics" data-tab="tests"><i class="fas fa-vial" aria-hidden="true"></i>Tests</button>
+        <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="open-diagnostics" data-tab="branches"><i class="fas fa-hospital" aria-hidden="true"></i>Branches</button>
+      </div>
+    </section>`;
+
+  const venturePanel = (name, desc, icon, href, focus) => `
+    <section class="admin-card admin-sub-panel">
+      <header class="admin-card-head">
+        <div class="admin-panel-heading">
+          <i class="fas ${icon}" aria-hidden="true"></i>
+          <div><h3>${esc(name)}</h3><p>${esc(desc)}</p></div>
+        </div>
+        <a class="admin-head-tag" href="${href}">Public page <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      </header>
+      <div class="admin-sub-stats">
+        ${subsidiaryStat("Category", desc)}
+        ${subsidiaryStat("Focus", focus)}
+        ${subsidiaryStat("Status", "Group venture")}
+      </div>
+      <div class="admin-sub-actions">
+        <a class="admin-btn admin-btn-primary admin-btn-sm" href="${href}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>Open public page</a>
+      </div>
+    </section>`;
+
+  return `
+    <section class="admin-kpis" aria-label="Subsidiary metrics">
+      ${ownerKpiCard("fa-building-columns", "Total Subsidiaries", "6", "Active business lines")}
+      ${ownerKpiCard("fa-boxes-stacked", "Active Products", String(products.filter((product) => product.is_active).length), "Across three commerce lines")}
+      ${ownerKpiCard("fa-bag-shopping", "Total Orders", String(orders.length), `${money(totalPaid)} paid revenue`)}
+      ${ownerKpiCard("fa-microscope", "Diagnostics Tests", String(activeTestCount), `${activeBranches} active branches`)}
+      ${ownerKpiCard("fa-calendar-check", "Diagnostics Bookings", String(bookings.length), `${pendingBookings} awaiting action`)}
+    </section>
+
+    <div class="admin-subs-grid">
+      ${businessPanels}
+      ${diagnosticsPanel}
+      ${venturePanel("Mistikal Properties", "Real Estate & Development", "fa-building", "properties.html", "Property portfolio")}
+      ${venturePanel("Mistikal Enterprises", "Business Ventures", "fa-briefcase", "enterprises.html", "New ventures")}
+    </div>
+
+    <section class="admin-card" style="padding:16px 18px">
+      <p class="admin-card-note" style="margin:0">
+        Each subsidiary keeps its own public page and operational records. Use <strong>Manage orders</strong> or <strong>Manage products</strong> to work on a commerce line; staff roles only see the business lines and actions allowed by their scope, and Neon RLS enforces every write.
+      </p>
+    </section>`;
+}
+
+function renderPerformanceView() {
+  const { orders, bookings, tests, branches } = state.data;
+  const now = new Date();
+  const inMonth = (value, month) => {
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && date >= month.start && date < month.end;
+  };
+  const months = lastSixMonths(now);
+  const monthlyOrders = months.map((month) => orders.filter((order) => inMonth(order.created_at, month)).length);
+  const monthlyBookings = months.map((month) => bookings.filter((booking) => inMonth(booking.created_at, month)).length);
+  const paidOrders = orders.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
+  const paidRevenue = paidOrders.reduce((total, order) => total + numeric(order.total_amount), 0);
+  const averagePaidOrder = paidOrders.length ? paidRevenue / paidOrders.length : 0;
+  const completedOrders = orders.filter((order) => order.status === "completed").length;
+  const completedBookings = bookings.filter((booking) => booking.status === "completed").length;
+  const activeTests = tests.filter((test) => test.is_active).length;
+  const activeBranches = branches.filter((branch) => branch.is_active).length;
+
+  const channels = BUSINESSES.map((channel) => {
+    const channelOrders = orders.filter((order) => String(order.channel || "").toLowerCase() === channel && order.status !== "cancelled");
+    const paid = channelOrders.filter((order) => order.payment_status === "paid");
+    return {
+      channel,
+      orders: channelOrders.length,
+      value: channelOrders.reduce((total, order) => total + numeric(order.total_amount), 0),
+      paid: paid.reduce((total, order) => total + numeric(order.total_amount), 0),
+    };
+  });
+  const maxChannelValue = Math.max(1, ...channels.map((channel) => channel.value));
+  const channelRows = channels.map((channel) => `
+    <tr>
+      <td>${badge(channel.channel)}</td>
+      <td><span class="admin-cell-strong">${channel.orders}</span></td>
+      <td><span class="admin-cell-strong">${esc(money(channel.value))}</span><span class="admin-cell-sub">${esc(money(channel.paid))} paid</span></td>
+      <td><div class="admin-bar-track" style="margin:0"><span class="admin-bar-fill" style="width:${Math.max(4, Math.round((channel.value / maxChannelValue) * 100))}%"></span></div></td>
+    </tr>`).join("");
+
+  const statusBars = (statuses, rows) => statuses.map((status) => {
+    const count = rows.filter((row) => row.status === status).length;
+    const width = rows.length ? Math.max(2, Math.round((count / rows.length) * 100)) : 0;
+    return `
+      <div class="admin-bar-row">
+        <div class="admin-bar-head">
+          <span class="admin-cell-strong">${esc(humanize(status))}</span>
+          <span class="admin-bar-count">${count}</span>
+        </div>
+        <div class="admin-bar-track"><span class="admin-bar-fill" style="width:${width}%"></span></div>
+      </div>`;
+  }).join("");
+
+  return `
+    <section class="admin-kpis" aria-label="Performance metrics">
+      ${ownerKpiCard("fa-bag-shopping", "Total Orders", String(orders.length), `${completedOrders} completed`)}
+      ${ownerKpiCard("fa-wallet", "Paid Revenue", money(paidRevenue), `${paidOrders.length} paid orders`)}
+      ${ownerKpiCard("fa-coins", "Average Paid Order", money(averagePaidOrder), "Across paid orders")}
+      ${ownerKpiCard("fa-flask-vial", "Diagnostics Bookings", String(bookings.length), `${completedBookings} completed`)}
+      ${ownerKpiCard("fa-vial-circle-check", "Active Tests", String(activeTests), `${activeBranches} active branches`)}
+    </section>
+
+    <section class="admin-card" style="margin-bottom:16px">
+      <header class="admin-card-head">
+        <div class="admin-panel-heading">
+          <i class="fas fa-chart-column" aria-hidden="true"></i>
+          <div><h3>Group Performance</h3><p>Orders and diagnostics bookings over the last six months.</p></div>
+        </div>
+        <span class="admin-head-tag">Last 6 months</span>
+      </header>
+      <div class="admin-card-body">${renderPerformanceChart(months, monthlyOrders, monthlyBookings)}</div>
+    </section>
+
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-7">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-building" aria-hidden="true"></i>
+            <div><h3>Channel performance</h3><p>Order volume and value by business line.</p></div>
+          </div>
+          <span class="admin-head-tag">All time</span>
+        </header>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Channel</th><th>Orders</th><th>Value</th><th>Share</th></tr></thead>
+            <tbody>${channelRows}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="admin-panel-stack admin-span-5">
+        <section class="admin-card">
+          <header class="admin-card-head">
+            <div class="admin-panel-heading">
+              <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+              <div><h3>Order status</h3><p>Distribution of all orders.</p></div>
+            </div>
+          </header>
+          <div class="admin-bars">${statusBars(ORDER_STATUSES, orders)}</div>
+        </section>
+
+        <section class="admin-card">
+          <header class="admin-card-head">
+            <div class="admin-panel-heading">
+              <i class="fas fa-flask-vial" aria-hidden="true"></i>
+              <div><h3>Booking status</h3><p>Distribution of diagnostics bookings.</p></div>
+            </div>
+          </header>
+          <div class="admin-bars">${statusBars(BOOKING_STATUSES, bookings)}</div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function renderSettings() {
+  const user = state.user || {};
+  const displayLabel = String(user.name || "").trim()
+    || (user.email ? String(user.email).split("@")[0] : "Prime Admin");
+  const ownerEmail = user.email || "Owner account";
+  const activeStaff = state.data.staff.filter((member) => member.status === "active").length;
+
+  const setupLabel = (needed) => needed ? "Setup needed" : "Connected";
+
+  return `
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-5">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-user-shield" aria-hidden="true"></i>
+            <div><h3>Owner account</h3><p>Signed-in prime admin identity.</p></div>
+          </div>
+          <span class="admin-head-tag">Owner</span>
+        </header>
+        <div class="admin-profile">
+          <span class="admin-avatar" aria-hidden="true">${esc(initials(displayLabel, ownerEmail))}</span>
+          <div class="admin-profile-copy">
+            <strong>${esc(displayLabel)}</strong>
+            <span>${esc(ownerEmail)}</span>
+          </div>
+        </div>
+        <div class="admin-settings-list">
+          <div class="admin-settings-row"><span>Access level</span><strong>Prime Admin &middot; Owner</strong></div>
+          <div class="admin-settings-row"><span>Staff accounts</span><strong>${activeStaff} active of ${state.data.staff.length}</strong></div>
+          <div class="admin-settings-row"><span>Session</span><strong>Signed in</strong></div>
+        </div>
+        <div class="admin-settings-actions">
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="sign-out"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>Sign out</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="reload-app"><i class="fas fa-rotate" aria-hidden="true"></i>Reload latest version</button>
+        </div>
+      </section>
+
+      <section class="admin-card admin-span-7">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-database" aria-hidden="true"></i>
+            <div><h3>Workspace &amp; data</h3><p>Live connection, deployment, and setup status.</p></div>
+          </div>
+          <span class="admin-head-tag">Live</span>
+        </header>
+        <div class="admin-settings-list">
+          <div class="admin-settings-row"><span>Database</span><strong>Neon Postgres &middot; ${esc(setupLabel(state.setupNeeded))}</strong></div>
+          <div class="admin-settings-row"><span>Staff accounts</span><strong>${esc(setupLabel(state.staffSetupNeeded))}</strong></div>
+          <div class="admin-settings-row"><span>Website activity</span><strong>${esc(setupLabel(state.activitySetupNeeded))}</strong></div>
+          <div class="admin-settings-row"><span>Deploy version</span><strong>${esc(ASSET_VERSION)}</strong></div>
+          <div class="admin-settings-row"><span>Access control</span><strong>Owner allow-list + Neon RLS</strong></div>
+        </div>
+        <div class="admin-settings-actions">
+          <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" data-action="refresh-data"><i class="fas fa-rotate" aria-hidden="true"></i>Refresh live data</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="content"><i class="fas fa-pen-to-square" aria-hidden="true"></i>Site content</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="staff"><i class="fas fa-users" aria-hidden="true"></i>Staff directory</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-7">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-grip" aria-hidden="true"></i>
+            <div><h3>Owner shortcuts</h3><p>Jump to the owner tools used most often.</p></div>
+          </div>
+        </header>
+        <div class="admin-settings-actions">
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="operations"><i class="fas fa-list-check" aria-hidden="true"></i>Operations</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="subsidiaries"><i class="fas fa-building-columns" aria-hidden="true"></i>Subsidiaries</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="performance"><i class="fas fa-chart-column" aria-hidden="true"></i>Performance</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="activity"><i class="fas fa-chart-line" aria-hidden="true"></i>Activity</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="patients"><i class="fas fa-user-injured" aria-hidden="true"></i>Patients</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="orders"><i class="fas fa-bag-shopping" aria-hidden="true"></i>Orders</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="products"><i class="fas fa-boxes-stacked" aria-hidden="true"></i>Products</button>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="diagnostics"><i class="fas fa-flask-vial" aria-hidden="true"></i>Diagnostics</button>
+        </div>
+      </section>
+
+      <section class="admin-card admin-span-5">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-globe" aria-hidden="true"></i>
+            <div><h3>Public pages</h3><p>Open the live customer-facing website.</p></div>
+          </div>
+        </header>
+        <div class="admin-settings-list">
+          <a class="admin-settings-row" href="home.html"><span>Main website</span><strong>Open <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></strong></a>
+          <a class="admin-settings-row" href="pharmacy.html"><span>Mistikal Pharmacy</span><strong>Open <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></strong></a>
+          <a class="admin-settings-row" href="diagnostics.html"><span>Mistikal Diagnostics</span><strong>Open <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></strong></a>
+          <a class="admin-settings-row" href="staff.html"><span>Staff workspace</span><strong>Open <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></strong></a>
+        </div>
+      </section>
     </div>`;
 }
 
@@ -3024,6 +3503,26 @@ function bindStaticEvents() {
       setView(trigger.dataset.target);
       return;
     }
+    if (action === "open-diagnostics") {
+      state.diagTab = trigger.dataset.tab || "bookings";
+      setView("diagnostics");
+      return;
+    }
+    if (action === "sign-out") {
+      $("adminSignOut").click();
+      return;
+    }
+    if (action === "refresh-data") {
+      $("adminRefreshBtn").click();
+      return;
+    }
+    if (action === "reload-app") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", ASSET_VERSION);
+      url.searchParams.set("cb", String(Date.now()));
+      window.location.replace(url.toString());
+      return;
+    }
     if (action === "diag-tab") {
       state.diagTab = trigger.dataset.tab;
       renderCurrentView();
@@ -3123,20 +3622,24 @@ async function init() {
       }
     } else {
       if (access.isOwner) {
-        window.location.replace(versionedUrl("admin.html"));
-        return;
-      }
-      if (!access.member) {
+        // Owners can open the separate staff workspace directly for preview.
+        // Never bounce them back to admin.html; keep owner RLS access and
+        // give the staff page the full manager scope for previewing.
+        state.ownerPreview = true;
+        state.staff = null;
+        state.scope = getStaffScope("manager");
+      } else if (!access.member) {
         if (access.error) {
           $("adminSplashSpinner").hidden = true;
           splashText.textContent = "Staff access could not be verified. Please refresh the page or sign in again.";
-        } else {
-          window.location.replace(versionedUrl("account.html"));
+          return;
         }
+        window.location.replace(versionedUrl("account.html"));
         return;
+      } else {
+        state.staff = access.member;
+        state.scope = getStaffScope(access.member.role);
       }
-      state.staff = access.member;
-      state.scope = getStaffScope(access.member.role);
     }
 
     state.owner = state.ownerMode;
@@ -3144,7 +3647,9 @@ async function init() {
     state.client = accountApi.getClient();
     const roleLabel = state.ownerMode
       ? "Prime Admin"
-      : (STAFF_ROLE_LABELS[state.staff?.role] || state.scope?.label || "Staff");
+      : (state.ownerPreview
+        ? "Owner preview"
+        : (STAFF_ROLE_LABELS[state.staff?.role] || state.scope?.label || "Staff"));
     const accountName = String(user.name || "").trim()
       || String(user.email || (state.ownerMode ? "Prime Admin" : "Staff member")).split("@")[0];
     const displayLabel = state.ownerMode ? accountName : (staffDisplayName() || accountName);

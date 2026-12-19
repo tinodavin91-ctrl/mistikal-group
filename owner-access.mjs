@@ -4,7 +4,7 @@
 // helpers only control where the browser sends the user after authentication.
 // Owners use the prime admin at admin.html; approved staff use staff.html.
 
-export const ASSET_VERSION = "20261219d";
+export const ASSET_VERSION = "20261219e";
 
 export const OWNER_EMAILS = Object.freeze([
   "ntiriaddoemmanuel@gmail.com",
