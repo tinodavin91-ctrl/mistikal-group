@@ -1,5 +1,9 @@
 import accountApi from "./customer-account.mjs";
-import { isOwnerEmail } from "./owner-access.mjs";
+import {
+  checkStaffAccess,
+  getStaffScope,
+  staffCanWrite,
+} from "./staff-access.mjs";
 import {
   createBooking,
   escapeHtml,
@@ -427,6 +431,14 @@ function addText(parent, tag, text) {
   return element;
 }
 
+async function canUseBranchQueue(user) {
+  if (!user?.email) return false;
+  const access = await checkStaffAccess(accountApi, user);
+  if (access.isOwner) return true;
+  if (!access.member) return false;
+  return staffCanWrite(getStaffScope(access.member.role), "diagnostics");
+}
+
 async function loadBranchQueue() {
   const client = accountApi.getClient();
   if (!client) {
@@ -519,9 +531,9 @@ branchLoginForm.addEventListener("submit", async (event) => {
     const sessionResult = await accountApi.getSession();
     const user = sessionResult?.data?.session?.user || sessionResult?.data?.user;
     if (!user) throw new Error("Sign-in failed. Please try again.");
-    if (!isOwnerEmail(user.email)) {
+    if (!(await canUseBranchQueue(user))) {
       await accountApi.signOut();
-      throw new Error("Only an authorised owner account can access the booking queue.");
+      throw new Error("Only an authorised owner or diagnostics staff account can access the booking queue.");
     }
     document.getElementById("branchStaffPassword").value = "";
     await loadBranchQueue();
@@ -553,7 +565,7 @@ if (branchPortal) {
     const { data } = await accountApi.getSession();
     const session = data?.session || null;
     const user = data?.user || session?.user || null;
-    if (session && user && isOwnerEmail(user.email)) {
+    if (session && user && (await canUseBranchQueue(user))) {
       await loadBranchQueue();
     }
   });

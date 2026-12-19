@@ -1,7 +1,8 @@
-// Owner access helpers shared by the account pages, gateway popup, and admin dashboard.
-// The real data protection lives in Postgres RLS (see neon/003_admin_dashboard.sql and
-// neon/004_add_second_owner.sql); these helpers only control where the browser sends
-// the user after authentication.
+// Owner/staff access helpers shared by the account pages, gateway popup, and dashboards.
+// The real data protection lives in Postgres RLS (see neon/003_admin_dashboard.sql,
+// neon/004_add_second_owner.sql, and neon/009_staff_scoped_controls.sql); these
+// helpers only control where the browser sends the user after authentication.
+// Owners use the prime admin at staff.html; approved staff use admin.html.
 
 export const OWNER_EMAILS = Object.freeze([
   "ntiriaddoemmanuel@gmail.com",
@@ -20,6 +21,8 @@ export function isOwnerEmail(email) {
   return Boolean(normalized) && OWNER_EMAILS.includes(normalized);
 }
 
-export function postAuthDestination(user) {
-  return isOwnerEmail(user?.email) ? "admin.html" : "account.html";
+export function postAuthDestination(user, { staff = false } = {}) {
+  if (isOwnerEmail(user?.email)) return "staff.html";
+  if (staff) return "admin.html";
+  return "account.html";
 }

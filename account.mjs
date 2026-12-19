@@ -551,7 +551,7 @@ async function init() {
   if (session) {
     const user = data.user || session.user || null;
     if (accountApi.isOwnerEmail(user?.email)) {
-      window.location.replace("admin.html");
+      window.location.replace("staff.html");
       return;
     }
     await enterDashboard(session);

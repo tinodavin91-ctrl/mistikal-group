@@ -273,7 +273,7 @@ function renderDashboard() {
           <span class="lab-live-bar-track"><span class="lab-live-bar-fill" style="width:${Math.max(2, Math.round((branch.count / Math.max(...branchTotals.map((item) => item.count), 1)) * 100))}%"></span></span>
           <strong>${branch.count}</strong>
         </div>`).join('')}</div>`
-    : `<div class="lab-empty-state"><i class="fas fa-hospital" aria-hidden="true"></i><strong>No active branches</strong><span>Add diagnostics branches in the owner admin dashboard.</span></div>`;
+    : `<div class="lab-empty-state"><i class="fas fa-hospital" aria-hidden="true"></i><strong>No active branches</strong><span>Add diagnostics branches in the Prime Admin dashboard.</span></div>`;
 
   const activity = bookings.slice(0, 6);
   const activityHtml = activity.length ? `
@@ -416,7 +416,7 @@ function renderLabOrders() {
           <button class="lab-secondary-button" type="reset"><i class="fas fa-rotate-left" aria-hidden="true"></i> Clear form</button>
           <p id="orderEntryFeedback" role="status" aria-live="polite">Saved bookings receive a reference and appear in the list below.</p>
         </div>
-      </form>` : `<div class="lab-empty-state"><i class="fas fa-book-medical" aria-hidden="true"></i><strong>Add tests and branches first</strong><span>Manual booking entry needs at least one active test and branch in the owner admin dashboard.</span></div>`}
+      </form>` : `<div class="lab-empty-state"><i class="fas fa-book-medical" aria-hidden="true"></i><strong>Add tests and branches first</strong><span>Manual booking entry needs at least one active test and branch in the Prime Admin dashboard.</span></div>`}
     </section>
     <section class="lab-card lab-screen-card lab-order-sample-flow" aria-labelledby="orderSampleFlowTitle">
       <div class="lab-card-heading"><div><h2 id="orderSampleFlowTitle">How an order moves through the laboratory</h2><p>Statuses update in Neon and are visible to the customer through booking lookup.</p></div><span class="lab-count-badge">Live workflow</span></div>
@@ -725,7 +725,7 @@ function testRowsHtml() {
   });
   if (!rows.length) {
     return emptyRow(7, 'fa-book-medical', state.tests.length ? 'No tests match this search' : 'No tests configured',
-      state.tests.length ? 'Try another test name or department.' : 'Add diagnostic tests in the owner admin dashboard to publish them on the Diagnostics page.');
+      state.tests.length ? 'Try another test name or department.' : 'Add diagnostic tests in the Prime Admin dashboard to publish them on the Diagnostics page.');
   }
   return rows.map((test) => `
     <tr>
@@ -745,7 +745,7 @@ function renderTestCatalogue() {
   const activeCount = activeTests().length;
   const departments = new Set(state.tests.map((test) => test.department || 'General')).size;
   section.innerHTML = `
-    <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>Live tests and services configured for the laboratory.</p></div><a class="lab-view-link" href="admin.html">Manage in Admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+    <div class="lab-page-heading"><div><p class="lab-eyebrow">LABORATORY SERVICES</p><h1>Test Catalogue</h1><p>Live tests and services configured for the laboratory.</p></div><a class="lab-view-link" href="staff.html">Manage in Prime Admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
     <div class="lab-page-stat-grid">
       ${pageStat('All tests', String(state.tests.length))}
       ${pageStat('Active tests', String(activeCount))}
@@ -908,7 +908,7 @@ function renderHelp() {
     <div class="lab-page-heading"><div><p class="lab-eyebrow">SUPPORT CENTRE</p><h1>Help &amp; Support</h1><p>Contact Mistikal Group for workspace assistance.</p></div></div>
     <div class="lab-help-grid">
       <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-headset" aria-hidden="true"></i></span><h2>Contact support</h2><p>Our team can help with diagnostics bookings and workspace access.</p><a class="lab-primary-link" href="contact.html">Contact Mistikal Group <i class="fas fa-arrow-right" aria-hidden="true"></i></a><p class="lab-support-phone">+233 594 381 777</p></section>
-      <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>Live workspace</h2><p>Bookings, tests, branches and settings are stored in Neon and protected by owner-only RLS. Tests, branches and site content can also be managed in the owner admin dashboard.</p><a class="lab-primary-link" href="admin.html">Open owner admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
+      <section class="lab-card lab-help-card"><span class="lab-help-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><h2>Live workspace</h2><p>Bookings, tests, branches and settings are stored in Neon and protected by owner-only RLS. Tests, branches and site content can be managed in the prime admin dashboard; diagnostics staff use the scoped staff workspace.</p><a class="lab-primary-link" href="staff.html">Open prime admin <i class="fas fa-arrow-right" aria-hidden="true"></i></a></section>
     </div>`;
 }
 

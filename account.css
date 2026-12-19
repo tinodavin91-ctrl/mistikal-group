@@ -228,6 +228,10 @@
   margin: 0;
 }
 
+.account-staff-check {
+  margin: 2px 0 16px;
+}
+
 .account-form-actions {
   display: flex;
   flex-wrap: wrap;

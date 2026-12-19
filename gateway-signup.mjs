@@ -185,7 +185,7 @@ if (modal && dialog && triggers.length) {
         } catch {
           // Activity tracking must never block sign-up.
         }
-        window.location.href = accountApi.isOwnerEmail(user.email) ? "admin.html" : state.destination;
+        window.location.href = accountApi.isOwnerEmail(user.email) ? "staff.html" : state.destination;
         return;
       }
 

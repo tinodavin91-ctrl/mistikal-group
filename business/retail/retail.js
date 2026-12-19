@@ -417,7 +417,7 @@ import portalGate from '../portal-access.mjs';
         <article class="retail-stat-card"><span class="retail-stat-icon"><i class="fa-solid fa-file-lines"></i></span><div><p>Website content</p><strong>${content.length}</strong><small>Site Content entries for retail</small></div></article>
       </section>
       <section class="retail-panel">
-        <header class="retail-panel-heading"><div><p>Public website</p><h2>Retail content entries</h2></div><a class="retail-text-button" href="../admin.html#content" style="text-decoration:none;">Manage in Admin</a></header>
+        <header class="retail-panel-heading"><div><p>Public website</p><h2>Retail content entries</h2></div><a class="retail-text-button" href="../staff.html#content" style="text-decoration:none;">Manage in Prime Admin</a></header>
         ${content.length
           ? `<div class="retail-table-wrap"><table class="retail-live-table"><thead><tr><th>Key</th><th>Label</th><th>Value</th></tr></thead><tbody>${content.map((row) => `<tr><td><strong>${esc(row.key)}</strong></td><td>${esc(row.label || '')}</td><td>${esc(row.value || '')}</td></tr>`).join('')}</tbody></table></div>`
           : `<div class="retail-table-empty"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>No site content entries for retail yet.</span></div>`}
@@ -485,22 +485,22 @@ import portalGate from '../portal-access.mjs';
   function renderPromotions() {
     const content = state.content.filter((row) => row.page === 'retail');
     viewEl.innerHTML = `
-      <header class="retail-page-heading"><div><p>Customer offers</p><h1>Promotions &amp; Loyalty</h1></div><a class="retail-primary-button" href="../admin.html#content" style="text-decoration:none;"><i class="fa-solid fa-gear"></i> Manage content</a></header>
+      <header class="retail-page-heading"><div><p>Customer offers</p><h1>Promotions &amp; Loyalty</h1></div><a class="retail-primary-button" href="../staff.html#content" style="text-decoration:none;"><i class="fa-solid fa-gear"></i> Manage content</a></header>
       <section class="retail-panel">
         <header class="retail-panel-heading"><div><p>Public copy</p><h2>Retail website entries</h2></div></header>
         ${content.length
           ? `<div class="retail-table-wrap"><table class="retail-live-table"><thead><tr><th>Key</th><th>Label</th><th>Value</th></tr></thead><tbody>${content.map((row) => `<tr><td><strong>${esc(row.key)}</strong></td><td>${esc(row.label || '')}</td><td>${esc(row.value || '')}</td></tr>`).join('')}</tbody></table></div>`
           : `<div class="retail-table-empty"><i class="fa-solid fa-gift" aria-hidden="true"></i><span>No retail promotions or site content entries yet.</span></div>`}
-        <p class="retail-live-note">Promotional content is managed from the owner Admin dashboard.</p>
+        <p class="retail-live-note">Promotional content is managed from the Prime Admin dashboard.</p>
       </section>`;
   }
 
   function renderUnavailable(title, kicker, message) {
     viewEl.innerHTML = `
-      <header class="retail-page-heading"><div><p>${esc(kicker)}</p><h1>${esc(title)}</h1></div><a class="retail-primary-button" href="../admin.html" style="text-decoration:none;"><i class="fa-solid fa-gear"></i> Owner admin</a></header>
+      <header class="retail-page-heading"><div><p>${esc(kicker)}</p><h1>${esc(title)}</h1></div><a class="retail-primary-button" href="../staff.html" style="text-decoration:none;"><i class="fa-solid fa-gear"></i> Prime Admin</a></header>
       <section class="retail-panel">
         <div class="retail-table-empty" style="min-height:200px;"><i class="fa-solid fa-database" aria-hidden="true"></i><span>${esc(message)}</span></div>
-        <p class="retail-live-note">This module is not part of the current Neon schema. Orders, products, customers and settings are live in this workspace and in the owner admin dashboard.</p>
+        <p class="retail-live-note">This module is not part of the current Neon schema. Orders, products, customers and settings are live in this workspace and in the prime admin dashboard.</p>
       </section>`;
   }
 

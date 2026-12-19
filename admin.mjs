@@ -1,5 +1,11 @@
 import accountApi from "./customer-account.mjs";
-import { isOwnerEmail } from "./owner-access.mjs";
+import {
+  STAFF_ROLE_LABELS,
+  STAFF_ROLES,
+  checkStaffAccess,
+  getStaffScope,
+  staffCanWrite,
+} from "./staff-access.mjs";
 
 async function recordMemberEvent(eventName) {
   try {
@@ -15,11 +21,16 @@ async function recordMemberEvent(eventName) {
 const $ = (id) => document.getElementById(id);
 const root = $("adminViewRoot");
 
+// staff.html is the owner prime-admin dashboard; admin.html is the
+// role/area-scoped staff workspace. Both share this module and admin.css.
+const PAGE_MODE = document.body.dataset.adminMode
+  || (/\/staff\.html$/i.test(window.location.pathname) ? "owner" : "staff");
+const OWNER_MODE = PAGE_MODE === "owner";
+
 const BUSINESSES = ["pharmacy", "retail", "wholesale"];
 const ORDER_STATUSES = ["pending", "processing", "ready", "dispatched", "completed", "cancelled"];
 const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
 const BOOKING_STATUSES = ["pending", "approved", "sample_collected", "processing", "ready", "completed", "cancelled"];
-const STAFF_ROLES = ["manager", "pharmacist", "laboratory", "retail", "operations", "support"];
 const STAFF_STATUSES = ["active", "inactive"];
 
 const VIEW_META = {
@@ -49,6 +60,11 @@ const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
 const DIGITAL_ADDRESS_PATTERN = /^[A-Za-z0-9 -]{1,40}$/;
 
 const state = {
+  mode: PAGE_MODE,
+  ownerMode: OWNER_MODE,
+  owner: false,
+  staff: null,
+  scope: null,
   user: null,
   client: null,
   view: "overview",
@@ -90,6 +106,44 @@ const state = {
     staffStatus: "all",
   },
 };
+
+// ---------------------------------------------------------------------------
+// Mode + role-scope helpers
+// ---------------------------------------------------------------------------
+function roleWrites(area) {
+  if (state.ownerMode) return true;
+  return Boolean(state.scope && state.scope.writes.includes(area));
+}
+
+function canWriteRow(area, channelValue = "") {
+  if (state.ownerMode) return true;
+  return staffCanWrite(state.scope, area, channelValue);
+}
+
+function canAccessView(view) {
+  if (!VIEW_META[view]) return false;
+  if (state.ownerMode) return true;
+  return Boolean(state.scope && state.scope.views.includes(view));
+}
+
+function allowedChannels() {
+  if (state.ownerMode) return BUSINESSES;
+  return state.scope && state.scope.channels.length ? state.scope.channels : [];
+}
+
+function applyModeChrome() {
+  if (state.ownerMode) return;
+  document.querySelectorAll(".admin-nav-item").forEach((button) => {
+    button.hidden = !canAccessView(button.dataset.view);
+  });
+}
+
+function staffDisplayName() {
+  const full = String(state.staff?.full_name || state.user?.name || "").trim();
+  if (full) return full;
+  const email = String(state.staff?.email || state.user?.email || "").trim();
+  return email ? email.split("@")[0] : "Staff";
+}
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -297,7 +351,9 @@ function dbErrorMessage(error, fallback = "Something went wrong. Please try agai
   const code = error?.code || "";
   const lower = raw.toLowerCase();
   if (code === "42501" || lower.includes("row-level security") || lower.includes("permission denied")) {
-    return "Neon refused this change. Run neon/003_admin_dashboard.sql in the Neon SQL Editor and make sure you are signed in as the owner email.";
+    return state.ownerMode
+      ? "Neon refused this change. Run neon/003_admin_dashboard.sql in the Neon SQL Editor and make sure you are signed in as the owner email."
+      : "Neon refused this change. Your staff role or area scope does not allow it (see neon/009_staff_scoped_controls.sql).";
   }
   if (code === "23505" || lower.includes("duplicate key")) {
     return "An entry with that unique code or key already exists.";
@@ -436,7 +492,57 @@ async function deleteRow(table, idColumn, idValue) {
   }
 }
 
+async function loadStaffData() {
+  state.setupNeeded = false;
+  state.setupDetails = [];
+  state.customersFallback = false;
+  state.staffSetupNeeded = false;
+
+  const scope = state.scope || getStaffScope("support");
+  const canSeeOrders = scope.views.includes("orders");
+  const canSeeProducts = scope.views.includes("products");
+  const canSeeDiagnostics = scope.views.includes("diagnostics");
+  const empty = Promise.resolve({ rows: [], error: null });
+
+  const [products, orders, tests, branches, bookings] = await Promise.all([
+    canSeeProducts ? fetchRows("business_products", "created_at") : empty,
+    canSeeOrders ? fetchRows("business_orders", "created_at") : empty,
+    canSeeDiagnostics ? fetchRows("diagnostics_tests", "created_at") : empty,
+    canSeeDiagnostics ? fetchRows("diagnostics_branches", "created_at") : empty,
+    canSeeDiagnostics ? fetchRows("diagnostics_bookings", "created_at") : empty,
+  ]);
+
+  const inChannels = (value) => scope.channels.includes(String(value || "").trim().toLowerCase());
+  state.data.customers = [];
+  state.data.products = canSeeProducts
+    ? products.rows.filter((product) => inChannels(product.business)).sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    : [];
+  state.data.orders = canSeeOrders
+    ? orders.rows.filter((order) => inChannels(order.channel)).sort(byDateDesc("created_at"))
+    : [];
+  state.data.tests = canSeeDiagnostics
+    ? tests.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    : [];
+  state.data.branches = canSeeDiagnostics
+    ? branches.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    : [];
+  state.data.bookings = canSeeDiagnostics
+    ? bookings.rows.sort(byDateDesc("created_at"))
+    : [];
+  state.data.content = [];
+  state.data.staff = [];
+  state.data.activityLog = [];
+  state.data.pageViews = [];
+  state.activitySummary = null;
+  state.activitySetupNeeded = false;
+}
+
 async function loadAll() {
+  if (!state.ownerMode) {
+    await loadStaffData();
+    return;
+  }
+
   state.setupNeeded = false;
   state.setupDetails = [];
   state.customersFallback = false;
@@ -675,6 +781,17 @@ function openFormModal({
 // ---------------------------------------------------------------------------
 function updateSetupBanner() {
   const banner = $("adminSetupBanner");
+  if (!state.ownerMode) {
+    if (!state.setupNeeded) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    const detail = state.setupDetails.length ? ` (${state.setupDetails[0]})` : "";
+    $("adminSetupBannerText").textContent =
+      `The staff workspace tables are not active in Neon yet. Open the Neon SQL Editor, paste and run neon/008_staff_portal.sql and neon/009_staff_scoped_controls.sql on the production branch, then press Refresh.${detail}`;
+    return;
+  }
   if (!state.setupNeeded) {
     banner.hidden = true;
     return;
@@ -686,7 +803,7 @@ function updateSetupBanner() {
 }
 
 function setView(view) {
-  if (!VIEW_META[view]) view = "overview";
+  if (!canAccessView(view)) view = "overview";
   state.view = view;
   setSidebarOpen(false);
   renderCurrentView();
@@ -695,6 +812,7 @@ function setView(view) {
 }
 
 function renderCurrentView() {
+  if (!canAccessView(state.view)) state.view = "overview";
   const active = document.activeElement;
   const activeId = active?.id || null;
   const selectionStart = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
@@ -704,7 +822,7 @@ function renderCurrentView() {
     button.classList.toggle("is-active", button.dataset.view === state.view);
   });
   const [eyebrow, title] = VIEW_META[state.view] || VIEW_META.overview;
-  $("adminTopEyebrow").textContent = eyebrow;
+  $("adminTopEyebrow").textContent = !state.ownerMode && state.view === "overview" ? "STAFF WORKSPACE" : eyebrow;
   $("adminTopTitle").textContent = title;
   updateSetupBanner();
 
@@ -735,7 +853,169 @@ function renderCurrentView() {
   }
 }
 
+function renderStaffOverview() {
+  const scope = state.scope || getStaffScope("support");
+  const roleLabel = STAFF_ROLE_LABELS[state.staff?.role] || scope.label || "Staff";
+  const { orders, products, bookings, tests, branches } = state.data;
+  const canOrders = scope.views.includes("orders");
+  const canProducts = scope.views.includes("products");
+  const canDiagnostics = scope.views.includes("diagnostics");
+  const writeOrders = roleWrites("orders");
+  const writeProducts = roleWrites("products");
+  const writeDiagnostics = roleWrites("diagnostics");
+
+  const openOrders = orders.filter((order) => ["pending", "processing", "ready"].includes(order.status)).length;
+  const orderValue = orders
+    .filter((order) => order.status !== "cancelled")
+    .reduce((total, order) => total + Number(order.total_amount || 0), 0);
+  const activeProducts = products.filter((product) => product.is_active).length;
+  const lowStock = products.filter((product) => product.is_active && Number(product.stock) <= 10).length;
+  const upcomingBookings = bookings.filter((booking) => ["pending", "approved", "sample_collected", "processing"].includes(booking.status)).length;
+  const activeTests = tests.filter((test) => test.is_active).length;
+  const recentOrders = [...orders].sort(byDateDesc("created_at")).slice(0, 5);
+  const recentBookings = [...bookings].sort(byDateDesc("created_at")).slice(0, 5);
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = staffDisplayName().split(/\s+/)[0] || "there";
+  const channelText = scope.channels.length === BUSINESSES.length
+    ? "all business lines"
+    : scope.channels.map((channel) => humanize(channel)).join(" & ");
+  const scopeParts = [];
+  if (canOrders || canProducts) scopeParts.push(`Orders &amp; products: ${esc(channelText)}`);
+  if (canDiagnostics) scopeParts.push("Diagnostics: bookings, tests &amp; branches");
+  const scopeSummary = scopeParts.join(" &#183; ") || "Read-only workspace access";
+
+  const heroActions = [];
+  if (writeOrders) {
+    heroActions.push(`<button type="button" class="admin-btn admin-btn-gold" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>`);
+  }
+  if (writeProducts) {
+    heroActions.push(`<button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="product"><i class="fas fa-box" aria-hidden="true"></i>Add product</button>`);
+  }
+  if (writeDiagnostics) {
+    heroActions.push(`<button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="booking"><i class="fas fa-flask" aria-hidden="true"></i>Add booking</button>`);
+  }
+
+  const stats = [];
+  if (canOrders) {
+    stats.push(`
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Open orders</span><span class="admin-stat-icon is-blue"><i class="fas fa-bag-shopping"></i></span></div>
+        <strong>${openOrders}</strong>
+        <small>Pending, processing, or ready</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Order value</span><span class="admin-stat-icon is-gold"><i class="fas fa-coins"></i></span></div>
+        <strong style="font-size:22px">${esc(money(orderValue))}</strong>
+        <small>In your scoped orders</small>
+      </article>`);
+  }
+  if (canProducts) {
+    stats.push(`
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Active products</span><span class="admin-stat-icon is-green"><i class="fas fa-boxes-stacked"></i></span></div>
+        <strong>${activeProducts}</strong>
+        <small>${lowStock ? `${lowStock} low on stock` : "In your scoped catalogue"}</small>
+      </article>`);
+  }
+  if (canDiagnostics) {
+    stats.push(`
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Upcoming diagnostics</span><span class="admin-stat-icon is-purple"><i class="fas fa-flask-vial"></i></span></div>
+        <strong>${upcomingBookings}</strong>
+        <small>${activeTests} active test${activeTests === 1 ? "" : "s"} &#183; ${branches.length} branch${branches.length === 1 ? "" : "es"}</small>
+      </article>`);
+  }
+
+  const orderRows = recentOrders.length
+    ? recentOrders.map((order) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(order.order_code)}</span><span class="admin-cell-sub">${esc(formatDate(order.created_at))}</span></td>
+        <td><span class="admin-cell-strong">${esc(order.customer_name)}</span><span class="admin-cell-sub">${esc(order.customer_phone || "No phone")}</span></td>
+        <td>${badge(order.channel)}</td>
+        <td><span class="admin-cell-strong">${esc(money(order.total_amount))}</span></td>
+        <td>${badge(order.status)}</td>
+      </tr>`).join("")
+    : emptyRow(5, "No orders in your scope yet");
+
+  const bookingRows = recentBookings.length
+    ? recentBookings.map((booking) => `
+      <tr>
+        <td><span class="admin-cell-strong">${esc(booking.patient_name)}</span><span class="admin-cell-sub">${esc(booking.test_name)}</span></td>
+        <td><span class="admin-cell-sub">${esc(formatDate(booking.appointment_date))}</span></td>
+        <td>${badge(booking.status)}</td>
+      </tr>`).join("")
+    : emptyRow(3, "No bookings yet");
+
+  const orderCard = canOrders
+    ? `<section class="admin-card">
+        <div class="admin-card-head">
+          <div><h3>Recent orders</h3><p>Latest orders in your assigned ${scope.channels.length === BUSINESSES.length ? "business lines" : esc(channelText)}.</p></div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="orders">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>${orderRows}</tbody>
+          </table>
+        </div>
+      </section>`
+    : "";
+  const bookingCard = canDiagnostics
+    ? `<section class="admin-card">
+        <div class="admin-card-head">
+          <div><h3>Upcoming diagnostics</h3><p>Bookings that still need attention.</p></div>
+          <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="diagnostics">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Patient &amp; test</th><th>Appointment</th><th>Status</th></tr></thead>
+            <tbody>${bookingRows}</tbody>
+          </table>
+        </div>
+      </section>`
+    : "";
+
+  const sideCards = [
+    canProducts
+      ? `<section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Products in scope</h3><p>${activeProducts} active &#183; ${lowStock} low on stock.</p></div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="products">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="admin-empty" style="padding:26px 16px"><i class="fas fa-boxes-stacked"></i><strong>${products.length} product${products.length === 1 ? "" : "s"} in your catalogue scope</strong></div>
+        </section>`
+      : "",
+  ].join("");
+
+  const emptyScope = !orderCard && !bookingCard && !sideCards
+    ? `<section class="admin-card"><div class="admin-empty"><i class="fas fa-shield-halved"></i><strong>Your staff role has read-only workspace access</strong><br>Ask the prime admin if your role or area needs to change.</div></section>`
+    : "";
+
+  return `
+    <section class="admin-hero">
+      <div class="admin-hero-copy">
+        <p class="admin-hero-eyebrow">STAFF WORKSPACE &#183; ${esc(roleLabel.toUpperCase())}</p>
+        <h2>${esc(greeting)}, ${esc(firstName)}</h2>
+        <p>${scopeSummary}. Changes are limited to your assigned area and enforced by Neon RLS.</p>
+      </div>
+      ${heroActions.length ? `<div class="admin-hero-actions">${heroActions.join("")}</div>` : ""}
+    </section>
+
+    ${stats.length ? `<section class="admin-stats" aria-label="Workspace summary">${stats.join("")}</section>` : ""}
+    ${emptyScope}
+    <div class="admin-overview-grid">
+      ${orderCard}
+      <div style="display:grid;gap:18px;align-content:start">
+        ${bookingCard}
+        ${sideCards}
+      </div>
+    </div>`;
+}
+
 function renderOverview() {
+  if (!state.ownerMode) return renderStaffOverview();
   const { customers, orders, products, bookings, tests, content } = state.data;
   const openOrders = orders.filter((order) => ["pending", "processing", "ready"].includes(order.status)).length;
   const activeProducts = products.filter((product) => product.is_active).length;
@@ -1188,7 +1468,9 @@ function renderOrders() {
   });
 
   const body = rows.length
-    ? rows.map((order) => `
+    ? rows.map((order) => {
+        const writable = canWriteRow("orders", order.channel);
+        return `
       <tr>
         <td><span class="admin-cell-strong">${esc(order.order_code)}</span><span class="admin-cell-sub">${esc(formatDateTime(order.created_at))}</span></td>
         <td>
@@ -1199,18 +1481,27 @@ function renderOrders() {
         <td><span class="admin-cell-clip">${esc(order.items_summary || "No items listed")}</span></td>
         <td><span class="admin-cell-strong">${esc(money(order.total_amount))}</span><span class="admin-cell-sub">${badge(order.payment_status)}</span></td>
         <td>
-          <select class="admin-select" data-inline-table="business_orders" data-inline-field="status" data-id="${esc(order.id)}" aria-label="Order status for ${esc(order.order_code)}">
-            ${selectOptions(ORDER_STATUSES, order.status)}
-          </select>
+          ${writable
+            ? `<select class="admin-select" data-inline-table="business_orders" data-inline-field="status" data-id="${esc(order.id)}" aria-label="Order status for ${esc(order.order_code)}">
+                ${selectOptions(ORDER_STATUSES, order.status)}
+              </select>`
+            : badge(order.status)}
         </td>
         <td>
-          <div class="admin-row-actions">
-            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="order" data-id="${esc(order.id)}" title="Edit order"><i class="fas fa-pen" aria-hidden="true"></i></button>
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="order" data-id="${esc(order.id)}" title="Delete order" aria-label="Delete order ${esc(order.order_code)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
-          </div>
+          ${writable
+            ? `<div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="order" data-id="${esc(order.id)}" title="Edit order"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="order" data-id="${esc(order.id)}" title="Delete order" aria-label="Delete order ${esc(order.order_code)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>`
+            : `<span class="admin-cell-sub" style="margin:0">View only</span>`}
         </td>
-      </tr>`).join("")
+      </tr>`;
+      }).join("")
     : emptyRow(7, "No orders match", "Adjust the filters or add a new order.");
+
+  const channelFilterOptions = state.ownerMode
+    ? BUSINESSES
+    : (state.scope && state.scope.channels.length ? state.scope.channels : BUSINESSES);
 
   return `
     <section class="admin-card">
@@ -1220,13 +1511,15 @@ function renderOrders() {
           <input class="admin-input" id="filter-orderSearch" data-filter="orderSearch" type="search" placeholder="Search orders, customers, items…" value="${esc(state.filters.orderSearch)}">
         </div>
         <select class="admin-select" id="filter-orderChannel" data-filter="orderChannel" aria-label="Filter by channel">
-          ${selectOptions(optionsWithAll("All channels", BUSINESSES), state.filters.orderChannel)}
+          ${selectOptions(optionsWithAll("All channels", channelFilterOptions), state.filters.orderChannel)}
         </select>
         <select class="admin-select" id="filter-orderStatus" data-filter="orderStatus" aria-label="Filter by status">
           ${selectOptions(optionsWithAll("All statuses", ORDER_STATUSES), state.filters.orderStatus)}
         </select>
         <span class="admin-toolbar-spacer"></span>
-        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
+        ${roleWrites("orders")
+          ? `<button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>`
+          : `<span class="admin-filter-count">Read-only access</span>`}
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -1246,7 +1539,9 @@ function renderProducts() {
   });
 
   const body = rows.length
-    ? rows.map((product) => `
+    ? rows.map((product) => {
+        const writable = canWriteRow("products", product.business);
+        return `
       <tr>
         <td>
           <span class="admin-cell-strong">${esc(product.name)}</span>
@@ -1259,19 +1554,28 @@ function renderProducts() {
           ${Number(product.stock) <= 10 ? `<span class="admin-cell-sub" style="color:#a87317">Low stock</span>` : ""}
         </td>
         <td>
-          <div style="display:flex;align-items:center;gap:9px">
-            <button type="button" class="admin-switch ${product.is_active ? "is-on" : ""}" role="switch" aria-checked="${product.is_active ? "true" : "false"}" aria-label="Toggle ${esc(product.name)} active" data-action="toggle-active" data-table="business_products" data-id="${esc(product.id)}" data-field="is_active" data-value="${product.is_active ? "true" : "false"}"></button>
-            <span class="admin-cell-sub" style="margin:0">${product.is_active ? "Active" : "Hidden"}</span>
-          </div>
+          ${writable
+            ? `<div style="display:flex;align-items:center;gap:9px">
+                <button type="button" class="admin-switch ${product.is_active ? "is-on" : ""}" role="switch" aria-checked="${product.is_active ? "true" : "false"}" aria-label="Toggle ${esc(product.name)} active" data-action="toggle-active" data-table="business_products" data-id="${esc(product.id)}" data-field="is_active" data-value="${product.is_active ? "true" : "false"}"></button>
+                <span class="admin-cell-sub" style="margin:0">${product.is_active ? "Active" : "Hidden"}</span>
+              </div>`
+            : `<span class="admin-badge ${product.is_active ? "is-green" : "is-neutral"}">${product.is_active ? "Active" : "Hidden"}</span>`}
         </td>
         <td>
-          <div class="admin-row-actions">
-            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="product" data-id="${esc(product.id)}" title="Edit product"><i class="fas fa-pen" aria-hidden="true"></i></button>
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="product" data-id="${esc(product.id)}" title="Delete product" aria-label="Delete product ${esc(product.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
-          </div>
+          ${writable
+            ? `<div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="product" data-id="${esc(product.id)}" title="Edit product"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="product" data-id="${esc(product.id)}" title="Delete product" aria-label="Delete product ${esc(product.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>`
+            : `<span class="admin-cell-sub" style="margin:0">View only</span>`}
         </td>
-      </tr>`).join("")
+      </tr>`;
+      }).join("")
     : emptyRow(6, "No products found", "Try another search or add a product.");
+
+  const businessFilterOptions = state.ownerMode
+    ? BUSINESSES
+    : (state.scope && state.scope.channels.length ? state.scope.channels : BUSINESSES);
 
   return `
     <section class="admin-card">
@@ -1281,10 +1585,12 @@ function renderProducts() {
           <input class="admin-input" id="filter-productSearch" data-filter="productSearch" type="search" placeholder="Search products by name, category, description…" value="${esc(state.filters.productSearch)}">
         </div>
         <select class="admin-select" id="filter-productBusiness" data-filter="productBusiness" aria-label="Filter by business line">
-          ${selectOptions(optionsWithAll("All business lines", BUSINESSES), state.filters.productBusiness)}
+          ${selectOptions(optionsWithAll("All business lines", businessFilterOptions), state.filters.productBusiness)}
         </select>
         <span class="admin-toolbar-spacer"></span>
-        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="product"><i class="fas fa-plus" aria-hidden="true"></i>Add product</button>
+        ${roleWrites("products")
+          ? `<button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="product"><i class="fas fa-plus" aria-hidden="true"></i>Add product</button>`
+          : `<span class="admin-filter-count">Read-only access</span>`}
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -1324,6 +1630,7 @@ function renderDiagBookings() {
       .includes(query);
   });
 
+  const writable = roleWrites("diagnostics");
   const body = rows.length
     ? rows.map((booking) => `
       <tr>
@@ -1336,15 +1643,19 @@ function renderDiagBookings() {
         <td><span class="admin-cell-sub">${esc(booking.branch || "No branch selected")}</span></td>
         <td><span class="admin-cell-strong">${esc(formatDate(booking.appointment_date))}</span>${booking.notes ? `<span class="admin-cell-sub">${esc(booking.notes)}</span>` : ""}</td>
         <td>
-          <select class="admin-select" data-inline-table="diagnostics_bookings" data-inline-field="status" data-id="${esc(booking.id)}" aria-label="Booking status for ${esc(booking.reference)}">
-            ${selectOptions(BOOKING_STATUSES, booking.status)}
-          </select>
+          ${writable
+            ? `<select class="admin-select" data-inline-table="diagnostics_bookings" data-inline-field="status" data-id="${esc(booking.id)}" aria-label="Booking status for ${esc(booking.reference)}">
+                ${selectOptions(BOOKING_STATUSES, booking.status)}
+              </select>`
+            : badge(booking.status)}
         </td>
         <td>
-          <div class="admin-row-actions">
-            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Edit booking"><i class="fas fa-pen" aria-hidden="true"></i></button>
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Delete booking" aria-label="Delete booking ${esc(booking.reference)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
-          </div>
+          ${writable
+            ? `<div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Edit booking"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="booking" data-id="${esc(booking.id)}" title="Delete booking" aria-label="Delete booking ${esc(booking.reference)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>`
+            : `<span class="admin-cell-sub" style="margin:0">View only</span>`}
         </td>
       </tr>`).join("")
     : emptyRow(7, "No bookings match", "Adjust the filters or add a new booking.");
@@ -1360,7 +1671,9 @@ function renderDiagBookings() {
           ${selectOptions(optionsWithAll("All statuses", BOOKING_STATUSES), state.filters.bookingStatus)}
         </select>
         <span class="admin-toolbar-spacer"></span>
-        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="booking"><i class="fas fa-plus" aria-hidden="true"></i>New booking</button>
+        ${writable
+          ? `<button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="booking"><i class="fas fa-plus" aria-hidden="true"></i>New booking</button>`
+          : `<span class="admin-filter-count">Read-only access</span>`}
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -1381,6 +1694,7 @@ function renderDiagTests() {
       .includes(query);
   });
 
+  const writable = roleWrites("diagnostics");
   const body = rows.length
     ? rows.map((test) => `
       <tr>
@@ -1392,16 +1706,20 @@ function renderDiagTests() {
         <td><span class="admin-cell-sub">${esc(test.sample_type || "—")} · ${esc(test.turnaround || "—")}</span></td>
         <td><span class="admin-cell-strong">${esc(money(test.price))}</span></td>
         <td>
-          <div style="display:flex;align-items:center;gap:9px">
-            <button type="button" class="admin-switch ${test.is_active ? "is-on" : ""}" role="switch" aria-checked="${test.is_active ? "true" : "false"}" aria-label="Toggle ${esc(test.name)} active" data-action="toggle-active" data-table="diagnostics_tests" data-id="${esc(test.id)}" data-field="is_active" data-value="${test.is_active ? "true" : "false"}"></button>
-            <span class="admin-cell-sub" style="margin:0">${test.is_active ? "Active" : "Hidden"}</span>
-          </div>
+          ${writable
+            ? `<div style="display:flex;align-items:center;gap:9px">
+                <button type="button" class="admin-switch ${test.is_active ? "is-on" : ""}" role="switch" aria-checked="${test.is_active ? "true" : "false"}" aria-label="Toggle ${esc(test.name)} active" data-action="toggle-active" data-table="diagnostics_tests" data-id="${esc(test.id)}" data-field="is_active" data-value="${test.is_active ? "true" : "false"}"></button>
+                <span class="admin-cell-sub" style="margin:0">${test.is_active ? "Active" : "Hidden"}</span>
+              </div>`
+            : `<span class="admin-badge ${test.is_active ? "is-green" : "is-neutral"}">${test.is_active ? "Active" : "Hidden"}</span>`}
         </td>
         <td>
-          <div class="admin-row-actions">
-            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="test" data-id="${esc(test.id)}" title="Edit test"><i class="fas fa-pen" aria-hidden="true"></i></button>
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="test" data-id="${esc(test.id)}" title="Delete test" aria-label="Delete test ${esc(test.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
-          </div>
+          ${writable
+            ? `<div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="test" data-id="${esc(test.id)}" title="Edit test"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="test" data-id="${esc(test.id)}" title="Delete test" aria-label="Delete test ${esc(test.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>`
+            : `<span class="admin-cell-sub" style="margin:0">View only</span>`}
         </td>
       </tr>`).join("")
     : emptyRow(6, "No tests found", "Try another search or add a test.");
@@ -1414,7 +1732,9 @@ function renderDiagTests() {
           <input class="admin-input" id="filter-testSearch" data-filter="testSearch" type="search" placeholder="Search tests by name, department, sample…" value="${esc(state.filters.testSearch)}">
         </div>
         <span class="admin-toolbar-spacer"></span>
-        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="test"><i class="fas fa-plus" aria-hidden="true"></i>Add test</button>
+        ${writable
+          ? `<button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="test"><i class="fas fa-plus" aria-hidden="true"></i>Add test</button>`
+          : `<span class="admin-filter-count">Read-only access</span>`}
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -1426,6 +1746,7 @@ function renderDiagTests() {
 }
 
 function renderDiagBranches() {
+  const writable = roleWrites("diagnostics");
   const body = state.data.branches.length
     ? state.data.branches.map((branch) => `
       <tr>
@@ -1442,16 +1763,20 @@ function renderDiagBranches() {
         <td><span class="admin-cell-strong">${esc(branch.phone || "—")}</span></td>
         <td><span class="admin-cell-sub">${esc(branch.hours || "—")}</span></td>
         <td>
-          <div style="display:flex;align-items:center;gap:9px">
-            <button type="button" class="admin-switch ${branch.is_active ? "is-on" : ""}" role="switch" aria-checked="${branch.is_active ? "true" : "false"}" aria-label="Toggle ${esc(branch.name)} active" data-action="toggle-active" data-table="diagnostics_branches" data-id="${esc(branch.id)}" data-field="is_active" data-value="${branch.is_active ? "true" : "false"}"></button>
-            <span class="admin-cell-sub" style="margin:0">${branch.is_active ? "Active" : "Hidden"}</span>
-          </div>
+          ${writable
+            ? `<div style="display:flex;align-items:center;gap:9px">
+                <button type="button" class="admin-switch ${branch.is_active ? "is-on" : ""}" role="switch" aria-checked="${branch.is_active ? "true" : "false"}" aria-label="Toggle ${esc(branch.name)} active" data-action="toggle-active" data-table="diagnostics_branches" data-id="${esc(branch.id)}" data-field="is_active" data-value="${branch.is_active ? "true" : "false"}"></button>
+                <span class="admin-cell-sub" style="margin:0">${branch.is_active ? "Active" : "Hidden"}</span>
+              </div>`
+            : `<span class="admin-badge ${branch.is_active ? "is-green" : "is-neutral"}">${branch.is_active ? "Active" : "Hidden"}</span>`}
         </td>
         <td>
-          <div class="admin-row-actions">
-            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Edit branch"><i class="fas fa-pen" aria-hidden="true"></i></button>
-            <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Delete branch" aria-label="Delete branch ${esc(branch.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
-          </div>
+          ${writable
+            ? `<div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Edit branch"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="branch" data-id="${esc(branch.id)}" title="Delete branch" aria-label="Delete branch ${esc(branch.name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>`
+            : `<span class="admin-cell-sub" style="margin:0">View only</span>`}
         </td>
       </tr>`).join("")
     : emptyRow(6, "No branches yet", "Add your first diagnostics branch.");
@@ -1461,7 +1786,9 @@ function renderDiagBranches() {
       <div class="admin-toolbar">
         <span class="admin-filter-count">${state.data.branches.length} branch${state.data.branches.length === 1 ? "" : "es"} configured</span>
         <span class="admin-toolbar-spacer"></span>
-        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="branch"><i class="fas fa-plus" aria-hidden="true"></i>Add branch</button>
+        ${writable
+          ? `<button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="branch"><i class="fas fa-plus" aria-hidden="true"></i>Add branch</button>`
+          : `<span class="admin-filter-count">Read-only access</span>`}
       </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
@@ -1527,15 +1854,6 @@ function renderContent() {
 // ---------------------------------------------------------------------------
 // Staff accounts
 // ---------------------------------------------------------------------------
-const STAFF_ROLE_LABELS = {
-  manager: "Manager",
-  pharmacist: "Pharmacist",
-  laboratory: "Laboratory",
-  retail: "Retail",
-  operations: "Operations",
-  support: "Support",
-};
-
 function staffRoleLabel(role) {
   return STAFF_ROLE_LABELS[role] || humanize(role) || "Staff";
 }
@@ -1630,7 +1948,7 @@ function renderStaff() {
     </section>
     <section class="admin-card" style="padding:16px 18px">
       <p class="admin-card-note" style="margin:0">
-        <strong>How staff access works:</strong> an active staff email can sign in at <a href="staff.html" target="_blank" rel="noopener">staff.html</a> to view read-only operations data. Setting status to <em>Inactive</em> or removing the record blocks access immediately through Postgres RLS. The prime admin owner emails always keep full access.
+        <strong>How staff access works:</strong> an active staff email signs in with <em>Are you a staff?</em> ticked and opens the scoped workspace at <a href="admin.html" target="_blank" rel="noopener">admin.html</a>. Each role only sees its area and Neon RLS enforces the allowed writes (see <code>neon/009_staff_scoped_controls.sql</code>). Setting status to <em>Inactive</em> or removing the record blocks access immediately. Prime admin owner emails always keep full access at <a href="staff.html">staff.html</a>.
       </p>
     </section>`;
 }
@@ -1638,7 +1956,30 @@ function renderStaff() {
 // ---------------------------------------------------------------------------
 // Entity forms (create / edit)
 // ---------------------------------------------------------------------------
+const STAFF_ENTITY_AREA = {
+  product: "products",
+  order: "orders",
+  test: "diagnostics",
+  branch: "diagnostics",
+  booking: "diagnostics",
+  content: "content",
+  staff: "staff",
+};
+
+function staffCanUseEntity(entity, row = null) {
+  if (state.ownerMode) return true;
+  const area = STAFF_ENTITY_AREA[entity];
+  if (!area || !roleWrites(area)) return false;
+  if (entity === "product") return !row || canWriteRow("products", row.business);
+  if (entity === "order") return !row || canWriteRow("orders", row.channel);
+  return true;
+}
+
 function openEntityForm(entity, id = null) {
+  if (!state.ownerMode && !staffCanUseEntity(entity)) {
+    showToast("Your staff role cannot change records in this area.", "error");
+    return;
+  }
   if (entity === "product") return openProductForm(id);
   if (entity === "order") return openOrderForm(id);
   if (entity === "test") return openTestForm(id);
@@ -1655,9 +1996,14 @@ function openProductForm(id) {
     showToast("Product not found. Refresh and try again.", "error");
     return;
   }
+  const channels = allowedChannels();
+  if (!channels.length || (row && !canWriteRow("products", row.business))) {
+    showToast("Your staff role cannot manage products in that business line.", "error");
+    return;
+  }
   const fields = [
     { name: "name", label: "Product name", required: true, minLength: 2, maxLength: 140, full: true, placeholder: "e.g. Paracetamol 500mg" },
-    { name: "business", label: "Business line", type: "select", options: BUSINESSES.map((business) => ({ value: business, label: humanize(business) })), required: true },
+    { name: "business", label: "Business line", type: "select", options: channels.map((business) => ({ value: business, label: humanize(business) })), required: true },
     { name: "category", label: "Category", required: true, maxLength: 80, placeholder: "e.g. Pain relief" },
     { name: "price", label: "Price (GHS)", type: "number", min: 0, step: "0.01", required: true },
     { name: "stock", label: "Stock quantity", type: "number", min: 0, step: "1", required: true },
@@ -1665,8 +2011,8 @@ function openProductForm(id) {
     { name: "is_active", label: "Visible and active in the catalogue", type: "checkbox" },
   ];
   const values = row
-    ? { ...row, price: Number(row.price), stock: Number(row.stock) }
-    : { name: "", business: "pharmacy", category: "", price: 0, stock: 0, description: "", is_active: true };
+    ? { ...row, business: channels.includes(row.business) ? row.business : channels[0], price: Number(row.price), stock: Number(row.stock) }
+    : { name: "", business: channels[0], category: "", price: 0, stock: 0, description: "", is_active: true };
 
   openFormModal({
     title: row ? "Edit product" : "Add product",
@@ -1675,6 +2021,9 @@ function openProductForm(id) {
     values,
     submitLabel: row ? "Save product" : "Add product",
     async onSubmit(raw) {
+      if (!canWriteRow("products", raw.business)) {
+        throw new Error("Your staff role cannot manage products in that business line.");
+      }
       const payload = {
         name: raw.name,
         business: raw.business,
@@ -1698,9 +2047,14 @@ function openOrderForm(id) {
     showToast("Order not found. Refresh and try again.", "error");
     return;
   }
+  const channels = allowedChannels();
+  if (!channels.length || (row && !canWriteRow("orders", row.channel))) {
+    showToast("Your staff role cannot manage orders in that channel.", "error");
+    return;
+  }
   const fields = [
     { name: "order_code", label: "Order code", required: true, maxLength: 60, placeholder: "e.g. R#20261218-001" },
-    { name: "channel", label: "Channel", type: "select", options: BUSINESSES, required: true },
+    { name: "channel", label: "Channel", type: "select", options: channels.map((channel) => ({ value: channel, label: humanize(channel) })), required: true },
     { name: "status", label: "Order status", type: "select", options: ORDER_STATUSES, required: true },
     { name: "payment_status", label: "Payment", type: "select", options: PAYMENT_STATUSES, required: true },
     { name: "customer_name", label: "Customer name", required: true, minLength: 2, maxLength: 120 },
@@ -1713,10 +2067,10 @@ function openOrderForm(id) {
   ];
   const newCode = `ORD-${Date.now().toString(36).toUpperCase()}`;
   const values = row
-    ? { ...row, total_amount: Number(row.total_amount) }
+    ? { ...row, channel: channels.includes(row.channel) ? row.channel : channels[0], total_amount: Number(row.total_amount) }
     : {
         order_code: newCode,
-        channel: "pharmacy",
+        channel: channels[0],
         status: "pending",
         payment_status: "unpaid",
         customer_name: "",
@@ -1735,6 +2089,9 @@ function openOrderForm(id) {
     values,
     submitLabel: row ? "Save order" : "Create order",
     async onSubmit(raw) {
+      if (!canWriteRow("orders", raw.channel)) {
+        throw new Error("Your staff role cannot manage orders in that channel.");
+      }
       const payload = {
         order_code: raw.order_code,
         channel: raw.channel,
@@ -2051,6 +2408,10 @@ async function handleDeleteEntity(entity, id) {
   const list = state.data[config.listKey] || [];
   const row = list.find((item) => String(item[config.idColumn]) === String(id));
   if (!row) return;
+  if (!state.ownerMode && !staffCanUseEntity(entity, row)) {
+    showToast("Your staff role cannot delete records in this area.", "error");
+    return;
+  }
   const label = entity === "order"
     ? row.order_code
     : entity === "booking"
@@ -2072,6 +2433,23 @@ async function handleDeleteEntity(entity, id) {
 }
 
 async function handleToggleActive(table, id, field, currentValue, button) {
+  if (!state.ownerMode) {
+    if (table === "business_products") {
+      const row = state.data.products.find((product) => String(product.id) === String(id));
+      if (!row || !canWriteRow("products", row.business)) {
+        showToast("Your staff role cannot change products in that business line.", "error");
+        return;
+      }
+    } else if (table === "diagnostics_tests" || table === "diagnostics_branches") {
+      if (!roleWrites("diagnostics")) {
+        showToast("Your staff role cannot change diagnostics records.", "error");
+        return;
+      }
+    } else {
+      showToast("Your staff role cannot change this record.", "error");
+      return;
+    }
+  }
   if (button) button.disabled = true;
   try {
     await updateRow(table, "id", id, { [field]: !currentValue });
@@ -2513,6 +2891,21 @@ function bindStaticEvents() {
       return;
     }
     if (target?.dataset?.inlineTable) {
+      if (!state.ownerMode) {
+        const table = target.dataset.inlineTable;
+        let allowed = false;
+        if (table === "business_orders") {
+          const row = state.data.orders.find((order) => String(order.id) === String(target.dataset.id));
+          allowed = Boolean(row && canWriteRow("orders", row.channel));
+        } else if (table === "diagnostics_bookings") {
+          allowed = roleWrites("diagnostics");
+        }
+        if (!allowed) {
+          showToast("Your staff role cannot update this record.", "error");
+          renderCurrentView();
+          return;
+        }
+      }
       target.disabled = true;
       try {
         await updateRow(target.dataset.inlineTable, "id", target.dataset.id, { [target.dataset.inlineField]: target.value });
@@ -2528,10 +2921,13 @@ function bindStaticEvents() {
 
 async function init() {
   bindStaticEvents();
+  const splashText = $("adminSplashText");
 
   if (!accountApi.isConfigured()) {
     $("adminSplashSpinner").hidden = true;
-    $("adminSplashText").textContent = "Online accounts are not active yet, so the owner dashboard cannot connect.";
+    splashText.textContent = state.ownerMode
+      ? "Online accounts are not active yet, so the owner dashboard cannot connect."
+      : "Online accounts are not active yet, so the staff workspace cannot connect.";
     return;
   }
 
@@ -2543,14 +2939,45 @@ async function init() {
       window.location.replace("login.html");
       return;
     }
-    if (!isOwnerEmail(user.email)) {
-      window.location.replace("account.html");
-      return;
+
+    const access = await checkStaffAccess(accountApi, user);
+    if (state.ownerMode) {
+      if (!access.isOwner) {
+        // Approved staff use the scoped staff workspace; everyone else uses account.html.
+        window.location.replace(access.member ? "admin.html" : "account.html");
+        return;
+      }
+    } else {
+      if (access.isOwner) {
+        window.location.replace("staff.html");
+        return;
+      }
+      if (!access.member) {
+        if (access.error) {
+          $("adminSplashSpinner").hidden = true;
+          splashText.textContent = "Staff access could not be verified. Please refresh the page or sign in again.";
+        } else {
+          window.location.replace("account.html");
+        }
+        return;
+      }
+      state.staff = access.member;
+      state.scope = getStaffScope(access.member.role);
     }
 
+    state.owner = state.ownerMode;
     state.user = user;
     state.client = accountApi.getClient();
-    $("adminOwnerEmail").textContent = user.email;
+    const roleLabel = state.ownerMode
+      ? "Owner"
+      : (STAFF_ROLE_LABELS[state.staff?.role] || state.scope?.label || "Staff");
+    $("adminOwnerEmail").textContent = state.ownerMode ? user.email : `${roleLabel} \u00b7 ${user.email}`;
+    document.title = state.ownerMode ? "Prime Admin | Mistikal Group" : "Staff Workspace | Mistikal Group";
+    if (!state.ownerMode) {
+      const chip = $("adminOwnerEmail")?.closest(".admin-owner-chip");
+      if (chip) chip.title = "Signed in staff member";
+      applyModeChrome();
+    }
     $("adminSplash").hidden = true;
     $("adminShell").hidden = false;
 
@@ -2562,7 +2989,9 @@ async function init() {
     renderCurrentView();
   } catch {
     $("adminSplashSpinner").hidden = true;
-    $("adminSplashText").textContent = "The owner dashboard could not start. Please refresh the page or sign in again.";
+    splashText.textContent = state.ownerMode
+      ? "The owner dashboard could not start. Please refresh the page or sign in again."
+      : "The staff workspace could not start. Please refresh the page or sign in again.";
   }
 }
 

@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Mistikal Group owner administration dashboard.">
+  <meta name="description" content="Mistikal Group staff workspace for approved staff accounts, scoped by role and area.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <title>Prime Admin | Mistikal Group</title>
+  <title>Staff Workspace | Mistikal Group</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,39 +14,33 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="admin.css">
 </head>
-<body class="admin-page">
+<body class="admin-page" data-admin-mode="staff">
 
   <!-- Guard / loading splash -->
   <div class="admin-splash" id="adminSplash">
     <div class="admin-splash-card">
-      <span class="admin-splash-mark"><i class="fas fa-gem" aria-hidden="true"></i></span>
+      <span class="admin-splash-mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
       <p class="admin-splash-eyebrow">MISTIKAL GROUP</p>
-      <h1>Prime Admin</h1>
+      <h1>Staff Workspace</h1>
       <div class="admin-spinner" id="adminSplashSpinner" aria-hidden="true"></div>
-      <p id="adminSplashText" role="status" aria-live="polite">Checking your owner access…</p>
+      <p id="adminSplashText" role="status" aria-live="polite">Checking your staff access…</p>
     </div>
   </div>
 
-  <!-- Authenticated owner shell -->
+  <!-- Authenticated staff shell (views and writes are scoped by role) -->
   <div class="admin-shell" id="adminShell" hidden>
-    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Staff workspace navigation">
       <div class="admin-brand">
-        <span class="admin-brand-mark"><i class="fas fa-gem" aria-hidden="true"></i></span>
+        <span class="admin-brand-mark"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
         <span class="admin-brand-copy">
           <strong>MISTIKAL</strong>
-          <span>Prime Admin</span>
+          <span>Staff Workspace</span>
         </span>
       </div>
 
-      <nav class="admin-nav" aria-label="Dashboard sections">
+      <nav class="admin-nav" aria-label="Staff workspace sections">
         <button type="button" class="admin-nav-item is-active" data-view="overview">
           <i class="fas fa-gauge-high" aria-hidden="true"></i><span>Overview</span>
-        </button>
-        <button type="button" class="admin-nav-item" data-view="activity">
-          <i class="fas fa-chart-line" aria-hidden="true"></i><span>Activity</span>
-        </button>
-        <button type="button" class="admin-nav-item" data-view="patients">
-          <i class="fas fa-user-injured" aria-hidden="true"></i><span>Patients</span>
         </button>
         <button type="button" class="admin-nav-item" data-view="orders">
           <i class="fas fa-bag-shopping" aria-hidden="true"></i><span>Orders</span>
@@ -56,12 +50,6 @@
         </button>
         <button type="button" class="admin-nav-item" data-view="diagnostics">
           <i class="fas fa-flask-vial" aria-hidden="true"></i><span>Diagnostics</span>
-        </button>
-        <button type="button" class="admin-nav-item" data-view="content">
-          <i class="fas fa-pen-to-square" aria-hidden="true"></i><span>Site Content</span>
-        </button>
-        <button type="button" class="admin-nav-item" data-view="staff">
-          <i class="fas fa-user-shield" aria-hidden="true"></i><span>Staff</span>
         </button>
       </nav>
 
@@ -82,12 +70,12 @@
           <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
         <div class="admin-topbar-title">
-          <p class="admin-eyebrow" id="adminTopEyebrow">COMMAND CENTER</p>
+          <p class="admin-eyebrow" id="adminTopEyebrow">STAFF WORKSPACE</p>
           <h1 id="adminTopTitle">Overview</h1>
         </div>
         <div class="admin-topbar-actions">
-          <span class="admin-owner-chip" title="Signed in owner">
-            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+          <span class="admin-owner-chip" title="Signed in staff member">
+            <i class="fas fa-user-shield" aria-hidden="true"></i>
             <span id="adminOwnerEmail"></span>
           </span>
           <button type="button" class="admin-btn admin-btn-ghost" id="adminRefreshBtn">

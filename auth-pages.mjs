@@ -1,4 +1,5 @@
 import accountApi from "./customer-account.mjs";
+import { checkStaffAccess } from "./staff-access.mjs";
 
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";
@@ -158,6 +159,7 @@ function bindLoginForms(show, state) {
     event.preventDefault();
     const email = $("signInEmail").value.trim();
     const password = $("signInPassword").value;
+    const wantsStaff = Boolean($("signInIsStaff")?.checked);
     if (!EMAIL_PATTERN.test(email)) {
       setMessage($("signInMessage"), "Enter a valid email address.", "error");
       return;
@@ -182,8 +184,13 @@ function bindLoginForms(show, state) {
       const session = sessionResult?.data?.session || data?.session || null;
       const user = sessionResult?.data?.user || session?.user || data?.user || { email };
       if (session || data?.token || data?.user) {
+        let approvedStaff = false;
+        if (wantsStaff) {
+          const access = await checkStaffAccess(accountApi, user);
+          approvedStaff = Boolean(access.member);
+        }
         await recordMemberEvent("signed_in");
-        window.location.href = accountApi.postAuthDestination(user);
+        window.location.href = accountApi.postAuthDestination(user, { staff: wantsStaff && approvedStaff });
       } else {
         setMessage($("signInMessage"), "Sign in did not complete. Confirm your email address or try again.", "error");
       }

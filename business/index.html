@@ -94,19 +94,28 @@
   <script type="module">
     import accountApi from "../customer-account.mjs";
     import { isOwnerEmail } from "../owner-access.mjs";
+    import { checkStaffAccess } from "../staff-access.mjs";
 
     (async () => {
       const notice = document.getElementById("businessAccessNotice");
       if (!notice) return;
+      const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       try {
         const { data } = await accountApi.getSession();
         const session = data && data.session ? data.session : null;
         const user = (data && data.user) || (session && session.user) || null;
         if (session && user && isOwnerEmail(user.email)) {
-          notice.innerHTML = `Signed in as owner <strong>${String(user.email).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</strong>. The dashboards below use live Neon data. <a href="../admin.html">Open owner admin</a>.`;
-        } else {
-          notice.innerHTML = `Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to live Neon data and require owner sign-in. <a href="../login.html">Sign in as owner</a> or use the <a href="../home.html">customer site</a>.`;
+          notice.innerHTML = `Signed in as owner <strong>${escape(user.email)}</strong>. The dashboards below use live Neon data. <a href="../staff.html">Open prime admin</a>.`;
+          return;
         }
+        if (session && user) {
+          const access = await checkStaffAccess(accountApi, user);
+          if (access.member) {
+            notice.innerHTML = `Signed in as staff <strong>${escape(user.email)}</strong>. Business workspaces are owner-only. <a href="../admin.html">Open staff workspace</a>.`;
+            return;
+          }
+        }
+        notice.innerHTML = `Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to live Neon data and require owner sign-in. <a href="../login.html">Sign in as owner</a> or use the <a href="../home.html">customer site</a>.`;
       } catch (_) {
         // Keep the default notice when the session cannot be checked.
       }

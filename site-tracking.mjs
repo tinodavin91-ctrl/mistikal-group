@@ -1,7 +1,7 @@
 import { trackPageView } from "./storefront-api.mjs";
 
 const SESSION_KEY = "mistikal.site.session";
-const OWNER_ONLY_RE = /\/(?:admin|provider-diagnostics)\.html$/i;
+const OWNER_ONLY_RE = /\/(?:admin|staff|provider-diagnostics)\.html$/i;
 
 function isTrackedPage() {
   const path = window.location.pathname || "";
@@ -60,4 +60,9 @@ if (document.visibilityState === "prerender") {
   document.addEventListener("prerenderingchange", () => void recordPageView(), { once: true });
 } else {
   void recordPageView();
+}
+
+// Dynamically reveal Staff navigation links for verified owners and staff.
+if (document.querySelector("[data-staff-link]")) {
+  void import("./staff-link.mjs").catch(() => {});
 }

@@ -1,10 +1,11 @@
--- Staff workspace accounts and read-only operational access.
+-- Staff workspace accounts and scoped operational access.
 -- Run in the Neon SQL Editor on the production branch after 001-007.
 -- Safe to run more than once.
 --
--- The prime admin owners (public.is_owner_admin()) manage staff from admin.html.
--- Active staff can sign in with their Neon Auth account and open staff.html.
--- Staff access is enforced by RLS, not only by the page route.
+-- The prime admin owners (public.is_owner_admin()) manage staff from staff.html.
+-- Active staff can sign in with their Neon Auth account and open admin.html.
+-- Staff access and role/area scopes are enforced by RLS, not only page routing.
+-- Scoped staff write policies live in neon/009_staff_scoped_controls.sql.
 
 -- ---------------------------------------------------------------------------
 -- Staff accounts

@@ -1,5 +1,6 @@
 import accountApi from "../customer-account.mjs";
 import { isOwnerEmail } from "../owner-access.mjs";
+import { checkStaffAccess } from "../staff-access.mjs";
 
 const GATE_STYLE_ID = "portalGateStyles";
 const rootUrl = new URL("../", import.meta.url);
@@ -60,6 +61,22 @@ function injectStyles() {
       font-size: 13px;
       font-weight: 600;
       color: #334155;
+    }
+    .portal-gate-card .portal-gate-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .portal-gate-card .portal-gate-check input {
+      width: 17px;
+      height: 17px;
+      padding: 0;
+      margin: 0;
+      accent-color: #1d4ed8;
     }
     .portal-gate-card input {
       width: 100%;
@@ -159,6 +176,10 @@ function createGate() {
         <label>Password
           <input id="portalGatePassword" type="password" autocomplete="current-password" required placeholder="Your password">
         </label>
+        <label class="portal-gate-check" for="portalGateStaff">
+          <input id="portalGateStaff" type="checkbox">
+          <span>Are you a staff?</span>
+        </label>
         <button type="submit" id="portalGateSubmit">Sign in</button>
       </form>
       <div class="portal-gate-links">
@@ -188,8 +209,8 @@ function showOwnerChip(user) {
   const label = document.createElement("span");
   label.textContent = `Owner: ${user.email}`;
   const admin = document.createElement("a");
-  admin.href = siteUrl("admin.html");
-  admin.textContent = "Admin";
+  admin.href = siteUrl("staff.html");
+  admin.textContent = "Prime Admin";
   const signOut = document.createElement("button");
   signOut.type = "button";
   signOut.textContent = "Sign out";
@@ -248,8 +269,13 @@ async function start() {
         grant(user);
         return;
       }
+      const availability = await checkStaffAccess(accountApi, user);
+      if (availability.member) {
+        window.location.replace(siteUrl("admin.html"));
+        return;
+      }
       await accountApi.signOut();
-      setGateMessage(gate, "That account is not an owner account. Sign in with an authorised owner email to continue.");
+      setGateMessage(gate, "That account is not an owner account. Owners can sign in here; approved staff can tick \u201cAre you a staff?\u201d to open the staff workspace.");
     }
   } catch {
     setGateMessage(gate, "Your session could not be checked. Please sign in again.");
@@ -263,6 +289,7 @@ async function start() {
     const submit = gate.querySelector("#portalGateSubmit");
     const email = gate.querySelector("#portalGateEmail").value.trim();
     const password = gate.querySelector("#portalGatePassword").value;
+    const wantsStaff = Boolean(gate.querySelector("#portalGateStaff")?.checked);
     submit.disabled = true;
     setGateMessage(gate, "Signing in…", "info");
     try {
@@ -271,14 +298,30 @@ async function start() {
         setGateMessage(gate, result.error.message || "Sign-in failed.");
         return;
       }
-      const user = await currentOwner();
-      if (!user) {
-        await accountApi.signOut();
-        setGateMessage(gate, "Only authorised owner accounts can open the business workspaces.");
+      const { data: sessionData } = await accountApi.getSession();
+      const session = sessionData?.session || null;
+      const user = sessionData?.user || session?.user || null;
+      if (!session || !user) {
+        setGateMessage(gate, "Sign-in could not be confirmed. Please try again.");
         return;
       }
-      gate.querySelector("#portalGatePassword").value = "";
-      grant(user);
+      if (isOwnerEmail(user.email)) {
+        gate.querySelector("#portalGatePassword").value = "";
+        grant(user);
+        return;
+      }
+      if (wantsStaff) {
+        const availability = await checkStaffAccess(accountApi, user);
+        if (availability.member) {
+          window.location.href = siteUrl("admin.html");
+          return;
+        }
+        await accountApi.signOut();
+        setGateMessage(gate, "That account is not on the approved staff list. Ask the prime admin to add your email.");
+        return;
+      }
+      await accountApi.signOut();
+      setGateMessage(gate, "Only authorised owner accounts can open the business workspaces. Approved staff: tick \u201cAre you a staff?\u201d to open the staff workspace.");
     } catch {
       setGateMessage(gate, "Sign-in failed. Please try again.");
     } finally {
