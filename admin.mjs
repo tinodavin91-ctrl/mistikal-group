@@ -19,6 +19,8 @@ const BUSINESSES = ["pharmacy", "retail", "wholesale"];
 const ORDER_STATUSES = ["pending", "processing", "ready", "dispatched", "completed", "cancelled"];
 const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
 const BOOKING_STATUSES = ["pending", "approved", "sample_collected", "processing", "ready", "completed", "cancelled"];
+const STAFF_ROLES = ["manager", "pharmacist", "laboratory", "retail", "operations", "support"];
+const STAFF_STATUSES = ["active", "inactive"];
 
 const VIEW_META = {
   overview: ["COMMAND CENTER", "Overview"],
@@ -28,6 +30,7 @@ const VIEW_META = {
   products: ["CATALOGUE & STOCK", "Products"],
   diagnostics: ["LABORATORY OPERATIONS", "Diagnostics"],
   content: ["PUBLIC WEBSITE COPY", "Site Content"],
+  staff: ["STAFF WORKSPACE ACCESS", "Staff"],
 };
 
 const ENTITY_CONFIG = {
@@ -37,6 +40,7 @@ const ENTITY_CONFIG = {
   branch: { table: "diagnostics_branches", listKey: "branches", idColumn: "id", label: "branch" },
   booking: { table: "diagnostics_bookings", listKey: "bookings", idColumn: "id", label: "booking" },
   content: { table: "site_content", listKey: "content", idColumn: "key", label: "content entry" },
+  staff: { table: "staff_members", listKey: "staff", idColumn: "id", label: "staff member" },
 };
 
 const MISSING_TABLE_RE = /does not exist|schema cache|could not find the table|not find the table/i;
@@ -54,6 +58,7 @@ const state = {
   customersFallback: false,
   activitySetupNeeded: false,
   activitySummary: null,
+  staffSetupNeeded: false,
   data: {
     customers: [],
     products: [],
@@ -64,6 +69,7 @@ const state = {
     content: [],
     activityLog: [],
     pageViews: [],
+    staff: [],
   },
   filters: {
     patientSearch: "",
@@ -79,6 +85,9 @@ const state = {
     activitySearch: "",
     activityCategory: "all",
     activityActor: "all",
+    staffSearch: "",
+    staffRole: "all",
+    staffStatus: "all",
   },
 };
 
@@ -379,6 +388,25 @@ async function fetchActivityData() {
   };
 }
 
+async function fetchStaffRows() {
+  try {
+    const { data, error } = await state.client
+      .from("staff_members")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      const message = error.message || "";
+      if (MISSING_TABLE_RE.test(message) || error.code === "PGRST205" || error.code === "42P01") {
+        state.staffSetupNeeded = true;
+      }
+      return [];
+    }
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
 async function insertRow(table, values) {
   try {
     const { data, error } = await state.client.from(table).insert(values).select().single();
@@ -412,6 +440,7 @@ async function loadAll() {
   state.setupNeeded = false;
   state.setupDetails = [];
   state.customersFallback = false;
+  state.staffSetupNeeded = false;
 
   const customersPromise = (async () => {
     const result = await fetchRows("admin_customers", "account_created_at");
@@ -431,7 +460,7 @@ async function loadAll() {
     }));
   })();
 
-  const [customers, products, orders, tests, branches, bookings, content, activity] = await Promise.all([
+  const [customers, products, orders, tests, branches, bookings, content, activity, staff] = await Promise.all([
     customersPromise,
     fetchRows("business_products", "created_at"),
     fetchRows("business_orders", "created_at"),
@@ -440,6 +469,7 @@ async function loadAll() {
     fetchRows("diagnostics_bookings", "created_at"),
     fetchRows("site_content", "page"),
     fetchActivityData(),
+    fetchStaffRows(),
   ]);
 
   state.data.customers = customers;
@@ -449,6 +479,7 @@ async function loadAll() {
   state.data.branches = branches.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
   state.data.bookings = bookings.rows.sort(byDateDesc("created_at"));
   state.data.content = content.rows.sort((a, b) => String(a.page).localeCompare(String(b.page)) || String(a.label || a.key).localeCompare(String(b.label || b.key)));
+  state.data.staff = staff.sort((a, b) => String(a.full_name || a.email || "").localeCompare(String(b.full_name || b.email || "")));
   state.data.activityLog = activity.log;
   state.data.pageViews = activity.views;
   state.activitySummary = activity.summary;
@@ -685,6 +716,7 @@ function renderCurrentView() {
     products: renderProducts,
     diagnostics: renderDiagnostics,
     content: renderContent,
+    staff: renderStaff,
   };
   root.innerHTML = (renderers[state.view] || renderOverview)();
 
@@ -1493,6 +1525,117 @@ function renderContent() {
 }
 
 // ---------------------------------------------------------------------------
+// Staff accounts
+// ---------------------------------------------------------------------------
+const STAFF_ROLE_LABELS = {
+  manager: "Manager",
+  pharmacist: "Pharmacist",
+  laboratory: "Laboratory",
+  retail: "Retail",
+  operations: "Operations",
+  support: "Support",
+};
+
+function staffRoleLabel(role) {
+  return STAFF_ROLE_LABELS[role] || humanize(role) || "Staff";
+}
+
+function renderStaff() {
+  const query = state.filters.staffSearch.trim().toLowerCase();
+  const rows = state.data.staff.filter((member) => {
+    if (state.filters.staffRole !== "all" && member.role !== state.filters.staffRole) return false;
+    if (state.filters.staffStatus !== "all" && member.status !== state.filters.staffStatus) return false;
+    if (!query) return true;
+    return [member.full_name, member.email, member.role, member.department, member.phone, member.notes]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
+  const activeCount = state.data.staff.filter((member) => member.status === "active").length;
+
+  const setupNote = state.staffSetupNeeded
+    ? `<div class="admin-banner" style="margin-bottom:16px" role="alert">
+        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+        <div>
+          <strong>Staff accounts table not ready</strong>
+          <p>Run <code>neon/008_staff_portal.sql</code> in the Neon SQL Editor on the production branch, refresh the Data API schema cache, then press Refresh.</p>
+        </div>
+      </div>`
+    : "";
+
+  const body = rows.length
+    ? rows.map((member) => {
+        const name = member.full_name || member.email || "Staff member";
+        return `
+          <tr>
+            <td>
+              <div class="admin-main-cell">
+                <span class="admin-avatar" aria-hidden="true">${esc(initials(member.full_name, member.email))}</span>
+                <div>
+                  <span class="admin-cell-strong">${esc(name)}</span>
+                  <span class="admin-cell-sub">${esc(member.email || "No email")}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="admin-cell-strong">${esc(staffRoleLabel(member.role))}</span></td>
+            <td>
+              <span class="admin-cell-strong">${esc(member.department || "—")}</span>
+              ${member.notes ? `<span class="admin-cell-sub admin-cell-clip">${esc(member.notes)}</span>` : ""}
+            </td>
+            <td><span class="admin-cell-sub" style="margin:0">${esc(member.phone || "—")}</span></td>
+            <td>
+              <select class="admin-select" data-inline-table="staff_members" data-inline-field="status" data-id="${esc(member.id)}" aria-label="Staff status for ${esc(name)}">
+                ${selectOptions(STAFF_STATUSES, member.status)}
+              </select>
+            </td>
+            <td><span class="admin-cell-sub" style="margin:0">${esc(formatDate(member.created_at))}</span></td>
+            <td>
+              <div class="admin-row-actions">
+                <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="edit-entity" data-entity="staff" data-id="${esc(member.id)}" title="Edit staff member" aria-label="Edit staff member ${esc(name)}"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete-entity" data-entity="staff" data-id="${esc(member.id)}" title="Remove staff member" aria-label="Remove staff member ${esc(name)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("")
+    : emptyRow(
+        7,
+        state.staffSetupNeeded ? "Staff accounts unavailable" : "No staff accounts found",
+        state.data.staff.length ? "Try another search or filter." : "Add an approved staff email so they can sign in to the Staff workspace.",
+      );
+
+  return `
+    ${setupNote}
+    <section class="admin-card" style="margin-bottom:16px">
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="admin-input" id="filter-staffSearch" data-filter="staffSearch" type="search" placeholder="Search name, email, department, phone…" value="${esc(state.filters.staffSearch)}">
+        </div>
+        <select class="admin-select" id="filter-staffRole" data-filter="staffRole" aria-label="Filter staff by role">
+          ${selectOptions(optionsWithAll("All roles", STAFF_ROLES, STAFF_ROLE_LABELS), state.filters.staffRole)}
+        </select>
+        <select class="admin-select" id="filter-staffStatus" data-filter="staffStatus" aria-label="Filter staff by status">
+          ${selectOptions(optionsWithAll("All statuses", STAFF_STATUSES), state.filters.staffStatus)}
+        </select>
+        <span class="admin-toolbar-spacer"></span>
+        <span class="admin-filter-count">${activeCount} active of ${state.data.staff.length}</span>
+        <button type="button" class="admin-btn admin-btn-primary" data-action="add-entity" data-entity="staff"><i class="fas fa-plus" aria-hidden="true"></i>Add staff</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Staff member</th><th>Role</th><th>Department</th><th>Phone</th><th>Status</th><th>Added</th><th></th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="admin-card" style="padding:16px 18px">
+      <p class="admin-card-note" style="margin:0">
+        <strong>How staff access works:</strong> an active staff email can sign in at <a href="staff.html" target="_blank" rel="noopener">staff.html</a> to view read-only operations data. Setting status to <em>Inactive</em> or removing the record blocks access immediately through Postgres RLS. The prime admin owner emails always keep full access.
+      </p>
+    </section>`;
+}
+
+// ---------------------------------------------------------------------------
 // Entity forms (create / edit)
 // ---------------------------------------------------------------------------
 function openEntityForm(entity, id = null) {
@@ -1502,6 +1645,7 @@ function openEntityForm(entity, id = null) {
   if (entity === "branch") return openBranchForm(id);
   if (entity === "booking") return openBookingForm(id);
   if (entity === "content") return openContentForm(id);
+  if (entity === "staff") return openStaffForm(id);
   return undefined;
 }
 
@@ -1819,6 +1963,85 @@ function openContentForm(key) {
   });
 }
 
+function openStaffForm(id) {
+  const row = id ? state.data.staff.find((member) => member.id === id) : null;
+  if (id && !row) {
+    showToast("Staff member not found. Refresh and try again.", "error");
+    return;
+  }
+  const fields = [
+    {
+      name: "email",
+      label: "Staff email",
+      type: "email",
+      required: true,
+      maxLength: 254,
+      pattern: EMAIL_PATTERN,
+      patternMessage: "Enter a valid email address, e.g. name@mistikalgroup.com.",
+      placeholder: "name@mistikalgroup.com",
+      hint: "This is the email the staff member signs in with. It is saved in lowercase.",
+    },
+    { name: "full_name", label: "Full name", required: true, minLength: 2, maxLength: 120, placeholder: "e.g. Ama Mensah" },
+    {
+      name: "role",
+      label: "Role",
+      type: "select",
+      options: STAFF_ROLES.map((role) => ({ value: role, label: staffRoleLabel(role) })),
+      required: true,
+    },
+    { name: "department", label: "Department", maxLength: 80, placeholder: "e.g. Pharmacy, Laboratory, Retail" },
+    { name: "phone", label: "Phone", type: "tel", pattern: PHONE_PATTERN, patternMessage: "Enter a valid phone number, or leave it blank.", maxLength: 30, placeholder: "+233 20 123 4567" },
+    {
+      name: "status",
+      label: "Access status",
+      type: "select",
+      options: [
+        { value: "active", label: "Active - can use the Staff workspace" },
+        { value: "inactive", label: "Inactive - access blocked" },
+      ],
+      required: true,
+    },
+    { name: "notes", label: "Notes", type: "textarea", maxLength: 500, rows: 3, full: true, placeholder: "Optional notes for the owner team" },
+  ];
+  const values = row
+    ? { ...row }
+    : {
+        email: "",
+        full_name: "",
+        role: "operations",
+        department: "",
+        phone: "",
+        status: "active",
+        notes: "",
+      };
+
+  openFormModal({
+    title: row ? "Edit staff member" : "Add staff member",
+    eyebrow: "STAFF WORKSPACE ACCESS",
+    fields,
+    values,
+    submitLabel: row ? "Save staff member" : "Add staff member",
+    async onSubmit(raw) {
+      const payload = {
+        email: raw.email.trim().toLowerCase(),
+        full_name: raw.full_name.trim(),
+        role: raw.role,
+        department: raw.department.trim(),
+        phone: raw.phone.trim(),
+        status: raw.status,
+        notes: raw.notes.trim(),
+      };
+      if (row) {
+        await updateRow("staff_members", "id", row.id, payload);
+      } else {
+        await insertRow("staff_members", { ...payload, created_by: String(state.user?.email || "").toLowerCase() });
+      }
+      await refreshAndRender();
+      showToast(row ? "Staff member updated." : "Staff member added.");
+    },
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Row actions
 // ---------------------------------------------------------------------------
@@ -1834,7 +2057,9 @@ async function handleDeleteEntity(entity, id) {
       ? row.reference
       : entity === "content"
         ? (row.label || row.key)
-        : row.name;
+        : entity === "staff"
+          ? (row.full_name || row.email)
+          : row.name;
   if (!window.confirm(`Delete the ${config.label} "${label}"? This cannot be undone.`)) return;
 
   try {

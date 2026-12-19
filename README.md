@@ -1,6 +1,6 @@
 # Mistikal Group
 
-Static website published on GitHub Pages with a live Neon Postgres backend. Customers and patients use the public storefront, diagnostics booking, account, and order pages; authorised owners use the admin dashboard and the owner-only business workspaces.
+Static website published on GitHub Pages with a live Neon Postgres backend. Customers and patients use the public storefront, diagnostics booking, account, and order pages; approved staff use the read-only Staff workspace; authorised owners use the admin dashboard and the owner-only business workspaces.
 
 ## Architecture
 
@@ -23,6 +23,7 @@ Apply these SQL files in order on the Neon production branch (SQL Editor or `psq
 5. `neon/005_fix_data_api_rls.sql` — direct JWT-claim RLS helper (`public.request_jwt_claims()` / `public.is_owner_admin()`).
 6. `neon/006_storefront_backend.sql` — anonymous catalogue reads, customer `user_id` links, booking detail columns, and the storefront RPCs. Safe to re-run.
 7. `neon/007_website_activity.sql` — `activity_log` and `page_views` tables, owner-only read RLS, change triggers, `track_public_page_view`, `track_member_event`, and `get_activity_summary`. Safe to re-run.
+8. `neon/008_staff_portal.sql` — `staff_members` directory, `is_staff_member()` RLS helper, owner-only staff management policies, read-only staff policies for operational tables, and staff change activity logging. Safe to re-run.
 
 Owner emails are `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com`.
 
@@ -63,9 +64,18 @@ Owner emails are `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com`.
 - **Security**: `activity_log` and `page_views` have RLS enabled with owner-only `SELECT` policies. The browser cannot insert directly into either table. Public callers may only execute `track_public_page_view`; signed-in callers may only execute `track_member_event`; `get_activity_summary` raises an exception for non-owner accounts. After applying schema changes, click **Refresh schema cache** on the Neon **Postgres database -> Data API** page (or run `neon data-api refresh-schema --database neondb`) so new tables and RPCs are exposed immediately. The dashboard falls back to recent-row metrics if the summary RPC is not yet cached.
 - **Retention**: events and page views accumulate until deleted manually in the Neon SQL Editor; no automatic pruning is configured.
 
+## Staff workspace
+
+- **Page**: `staff.html` / `staff.css` / `staff.mjs` is the Staff Operations Dashboard linked from the patient-side navigation and auth footers. It uses the site's navy/blue palette and mirrors the executive dashboard layout: dark sidebar with logo, navigation, and support card; top bar with date, pending-action bell, and user chip; welcome banner; KPI cards; group performance chart; subsidiaries overview; financial summary donut; recent activities; pending actions; growth trend; key business performance; quote card; staff directory; and workspace access details.
+- **Sign-in and access**: the page uses `customer-account.mjs` / Neon Auth. Signed-out visitors see a staff sign-in form. Signed-in users are checked against `staff_members` through the Data API; the prime admin owners always pass, active staff accounts pass, and other signed-in customers see an access-denied state with a sign-out option. The staff page is `noindex` and does not load public page-view tracking.
+- **Staff accounts**: `public.staff_members` stores `email` (unique, case-insensitive), `full_name`, `role`, `department`, `phone`, `status`, `notes`, `created_by`, and timestamps. Roles are `manager`, `pharmacist`, `laboratory`, `retail`, `operations`, and `support`; status is `active` or `inactive`. Owners manage these records from **Prime Admin -> Staff** in `admin.html` (add, edit, search/filter, change status, delete). An approved staff member still needs their own Neon Auth account with the same email to sign in.
+- **RLS enforcement**: `public.is_staff_member()` is a `SECURITY DEFINER` helper. Owners have full `staff_members` CRUD via `is_owner_admin()`; active staff can read the directory via `is_staff_member()`. Read-only staff `SELECT` policies cover `business_orders`, `diagnostics_bookings`, `business_products`, `diagnostics_tests`, and `diagnostics_branches`. Staff have no policies for `customer_profiles`, `customer_addresses`, `activity_log`, or `page_views`, so those remain owner-only. Changing a staff record to `inactive` or deleting it blocks access on the next request.
+- **Live data**: the dashboard reads operational rows directly from the Data API and derives metrics from real records only. It shows honest empty states or zero totals when there are no orders, bookings, products, tests, or branches; no financial or performance figures are fabricated. If `staff_members` reads return `PGRST205` after deploying `008_staff_portal.sql`, click **Refresh schema cache** on the Neon **Postgres database -> Data API** page.
+- **Activity**: inserts, updates, and deletes on `staff_members` are logged to `activity_log` as system category events and appear in the owner Activity view.
+
 ## Admin dashboard and business portals
 
-- `admin.html` / `admin.mjs` is the owner-only admin dashboard for website activity, customers and their addresses, orders, products, diagnostics bookings/tests/branches, and website content. Access is enforced in Postgres by owner-only RLS, not only by page routing.
+- `admin.html` / `admin.mjs` is the owner-only admin dashboard for website activity, customers and their addresses, orders, products, diagnostics bookings/tests/branches, website content, and approved staff accounts. Access is enforced in Postgres by owner-only RLS, not only by page routing.
 - `business/index.html` is the portal chooser. `business/pharmacy/index.html`, `business/retail/index.html`, and `provider-diagnostics.html` are owner-gated workspaces built on the same Neon tables. Each loads `business/portal-access.mjs`, which requires an owner sign-in before loading live data.
 - Pharmacy workspace: live `business_orders` (`pharmacy` and `wholesale` channels) and `business_products` (`pharmacy` and `wholesale`), order status/notes updates, inventory price/stock updates, and settings in `site_content` keys `pharmacy.portal.settings` and `pharmacy.portal.online`.
 - Retail workspace: live `business_orders` (`retail` channel), `business_products` (`retail`), `customer_profiles`, and `site_content`; supports product add/edit/delete, manual order creation, status/payment updates, store content, reports, and settings in `retail.portal.settings`.
@@ -78,7 +88,7 @@ These areas intentionally show honest unavailable/empty states rather than fabri
 - Prescription records and prescription file uploads (no storage bucket or prescriptions table; email draft only).
 - Clinical result entry, result verification/authorisation, released reports, and partner report uploads.
 - Quality-control runs, reagent inventory, and lab analyser integrations.
-- Retail suppliers, staff accounts, branch management, and POS.
+- Retail suppliers, shifts/rosters, granular per-role staff permissions, and POS. Staff accounts currently provide read-only dashboard access to the shared owner-managed operational tables.
 - Separate non-owner business accounts. Business dashboards are currently owner-only workspaces over the shared admin tables.
 
 ## Development and tests

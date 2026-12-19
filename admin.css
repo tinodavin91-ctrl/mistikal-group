@@ -974,6 +974,26 @@ a {
   font-size: 26px;
 }
 
+.admin-card-note {
+  color: var(--admin-muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.admin-card-note strong {
+  color: var(--admin-navy);
+}
+
+.admin-card-note a {
+  color: var(--admin-navy-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-card-note a:hover {
+  text-decoration: underline;
+}
+
 /* --------------------------------------------------------------------------
    Badges & switches
    -------------------------------------------------------------------------- */

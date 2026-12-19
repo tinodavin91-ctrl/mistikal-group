@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Mistikal Group staff operations dashboard. Authorised prime admin and staff accounts only.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>Staff Workspace | Mistikal Group</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="staff.css">
+</head>
+<body class="staff-page">
+
+  <div class="staff-app" id="staffApp">
+    <aside class="staff-sidebar" id="staffSidebar" aria-label="Staff workspace navigation">
+      <a class="staff-brand" href="home.html" aria-label="Mistikal Group home">
+        <img src="assets/mistikal-group-logo-on-dark.svg" alt="Mistikal Group">
+        <span>Staff Workspace</span>
+      </a>
+
+      <nav class="staff-nav" aria-label="Staff sections">
+        <button type="button" class="staff-nav-item is-active" data-staff-target="staffTop">
+          <i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span>
+        </button>
+        <button type="button" class="staff-nav-item" data-staff-target="staffOperations">
+          <i class="fas fa-list-check" aria-hidden="true"></i><span>Operations</span>
+        </button>
+        <button type="button" class="staff-nav-item" data-staff-target="staffSubsidiaries">
+          <i class="fas fa-building-columns" aria-hidden="true"></i><span>Subsidiaries</span>
+        </button>
+        <button type="button" class="staff-nav-item" data-staff-target="staffPerformance">
+          <i class="fas fa-chart-column" aria-hidden="true"></i><span>Performance</span>
+        </button>
+        <button type="button" class="staff-nav-item" data-staff-target="staffDirectory">
+          <i class="fas fa-people-group" aria-hidden="true"></i><span>Staff Directory</span>
+        </button>
+        <button type="button" class="staff-nav-item" data-staff-target="staffSettings">
+          <i class="fas fa-gear" aria-hidden="true"></i><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="staff-sidebar-links">
+        <a href="home.html"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Main website</span></a>
+        <a href="admin.html" id="staffAdminLink" hidden><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Prime Admin</span></a>
+        <button type="button" id="staffSignOutSidebar" hidden><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span>Sign out</span></button>
+      </div>
+
+      <div class="staff-support">
+        <span class="staff-support-icon" aria-hidden="true"><i class="fas fa-headset"></i></span>
+        <div>
+          <strong>Need Support?</strong>
+          <a href="tel:+233594381777">+233 594 381 777</a>
+          <a href="mailto:Mistikalgroup@gmail.com">Mistikalgroup@gmail.com</a>
+        </div>
+      </div>
+    </aside>
+    <div class="staff-sidebar-backdrop" id="staffSidebarBackdrop"></div>
+
+    <div class="staff-main">
+      <header class="staff-topbar">
+        <button type="button" class="staff-menu-btn" id="staffMenuBtn" aria-label="Open staff menu" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="staff-topbar-title">
+          <p>MISTIKAL GROUP <span aria-hidden="true">&middot;</span> STAFF WORKSPACE</p>
+          <h1>Staff Operations Dashboard</h1>
+        </div>
+        <div class="staff-topbar-actions">
+          <span class="staff-date-chip"><i class="far fa-calendar" aria-hidden="true"></i><span id="staffDateText"></span></span>
+          <button type="button" class="staff-bell" id="staffBell" aria-label="Pending actions" hidden>
+            <i class="far fa-bell" aria-hidden="true"></i>
+            <span class="staff-bell-count" id="staffBellCount" hidden>0</span>
+          </button>
+          <div class="staff-user-chip" id="staffUserChip" hidden>
+            <span class="staff-avatar" id="staffAvatar" aria-hidden="true">S</span>
+            <span class="staff-user-copy">
+              <strong id="staffUserName">Staff</strong>
+              <span id="staffUserRole">Staff member</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="staff-content" id="staffTop">
+        <section class="staff-gate" id="staffGate" aria-live="polite">
+          <div class="staff-gate-card" data-gate="loading">
+            <span class="staff-gate-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">MISTIKAL GROUP</p>
+            <h2>Checking staff access</h2>
+            <p>Confirming your account and loading the staff workspace.</p>
+            <span class="staff-gate-spinner" aria-hidden="true"></span>
+          </div>
+
+          <div class="staff-gate-card staff-gate-signin" data-gate="signin" hidden>
+            <span class="staff-gate-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">STAFF WORKSPACE</p>
+            <h2>Staff sign-in</h2>
+            <p>Sign in with the Neon account approved by the prime admin. Only the prime admin and active staff accounts can open this page.</p>
+            <form id="staffSignInForm" class="staff-form" novalidate>
+              <div class="staff-field">
+                <label for="staffSignInEmail">Staff email</label>
+                <input id="staffSignInEmail" name="email" type="email" autocomplete="username" placeholder="you@mistikalgroup.com" required>
+              </div>
+              <div class="staff-field">
+                <label for="staffSignInPassword">Password</label>
+                <input id="staffSignInPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+              </div>
+              <p class="staff-message" id="staffSignInMessage" role="status" aria-live="polite" hidden></p>
+              <button type="submit" class="staff-btn staff-btn-primary staff-btn-block" id="staffSignInSubmit">Sign in to staff workspace</button>
+            </form>
+            <p class="staff-gate-switch">Not staff? <a href="login.html">Patient &amp; customer sign-in</a> <span aria-hidden="true">&middot;</span> <a href="home.html">Main website</a></p>
+          </div>
+
+          <div class="staff-gate-card" data-gate="denied" hidden>
+            <span class="staff-gate-icon is-amber"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">STAFF ACCESS ONLY</p>
+            <h2>This workspace is for staff</h2>
+            <p id="staffDeniedText">Only the prime admin and active staff accounts can use the staff page. This account is not on the staff list.</p>
+            <div class="staff-gate-actions">
+              <button type="button" class="staff-btn staff-btn-primary" data-staff-action="gate-sign-out">Sign out &amp; try another account</button>
+              <a href="account.html" class="staff-btn staff-btn-ghost">Go to my account</a>
+              <a href="home.html" class="staff-btn staff-btn-ghost">Main website</a>
+            </div>
+          </div>
+
+          <div class="staff-gate-card" data-gate="setup" hidden>
+            <span class="staff-gate-icon is-amber"><i class="fas fa-database" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">DATABASE SETUP</p>
+            <h2>Staff access is not ready yet</h2>
+            <p>The staff account table is not available through the Neon Data API yet. Apply <code>neon/008_staff_portal.sql</code> in the Neon SQL Editor, refresh the Data API schema cache, then reload this page.</p>
+            <div class="staff-gate-actions">
+              <button type="button" class="staff-btn staff-btn-primary" data-staff-action="reload">Reload page</button>
+              <button type="button" class="staff-btn staff-btn-ghost" data-staff-action="sign-out">Sign out</button>
+            </div>
+          </div>
+
+          <div class="staff-gate-card" data-gate="error" hidden>
+            <span class="staff-gate-icon is-red"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">STAFF WORKSPACE</p>
+            <h2>Staff access could not be checked</h2>
+            <p id="staffErrorText">Please refresh the page and try again.</p>
+            <div class="staff-gate-actions">
+              <button type="button" class="staff-btn staff-btn-primary" data-staff-action="reload">Try again</button>
+              <button type="button" class="staff-btn staff-btn-ghost" data-staff-action="sign-out">Sign out</button>
+            </div>
+          </div>
+
+          <div class="staff-gate-card" data-gate="unconfigured" hidden>
+            <span class="staff-gate-icon is-amber"><i class="fas fa-plug-circle-xmark" aria-hidden="true"></i></span>
+            <p class="staff-gate-eyebrow">STAFF WORKSPACE</p>
+            <h2>Online accounts are not active</h2>
+            <p>Neon Auth and the Data API are not configured for this build yet, so staff cannot sign in.</p>
+            <div class="staff-gate-actions">
+              <a href="home.html" class="staff-btn staff-btn-primary">Back to website</a>
+            </div>
+          </div>
+        </section>
+
+        <div id="staffDashboard" hidden>
+          <div id="staffDashboardBody"></div>
+        </div>
+      </main>
+
+      <footer class="staff-footer">
+        <p>Mistikal Group &middot; Staff Workspace &middot; Live data from the Neon database</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="diagnostics-config.js"></script>
+  <script type="module" src="staff.mjs"></script>
+</body>
+</html>
