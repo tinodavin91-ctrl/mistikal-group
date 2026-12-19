@@ -1,5 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261219c";
-import { versionedUrl } from "./owner-access.mjs?v=20261219c";
+import accountApi from "./customer-account.mjs?v=20261219d";
+import { versionedUrl } from "./owner-access.mjs?v=20261219d";
 
 const $ = (id) => document.getElementById(id);
 

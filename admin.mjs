@@ -1,12 +1,12 @@
-import accountApi from "./customer-account.mjs?v=20261219c";
+import accountApi from "./customer-account.mjs?v=20261219d";
 import {
   STAFF_ROLE_LABELS,
   STAFF_ROLES,
   checkStaffAccess,
   getStaffScope,
   staffCanWrite,
-} from "./staff-access.mjs?v=20261219c";
-import { versionedUrl } from "./owner-access.mjs?v=20261219c";
+} from "./staff-access.mjs?v=20261219d";
+import { versionedUrl } from "./owner-access.mjs?v=20261219d";
 
 async function recordMemberEvent(eventName) {
   try {
@@ -822,9 +822,13 @@ function renderCurrentView() {
   document.querySelectorAll(".admin-nav-item").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.view === state.view);
   });
-  const [eyebrow, title] = VIEW_META[state.view] || VIEW_META.overview;
-  $("adminTopEyebrow").textContent = !state.ownerMode && state.view === "overview" ? "STAFF WORKSPACE" : eyebrow;
-  $("adminTopTitle").textContent = title;
+  const [, title] = VIEW_META[state.view] || VIEW_META.overview;
+  $("adminTopEyebrow").textContent = state.ownerMode
+    ? "MISTIKAL GROUP \u00b7 PRIME ADMIN"
+    : "MISTIKAL GROUP \u00b7 STAFF WORKSPACE";
+  $("adminTopTitle").textContent = state.view === "overview"
+    ? (state.ownerMode ? "Prime Admin Dashboard" : "Staff Dashboard")
+    : title;
   updateSetupBanner();
 
   const renderers = {
@@ -1015,23 +1019,163 @@ function renderStaffOverview() {
     </div>`;
 }
 
+function ownerKpiCard(icon, label, value, sub) {
+  return `
+    <article class="admin-kpi">
+      <span class="admin-kpi-icon" aria-hidden="true"><i class="fas ${icon}"></i></span>
+      <div class="admin-kpi-copy">
+        <span class="admin-kpi-label">${esc(label)}</span>
+        <strong class="admin-kpi-value">${esc(value)}</strong>
+        <span class="admin-kpi-sub">${esc(sub)}</span>
+      </div>
+    </article>`;
+}
+
+function lastSixMonths(now = new Date()) {
+  const months = [];
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const start = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const end = new Date(now.getFullYear(), now.getMonth() - offset + 1, 1);
+    months.push({
+      label: start.toLocaleString("en-US", { month: "short" }),
+      name: start.toLocaleString("en-US", { month: "long", year: "numeric" }),
+      start,
+      end,
+    });
+  }
+  return months;
+}
+
+function renderPerformanceChart(months, orderCounts, bookingCounts) {
+  if (!orderCounts.some(Boolean) && !bookingCounts.some(Boolean)) {
+    return `
+      <div class="admin-empty">
+        <i class="fas fa-chart-line" aria-hidden="true"></i>
+        <strong>No performance data yet</strong>
+        <span>Orders and diagnostics bookings will appear here as they are created.</span>
+      </div>`;
+  }
+
+  const width = 620;
+  const height = 250;
+  const left = 42;
+  const right = 16;
+  const top = 16;
+  const bottom = 34;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+  const maxValue = Math.max(1, ...orderCounts, ...bookingCounts);
+  const yMax = Math.max(4, Math.ceil(maxValue / 4) * 4);
+  const x = (index) => left + (chartWidth * index) / Math.max(1, months.length - 1);
+  const y = (value) => top + chartHeight - (chartHeight * value) / yMax;
+  const ticks = [0, 1, 2, 3, 4].map((index) => Math.round((yMax * index) / 4));
+
+  const grid = ticks.map((value) => `
+    <line class="admin-chart-grid" x1="${left}" y1="${y(value).toFixed(1)}" x2="${width - right}" y2="${y(value).toFixed(1)}"></line>
+    <text class="admin-chart-axis-label" x="${left - 8}" y="${(y(value) + 3.5).toFixed(1)}" text-anchor="end">${value}</text>`).join("");
+
+  const linePath = (values) => values
+    .map((value, index) => `${index === 0 ? "M" : "L"} ${x(index).toFixed(1)} ${y(value).toFixed(1)}`)
+    .join(" ");
+
+  const areaPath = `${linePath(orderCounts)} L ${x(orderCounts.length - 1).toFixed(1)} ${(top + chartHeight).toFixed(1)} L ${x(0).toFixed(1)} ${(top + chartHeight).toFixed(1)} Z`;
+
+  const dots = (values, color) => values.map((value, index) => `
+    <circle cx="${x(index).toFixed(1)}" cy="${y(value).toFixed(1)}" r="4" fill="#ffffff" stroke="${color}" stroke-width="2.5">
+      <title>${esc(months[index].name)}: ${value}</title>
+    </circle>`).join("");
+
+  const labels = months.map((month, index) => `
+    <text class="admin-chart-axis-label" x="${x(index).toFixed(1)}" y="${height - 10}" text-anchor="middle">${esc(month.label)}</text>`).join("");
+
+  return `
+    <div class="admin-chart-wrap">
+      <svg class="admin-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Orders and diagnostics bookings over the last six months">
+        <defs>
+          <linearGradient id="adminOrderArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b2c59" stop-opacity="0.24"></stop>
+            <stop offset="100%" stop-color="#0b2c59" stop-opacity="0.02"></stop>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path d="${areaPath}" fill="url(#adminOrderArea)"></path>
+        <path d="${linePath(bookingCounts)}" fill="none" stroke="#2f7bc4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        ${dots(bookingCounts, "#2f7bc4")}
+        <path d="${linePath(orderCounts)}" fill="none" stroke="#0b2c59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        ${dots(orderCounts, "#0b2c59")}
+        ${labels}
+      </svg>
+    </div>
+    <div class="admin-chart-legend">
+      <span><i style="background:#0b2c59"></i>Orders</span>
+      <span><i style="background:#2f7bc4"></i>Diagnostics bookings</span>
+    </div>`;
+}
+
+function renderSubsidiaries(products, orders, tests, bookings) {
+  const activeProducts = (business) => products.filter((product) => product.is_active && product.business === business).length;
+  const channelOrders = (channel) => orders.filter((order) => order.channel === channel).length;
+  const activeTestCount = tests.filter((test) => test.is_active).length;
+
+  const entities = [
+    { name: "Mistikal Pharmacy", desc: "Pharmaceutical Business", icon: "fa-capsules", href: "pharmacy.html", meta: `${activeProducts("pharmacy")} active products · ${channelOrders("pharmacy")} orders` },
+    { name: "Mistikal Diagnostics", desc: "Laboratory Services", icon: "fa-microscope", href: "diagnostics.html", meta: `${activeTestCount} active tests · ${bookings.length} bookings` },
+    { name: "Mistikal Retail", desc: "Retail & Commerce", icon: "fa-bag-shopping", href: "retail.html", meta: `${activeProducts("retail")} active products · ${channelOrders("retail")} orders` },
+    { name: "Mistikal Wholesale", desc: "Wholesale Supply", icon: "fa-boxes-stacked", href: "wholesale.html", meta: `${activeProducts("wholesale")} active products · ${channelOrders("wholesale")} orders` },
+    { name: "Mistikal Properties", desc: "Real Estate & Development", icon: "fa-building", href: "properties.html", meta: "Group venture" },
+    { name: "Mistikal Enterprises", desc: "Business Ventures", icon: "fa-briefcase", href: "enterprises.html", meta: "Group venture" },
+  ];
+
+  return entities.map((entity) => `
+    <article class="admin-sub-card">
+      <div class="admin-sub-top">
+        <span class="admin-sub-icon" aria-hidden="true"><i class="fas ${entity.icon}"></i></span>
+        <div class="admin-sub-copy">
+          <strong>${esc(entity.name)}</strong>
+          <span>${esc(entity.desc)}</span>
+        </div>
+      </div>
+      <p class="admin-sub-meta">${esc(entity.meta)}</p>
+      <a class="admin-sub-link" href="${entity.href}">View <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </article>`).join("");
+}
+
 function renderOverview() {
   if (!state.ownerMode) return renderStaffOverview();
-  const { customers, orders, products, bookings, tests, content } = state.data;
+  const { customers, orders, products, bookings, tests, staff } = state.data;
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isToday = (value) => {
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && date >= todayStart;
+  };
+  const inMonth = (value, month) => {
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime()) && date >= month.start && date < month.end;
+  };
+
+  const ordersToday = orders.filter((order) => isToday(order.created_at));
+  const bookingsToday = bookings.filter((booking) => isToday(booking.created_at));
   const openOrders = orders.filter((order) => ["pending", "processing", "ready"].includes(order.status)).length;
-  const activeProducts = products.filter((product) => product.is_active).length;
-  const lowStock = products.filter((product) => product.is_active && Number(product.stock) <= 10).length;
-  const upcomingBookings = bookings.filter((booking) => ["pending", "approved", "sample_collected", "processing"].includes(booking.status)).length;
-  const activeTests = tests.filter((test) => test.is_active).length;
-  const orderValue = orders
-    .filter((order) => order.status !== "cancelled")
-    .reduce((total, order) => total + Number(order.total_amount || 0), 0);
+  const pendingBookings = bookings.filter((booking) => ["pending", "approved", "sample_collected", "processing"].includes(booking.status)).length;
+  const paidOrders = orders.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
+  const paidRevenue = paidOrders.reduce((total, order) => total + numeric(order.total_amount), 0);
+  const activeStaff = staff.filter((member) => member.status === "active").length;
+
+  const months = lastSixMonths(now);
+  const monthlyOrders = months.map((month) => orders.filter((order) => inMonth(order.created_at, month)).length);
+  const monthlyBookings = months.map((month) => bookings.filter((booking) => inMonth(booking.created_at, month)).length);
+  const performanceChart = renderPerformanceChart(months, monthlyOrders, monthlyBookings);
+  const subsidiaryCards = renderSubsidiaries(products, orders, tests, bookings);
+
   const recentOrders = [...orders].sort(byDateDesc("created_at")).slice(0, 5);
   const recentBookings = [...bookings].sort(byDateDesc("created_at")).slice(0, 5);
   const recentPatients = [...customers].sort(byDateDesc("account_created_at")).slice(0, 4);
   const recentActivity = (state.data.activityLog || []).slice(0, 5);
-  const metrics = activityMetrics();
-  const firstName = String(state.user?.name || "Owner").trim().split(/\s+/)[0] || "Owner";
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const rawName = String(state.user?.name || (state.user?.email ? state.user.email.split("@")[0] : "") || "Owner").trim();
+  const firstName = rawName.split(/\s+/)[0] || "Owner";
 
   const orderRows = recentOrders.length
     ? recentOrders.map((order) => `
@@ -1080,61 +1224,72 @@ function renderOverview() {
     : `<p class="admin-empty"><i class="fas fa-wave-square"></i>${state.activitySetupNeeded ? "Run neon/007_website_activity.sql to start tracking." : "No website activity recorded yet."}</p>`;
 
   return `
-    <section class="admin-hero">
+    <section class="admin-hero" aria-labelledby="adminWelcomeTitle">
+      <img class="admin-hero-bg" src="assets/hero-office.jpg" alt="" aria-hidden="true">
+      <div class="admin-hero-overlay" aria-hidden="true"></div>
       <div class="admin-hero-copy">
-        <p class="admin-hero-eyebrow">PRIME ADMIN CONTROL</p>
-        <h2>Welcome back, ${esc(firstName)}</h2>
-        <p>Everything in one place: live website activity, patient accounts and saved addresses, pharmacy and retail orders, the product catalogue, diagnostics operations, and website content.</p>
+        <span class="admin-hero-mark" aria-hidden="true"></span>
+        <div>
+          <p class="admin-hero-eyebrow">MISTIKAL GROUP &middot; PRIME ADMIN</p>
+          <h2 id="adminWelcomeTitle">${esc(greeting)}, ${esc(firstName)}!</h2>
+          <p>Here is your Mistikal Group command overview &middot; live from the Neon database.</p>
+        </div>
       </div>
-      <div class="admin-hero-actions">
-        <button type="button" class="admin-btn admin-btn-gold" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
-        <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="product"><i class="fas fa-box" aria-hidden="true"></i>Add product</button>
-        <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="booking"><i class="fas fa-flask" aria-hidden="true"></i>Add booking</button>
+      <div class="admin-hero-side">
+        <span class="admin-hero-badge"><i class="fas fa-circle" aria-hidden="true"></i> Live data</span>
+        <div class="admin-hero-actions">
+          <button type="button" class="admin-btn admin-btn-gold" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
+          <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="product"><i class="fas fa-box" aria-hidden="true"></i>Add product</button>
+          <button type="button" class="admin-btn admin-btn-ghost" data-action="add-entity" data-entity="booking"><i class="fas fa-flask" aria-hidden="true"></i>Add booking</button>
+        </div>
       </div>
     </section>
 
-    <section class="admin-stats" aria-label="Key numbers">
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Live visitors</span><span class="admin-stat-icon is-blue"><i class="fas fa-tower-broadcast"></i></span></div>
-        <strong><span class="admin-live-dot" aria-hidden="true"></span>${metrics.liveVisitors}</strong>
-        <small>${metrics.viewsToday} page view${metrics.viewsToday === 1 ? "" : "s"} today</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Patients</span><span class="admin-stat-icon is-navy"><i class="fas fa-user-injured"></i></span></div>
-        <strong>${customers.length}</strong>
-        <small>Registered customer accounts</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Open orders</span><span class="admin-stat-icon is-blue"><i class="fas fa-bag-shopping"></i></span></div>
-        <strong>${openOrders}</strong>
-        <small>Pending, processing, or ready</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Order value</span><span class="admin-stat-icon is-gold"><i class="fas fa-coins"></i></span></div>
-        <strong style="font-size:22px">${esc(money(orderValue))}</strong>
-        <small>Excluding cancelled orders</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Products</span><span class="admin-stat-icon is-green"><i class="fas fa-boxes-stacked"></i></span></div>
-        <strong>${activeProducts}</strong>
-        <small>${lowStock ? `${lowStock} low on stock` : "Active in the catalogue"}</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Diagnostics</span><span class="admin-stat-icon is-purple"><i class="fas fa-flask-vial"></i></span></div>
-        <strong>${upcomingBookings}</strong>
-        <small>${activeTests} active test${activeTests === 1 ? "" : "s"} in catalogue</small>
-      </article>
-      <article class="admin-stat">
-        <div class="admin-stat-top"><span class="admin-stat-label">Site content</span><span class="admin-stat-icon is-red"><i class="fas fa-pen-to-square"></i></span></div>
-        <strong>${content.length}</strong>
-        <small>Editable website entries</small>
-      </article>
+    <section class="admin-kpis" aria-label="Key owner metrics">
+      ${ownerKpiCard("fa-building-columns", "Total Subsidiaries", "6", "Active business lines")}
+      ${ownerKpiCard("fa-users", "Active Staff", String(activeStaff), "Approved staff accounts")}
+      ${ownerKpiCard("fa-bag-shopping", "Orders Today", String(ordersToday.length), `${openOrders} awaiting action`)}
+      ${ownerKpiCard("fa-flask-vial", "Bookings Today", String(bookingsToday.length), `${pendingBookings} in progress`)}
+      ${ownerKpiCard("fa-wallet", "Paid Revenue", money(paidRevenue), `${paidOrders.length} paid order${paidOrders.length === 1 ? "" : "s"}`)}
     </section>
+
+    <div class="admin-dash-grid">
+      <section class="admin-card admin-span-7" aria-labelledby="adminPerformanceTitle">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-chart-column" aria-hidden="true"></i>
+            <div>
+              <h3 id="adminPerformanceTitle">Group Performance</h3>
+              <p>Orders and diagnostics bookings &middot; last 6 months</p>
+            </div>
+          </div>
+          <span class="admin-head-tag">Last 6 months</span>
+        </header>
+        <div class="admin-card-body">${performanceChart}</div>
+      </section>
+
+      <section class="admin-card admin-span-5" aria-labelledby="adminSubsidiariesTitle">
+        <header class="admin-card-head">
+          <div class="admin-panel-heading">
+            <i class="fas fa-building-columns" aria-hidden="true"></i>
+            <div>
+              <h3 id="adminSubsidiariesTitle">Subsidiaries Overview</h3>
+              <p>Mistikal Group business lines</p>
+            </div>
+          </div>
+          <span class="admin-head-tag">6 business lines</span>
+        </header>
+        <div class="admin-sub-grid">${subsidiaryCards}</div>
+      </section>
+    </div>
 
     <div class="admin-overview-grid">
       <section class="admin-card">
         <div class="admin-card-head">
-          <div><h3>Recent orders</h3><p>Latest pharmacy, retail, and wholesale activity.</p></div>
+          <div class="admin-panel-heading">
+            <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+            <div><h3>Recent orders</h3><p>Latest pharmacy, retail, and wholesale activity.</p></div>
+          </div>
           <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="orders">View all <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </div>
         <div class="admin-table-wrap">
@@ -1145,10 +1300,13 @@ function renderOverview() {
         </div>
       </section>
 
-      <div style="display:grid;gap:18px;align-content:start">
+      <div style="display:grid;gap:16px;align-content:start">
         <section class="admin-card">
           <div class="admin-card-head">
-            <div><h3>Upcoming diagnostics</h3><p>Bookings that still need attention.</p></div>
+            <div class="admin-panel-heading">
+              <i class="fas fa-flask-vial" aria-hidden="true"></i>
+              <div><h3>Upcoming diagnostics</h3><p>Bookings that still need attention.</p></div>
+            </div>
             <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="diagnostics">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
           </div>
           <div class="admin-table-wrap">
@@ -1161,7 +1319,10 @@ function renderOverview() {
 
         <section class="admin-card">
           <div class="admin-card-head">
-            <div><h3>Newest patients</h3><p>Recently created customer accounts.</p></div>
+            <div class="admin-panel-heading">
+              <i class="fas fa-user-injured" aria-hidden="true"></i>
+              <div><h3>Newest patients</h3><p>Recently created customer accounts.</p></div>
+            </div>
             <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="patients">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
           </div>
           <div style="padding:6px 8px">${patientItems}</div>
@@ -1169,7 +1330,10 @@ function renderOverview() {
 
         <section class="admin-card">
           <div class="admin-card-head">
-            <div><h3>Website activity</h3><p>Latest visits, orders, bookings and admin changes.</p></div>
+            <div class="admin-panel-heading">
+              <i class="fas fa-chart-line" aria-hidden="true"></i>
+              <div><h3>Website activity</h3><p>Latest visits, orders, bookings and admin changes.</p></div>
+            </div>
             <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="activity">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
           </div>
           <div style="padding:6px 8px">${activityFeed}</div>
@@ -2797,7 +2961,16 @@ function setSidebarOpen(open) {
   document.body.classList.toggle("admin-drawer-open", open);
 }
 
+function setAdminDate() {
+  const target = $("adminDateText");
+  if (!target) return;
+  target.textContent = new Date()
+    .toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })
+    .replace(/,/g, "");
+}
+
 function bindStaticEvents() {
+  setAdminDate();
   document.querySelectorAll(".admin-nav-item").forEach((button) => {
     button.addEventListener("click", () => setView(button.dataset.view));
   });
@@ -2970,15 +3143,22 @@ async function init() {
     state.user = user;
     state.client = accountApi.getClient();
     const roleLabel = state.ownerMode
-      ? "Owner"
+      ? "Prime Admin"
       : (STAFF_ROLE_LABELS[state.staff?.role] || state.scope?.label || "Staff");
-    $("adminOwnerEmail").textContent = state.ownerMode ? user.email : `${roleLabel} \u00b7 ${user.email}`;
-    document.title = state.ownerMode ? "Prime Admin | Mistikal Group" : "Staff Workspace | Mistikal Group";
-    if (!state.ownerMode) {
-      const chip = $("adminOwnerEmail")?.closest(".admin-owner-chip");
-      if (chip) chip.title = "Signed in staff member";
-      applyModeChrome();
+    const accountName = String(user.name || "").trim()
+      || String(user.email || (state.ownerMode ? "Prime Admin" : "Staff member")).split("@")[0];
+    const displayLabel = state.ownerMode ? accountName : (staffDisplayName() || accountName);
+    $("adminOwnerName").textContent = displayLabel;
+    $("adminOwnerEmail").textContent = state.ownerMode ? "Prime Admin" : roleLabel;
+    if ($("adminOwnerAvatar")) $("adminOwnerAvatar").textContent = initials(displayLabel, user.email || "");
+    const userChip = $("adminUserChip");
+    if (userChip) {
+      userChip.title = state.ownerMode
+        ? `Signed in owner \u00b7 ${user.email || ""}`
+        : `Signed in staff member \u00b7 ${user.email || ""}`;
     }
+    document.title = state.ownerMode ? "Prime Admin | Mistikal Group" : "Staff Workspace | Mistikal Group";
+    if (!state.ownerMode) applyModeChrome();
     $("adminSplash").hidden = true;
     $("adminShell").hidden = false;
 

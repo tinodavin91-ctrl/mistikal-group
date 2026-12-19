@@ -5,17 +5,19 @@
 :root {
   --admin-navy: #071e3d;
   --admin-navy-2: #0b2c59;
-  --admin-navy-3: #123f73;
-  --admin-ink: #0d2545;
-  --admin-muted: #617894;
+  --admin-navy-3: #164178;
+  --admin-ink: #10233c;
+  --admin-muted: #657b95;
   --admin-soft: #f2f6fb;
-  --admin-line: #e1e9f3;
+  --admin-line: #dfe8f2;
   --admin-card: #ffffff;
-  --admin-gold: #e2b25a;
-  --admin-gold-deep: #c58f2c;
-  --admin-gold-soft: #fbf2de;
-  --admin-blue: #2563eb;
-  --admin-blue-soft: #e8f0fe;
+  /* Accent tokens keep their legacy names so JS-driven markup stays intact;
+     the palette now follows the website's default navy / blue / white theme. */
+  --admin-gold: #1f67b4;
+  --admin-gold-deep: #164178;
+  --admin-gold-soft: #e8f1fb;
+  --admin-blue: #1f67b4;
+  --admin-blue-soft: #e8f1fb;
   --admin-green: #0f9d76;
   --admin-green-soft: #e4f7f0;
   --admin-amber: #a87317;
@@ -80,9 +82,9 @@ a {
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 15% 20%, rgba(226, 178, 90, 0.22), transparent 42%),
-    radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.28), transparent 45%),
-    linear-gradient(140deg, #06182f 0%, #0b2c59 55%, #123f73 100%);
+    radial-gradient(circle at 15% 20%, rgba(47, 123, 196, 0.26), transparent 44%),
+    radial-gradient(circle at 85% 80%, rgba(31, 103, 180, 0.32), transparent 45%),
+    linear-gradient(140deg, #06182f 0%, #0b2c59 55%, #164178 100%);
 }
 
 .admin-splash-card {
@@ -105,15 +107,15 @@ a {
   height: 58px;
   margin-bottom: 16px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--admin-gold), var(--admin-gold-deep));
-  color: #3a2704;
+  background: linear-gradient(135deg, #2f7bc4, #164178);
+  color: #ffffff;
   font-size: 24px;
-  box-shadow: 0 12px 26px rgba(226, 178, 90, 0.35);
+  box-shadow: 0 12px 26px rgba(31, 103, 180, 0.35);
 }
 
 .admin-splash-eyebrow {
   margin: 0 0 6px;
-  color: var(--admin-gold);
+  color: #9fc0e5;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.24em;
@@ -137,7 +139,7 @@ a {
   height: 34px;
   margin: 0 auto 18px;
   border: 3px solid rgba(255, 255, 255, 0.2);
-  border-top-color: var(--admin-gold);
+  border-top-color: #7fb4e8;
   border-radius: 50%;
   animation: admin-spin 0.8s linear infinite;
 }
@@ -167,8 +169,8 @@ a {
   padding: 26px 18px 22px;
   color: #dee8f5;
   background:
-    radial-gradient(circle at 20% 0%, rgba(226, 178, 90, 0.16), transparent 34%),
-    linear-gradient(180deg, #061a35 0%, #0a2850 52%, #0d3567 100%);
+    radial-gradient(circle at 20% 0%, rgba(47, 123, 196, 0.2), transparent 36%),
+    linear-gradient(180deg, #061a35 0%, #071e3d 48%, #0a2850 100%);
   box-shadow: 8px 0 30px rgba(7, 30, 61, 0.12);
 }
 
@@ -189,10 +191,10 @@ a {
   height: 42px;
   flex: none;
   border-radius: 13px;
-  background: linear-gradient(135deg, var(--admin-gold), var(--admin-gold-deep));
-  color: #3a2704;
+  background: linear-gradient(135deg, #2f7bc4, #164178);
+  color: #ffffff;
   font-size: 17px;
-  box-shadow: 0 10px 22px rgba(226, 178, 90, 0.28);
+  box-shadow: 0 10px 22px rgba(31, 103, 180, 0.28);
 }
 
 .admin-brand-copy {
@@ -209,7 +211,7 @@ a {
 }
 
 .admin-brand-copy span {
-  color: var(--admin-gold);
+  color: #9fc0e5;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -254,7 +256,7 @@ a {
 }
 
 .admin-nav-item.is-active {
-  background: linear-gradient(90deg, rgba(226, 178, 90, 0.22), rgba(255, 255, 255, 0.07));
+  background: linear-gradient(90deg, rgba(31, 103, 180, 0.62), rgba(22, 65, 120, 0.35));
   color: #ffffff;
 }
 
@@ -266,11 +268,11 @@ a {
   bottom: 9px;
   width: 3px;
   border-radius: 0 4px 4px 0;
-  background: var(--admin-gold);
+  background: #62a8ee;
 }
 
 .admin-nav-item.is-active i {
-  color: var(--admin-gold);
+  color: #ffffff;
   opacity: 1;
 }
 
@@ -353,7 +355,7 @@ a {
 
 .admin-eyebrow {
   margin: 0 0 3px;
-  color: var(--admin-gold-deep);
+  color: #1f67b4;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -379,16 +381,16 @@ a {
   gap: 8px;
   max-width: 290px;
   padding: 8px 13px;
-  border: 1px solid #f0dfbc;
+  border: 1px solid #cfe0f3;
   border-radius: 999px;
   background: var(--admin-gold-soft);
-  color: #6d4a10;
+  color: #164178;
   font-size: 11.5px;
   font-weight: 700;
 }
 
 .admin-owner-chip i {
-  color: var(--admin-gold-deep);
+  color: #1f67b4;
 }
 
 .admin-owner-chip span {
@@ -414,17 +416,17 @@ a {
   gap: 14px;
   padding: 16px 18px;
   margin-bottom: 22px;
-  border: 1px solid #f1d7a8;
+  border: 1px solid #cfe0f3;
   border-radius: 14px;
-  background: #fff8e8;
-  color: #6d4a10;
+  background: #f1f7fd;
+  color: #164178;
   font-size: 13px;
 }
 
 .admin-banner > i {
   margin-top: 2px;
   font-size: 18px;
-  color: var(--admin-gold-deep);
+  color: #1f67b4;
 }
 
 .admin-banner p {
@@ -505,9 +507,9 @@ a {
 }
 
 .admin-btn-gold {
-  background: linear-gradient(135deg, #e9bd6c, #c9902d);
-  color: #322005;
-  box-shadow: 0 8px 18px rgba(201, 144, 45, 0.25);
+  background: linear-gradient(135deg, #2f7bc4, #164178);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(31, 103, 180, 0.25);
 }
 
 .admin-btn-ghost {
@@ -562,8 +564,8 @@ a {
   border-radius: 22px;
   color: #ffffff;
   background:
-    radial-gradient(circle at 88% 12%, rgba(226, 178, 90, 0.35), transparent 34%),
-    linear-gradient(125deg, #071e3d 0%, #0c3363 58%, #154e86 100%);
+    radial-gradient(circle at 88% 12%, rgba(47, 123, 196, 0.4), transparent 36%),
+    linear-gradient(125deg, #071e3d 0%, #0b2c59 58%, #164178 100%);
   box-shadow: 0 20px 50px rgba(7, 30, 61, 0.22);
 }
 
@@ -1062,7 +1064,7 @@ a {
 .admin-badge.is-gold,
 .admin-badge.is-wholesale {
   background: var(--admin-gold-soft);
-  color: #8a5e10;
+  color: #164178;
 }
 
 .admin-badge.is-pharmacy {
@@ -1409,9 +1411,9 @@ a {
   align-items: center;
   gap: 14px;
   padding: 15px 16px;
-  border: 1px solid #e7dfc9;
+  border: 1px solid #cfe0f3;
   border-radius: 14px;
-  background: linear-gradient(135deg, #fdf8ec, #f2f7fd);
+  background: linear-gradient(135deg, #eef5fd, #f5f9ff);
 }
 
 .admin-customer-banner .admin-avatar {
@@ -1485,8 +1487,8 @@ a {
 }
 
 .admin-address-card.is-default {
-  border-color: #ecd6a7;
-  background: #fffaf0;
+  border-color: #bdd5ef;
+  background: #f3f8fe;
 }
 
 .admin-address-head {
