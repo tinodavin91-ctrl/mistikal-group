@@ -33,6 +33,9 @@ const els = {
   addressDigital: $("addressDigital"),
   addressDefault: $("addressDefault"),
   signOutBtn: $("signOutBtn"),
+  historyMessage: $("historyMessage"),
+  orderHistoryList: $("orderHistoryList"),
+  bookingHistoryList: $("bookingHistoryList"),
 };
 
 const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
@@ -195,6 +198,127 @@ function closeAddressForm() {
   setMessage(els.addressFormMessage, "");
 }
 
+function historyItem(title, meta, lines, status) {
+  const item = document.createElement("article");
+  item.className = "account-history-item";
+
+  const header = document.createElement("div");
+  header.className = "account-history-item-head";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  header.append(strong);
+  if (status) {
+    const badge = document.createElement("span");
+    badge.className = "account-badge";
+    badge.textContent = status;
+    header.append(badge);
+  }
+  item.append(header);
+
+  if (meta) {
+    const metaLine = document.createElement("p");
+    metaLine.className = "account-history-meta";
+    metaLine.textContent = meta;
+    item.append(metaLine);
+  }
+  lines.filter(Boolean).forEach((line) => {
+    const p = document.createElement("p");
+    p.className = "account-history-line";
+    p.textContent = line;
+    item.append(p);
+  });
+  return item;
+}
+
+function formatHistoryDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GH", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatMoney(value, currency = "GHS") {
+  const amount = Number(value || 0);
+  return `${currency || "GHS"} ${amount.toFixed(2)}`;
+}
+
+async function loadHistory() {
+  const client = accountApi.getClient();
+  const userId = state.session?.user?.id;
+  if (!client || !userId) return;
+  els.orderHistoryList.replaceChildren();
+  els.bookingHistoryList.replaceChildren();
+
+  const [ordersResult, bookingsResult] = await Promise.all([
+    client
+      .from("business_orders")
+      .select("id, order_code, channel, items_summary, total_amount, currency, status, payment_status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(25),
+    client
+      .from("diagnostics_bookings")
+      .select("id, reference, test_name, branch, appointment_date, appointment_time, collection_type, collection_address, status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(25),
+  ]);
+
+  if (ordersResult.error || bookingsResult.error) {
+    setMessage(els.historyMessage, "Your recent orders and bookings could not be loaded right now.", "error");
+  } else {
+    setMessage(els.historyMessage, "");
+  }
+
+  const orders = Array.isArray(ordersResult.data) ? ordersResult.data : [];
+  if (!orders.length) {
+    const empty = document.createElement("p");
+    empty.className = "account-address-empty";
+    empty.textContent = "No orders yet. Orders placed while signed in will appear here.";
+    els.orderHistoryList.append(empty);
+  } else {
+    orders.forEach((order) => {
+      els.orderHistoryList.append(historyItem(
+        order.order_code || "Order",
+        `${String(order.channel || "").replace(/\b\w/g, (c) => c.toUpperCase())} · ${formatHistoryDate(order.created_at)}`,
+        [
+          order.items_summary || "",
+          `${formatMoney(order.total_amount, order.currency)} · Payment: ${order.payment_status || "unpaid"}`,
+        ],
+        order.status || "pending"
+      ));
+    });
+  }
+
+  const bookings = Array.isArray(bookingsResult.data) ? bookingsResult.data : [];
+  if (!bookings.length) {
+    const empty = document.createElement("p");
+    empty.className = "account-address-empty";
+    empty.textContent = "No diagnostics bookings yet. Bookings made while signed in will appear here.";
+    els.bookingHistoryList.append(empty);
+  } else {
+    bookings.forEach((booking) => {
+      const appointment = [booking.appointment_date, booking.appointment_time].filter(Boolean).join(" ");
+      els.bookingHistoryList.append(historyItem(
+        booking.reference || "Booking",
+        booking.test_name || "Diagnostic test",
+        [
+          `Branch: ${booking.branch || "Not selected"}`,
+          appointment ? `Appointment: ${appointment}` : "",
+          booking.collection_type === "home" ? `Home collection: ${booking.collection_address || ""}` : "",
+        ],
+        booking.status || "pending"
+      ));
+    });
+  }
+}
+
 async function loadAccount() {
   setMessage(els.dashboardMessage, "Loading your account…");
   const { data, error } = await accountApi.getAccount();
@@ -217,7 +341,9 @@ async function enterDashboard(session) {
   renderDashboardHeader();
   renderProfileForm();
   renderAddresses();
-  await loadAccount();
+  els.orderHistoryList.replaceChildren();
+  els.bookingHistoryList.replaceChildren();
+  await Promise.all([loadAccount(), loadHistory()]);
 }
 
 function showGate(message = "") {
@@ -228,6 +354,9 @@ function showGate(message = "") {
   setMessage(els.dashboardMessage, "");
   setMessage(els.profileMessage, "");
   setMessage(els.addressMessage, "");
+  setMessage(els.historyMessage, "");
+  els.orderHistoryList.replaceChildren();
+  els.bookingHistoryList.replaceChildren();
   showView("gate");
   setMessage(els.gateMessage, message, message ? "success" : "");
   els.signOutBtn.disabled = false;

@@ -788,3 +788,71 @@
     font-size: 22px;
   }
 }
+
+/* Orders & bookings history */
+.account-card-intro {
+  margin: 0 0 16px;
+  color: var(--slate-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.account-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.account-history-grid h4 {
+  margin: 0 0 10px;
+  color: var(--navy-primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.account-history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.account-history-item {
+  padding: 13px 14px;
+  border: 1px solid #e2ebf4;
+  border-radius: 10px;
+  background: #f8fbfe;
+}
+
+.account-history-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.account-history-item-head strong {
+  color: var(--navy-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+.account-history-meta {
+  margin: 0 0 6px;
+  color: var(--slate-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.account-history-line {
+  margin: 0 0 3px;
+  color: #33475f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .account-history-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -215,9 +215,25 @@
         </section>
       </div>
 
+      <section class="account-card" aria-labelledby="historyHeading">
+        <h3 id="historyHeading">Your orders &amp; bookings</h3>
+        <p class="account-card-intro">Orders and diagnostics bookings created while you were signed in appear here automatically.</p>
+        <p class="account-message" id="historyMessage" role="status" aria-live="polite" hidden></p>
+        <div class="account-history-grid">
+          <div>
+            <h4>Orders</h4>
+            <div id="orderHistoryList" class="account-history-list"></div>
+          </div>
+          <div>
+            <h4>Diagnostics bookings</h4>
+            <div id="bookingHistoryList" class="account-history-list"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="account-card account-quicklinks" aria-labelledby="quickLinksHeading">
         <h3 id="quickLinksHeading">Bookings, orders &amp; prescriptions</h3>
-        <p>Bookings and orders are still made on each service page, and their status is checked with your booking or order reference code. This first version of your account stores your profile and saved addresses.</p>
+        <p>Orders and bookings made while signed in are listed above and can still be checked with your booking or order reference code.</p>
         <div class="account-quicklink-row">
           <a class="account-btn account-btn-outline" href="diagnostics.html#patient-portal"><i class="fas fa-file-medical" aria-hidden="true"></i> Check booking &amp; results</a>
           <a class="account-btn account-btn-outline" href="retail-pharmacy.html"><i class="fas fa-prescription-bottle-medical" aria-hidden="true"></i> Pharmacy orders</a>

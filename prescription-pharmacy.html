@@ -779,7 +779,7 @@
           return;
         }
 
-        if (window.MistikalOrdersApi && window.MistikalOrdersApi.isConfigured()) {
+        if (window.MistikalOrdersApi && window.MistikalOrdersApi.canSubmitPrescriptions && window.MistikalOrdersApi.canSubmitPrescriptions()) {
           feedback.hidden = false;
           feedback.classList.remove('is-error');
           feedback.textContent = 'Uploading prescription securely...';

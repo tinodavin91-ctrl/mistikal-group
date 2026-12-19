@@ -50,8 +50,8 @@
     <section class="store-hero" aria-labelledby="storeHeroTitle">
       <div class="store-hero-copy">
         <p class="store-eyebrow">MISTIKAL PHARMACY</p>
-        <h1 id="storeHeroTitle">Shop Medicines Online -<br>Retail Pharmacy</h1>
-        <h2>Quality Medicines. Better Health. Always.</h2>
+        <h1 id="storeHeroTitle" data-site-content="pharmacy.store.title">Shop Medicines Online -<br>Retail Pharmacy</h1>
+        <h2 data-site-content="pharmacy.store.subtitle">Quality Medicines. Better Health. Always.</h2>
         <p class="store-hero-description">Your trusted pharmacy for genuine medicines, health products and professional care—now available to shop online conveniently.</p>
         <form class="store-search" id="productSearchForm" role="search">
           <label class="sr-only" for="productSearch">Search medicines and health products</label>
@@ -86,7 +86,7 @@
         </div>
         <button class="store-reset-filter" id="resetCategory" type="button" hidden>Show all products</button>
       </div>
-      <div class="store-categories" aria-label="Product categories">
+      <div class="store-categories" id="storeCategories" aria-label="Product categories">
         <button type="button" class="store-category" data-category="Pain Relief"><i class="fas fa-capsules"></i><span>Pain Relief</span></button>
         <button type="button" class="store-category" data-category="Antibiotics"><i class="fas fa-capsule"></i><span>Antibiotics</span></button>
         <button type="button" class="store-category" data-category="Vitamins"><i class="fas fa-prescription-bottle"></i><span>Vitamins</span></button>
@@ -97,13 +97,13 @@
       <div class="store-section-heading store-products-heading" id="popular-products">
         <div>
           <h2>Popular Products</h2>
-          <p class="store-catalogue-note">Illustrative catalogue and prices—please confirm current availability with our pharmacy team.</p>
+          <p class="store-catalogue-note">Live product catalogue and prices from Mistikal Pharmacy.</p>
         </div>
         <a href="#popular-products" id="viewAllProducts">View All Products <span aria-hidden="true">→</span></a>
       </div>
       <p class="store-results-message" id="productResults" role="status" aria-live="polite"></p>
 
-      <div class="store-products">
+      <div class="store-products" id="storeProductGrid">
         <article class="store-product" data-category="Pain Relief" data-search="paracetamol pain relief tablets">
           <div class="store-product-pack pack-blister" aria-hidden="true"><span></span><i></i></div>
           <div class="store-product-info"><h3>Paracetamol 500mg</h3><p>(20 Tablets)</p><strong>GHS 12.00</strong></div>
@@ -135,7 +135,7 @@
           <button type="button" class="store-add-button" data-cart-add data-id="ors-powder-20-sachets" data-price="10.00" data-product="ORS Powder (20 Sachets)">Add to Cart</button>
         </article>
       </div>
-      <p class="store-prescription-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Prescription-only medicines require a valid prescription. Product images and prices shown are illustrative; confirm details with the pharmacy before purchase.</p>
+      <p class="store-prescription-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Prescription-only medicines require a valid prescription. Product details and prices are managed by our pharmacy team.</p>
     </section>
   </main>
 
@@ -154,7 +154,7 @@
   <template id="retailCartExtra">
     <div data-delivery-summary></div>
     <button id="requestItems" class="store-request-button" data-cart-request type="button" disabled>Place Order Request</button>
-    <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+    <p class="store-cart-disclaimer">Orders are sent to our team and confirmed by phone.</p>
   </template>
 
   <div class="store-cart-overlay retail-order-overlay" id="orderOverlay" hidden>
@@ -204,15 +204,20 @@
         });
       });
 
-      const products = Array.from(document.querySelectorAll('.store-product'));
-      const categoryButtons = Array.from(document.querySelectorAll('.store-category'));
+      const categoryContainer = document.getElementById('storeCategories');
+      const productGrid = document.getElementById('storeProductGrid');
       const searchForm = document.getElementById('productSearchForm');
       const searchInput = document.getElementById('productSearch');
       const resultsMessage = document.getElementById('productResults');
       const resetCategory = document.getElementById('resetCategory');
       let selectedCategory = '';
 
+      function currentCategoryButtons() {
+        return Array.from(document.querySelectorAll('.store-category'));
+      }
+
       function updateProducts() {
+        const products = Array.from(document.querySelectorAll('.store-product'));
         const query = searchInput.value.trim().toLowerCase();
         let visibleCount = 0;
         products.forEach(function (product) {
@@ -221,23 +226,102 @@
           product.hidden = !matchesCategory || !matchesQuery;
           if (!product.hidden) visibleCount += 1;
         });
-        resultsMessage.textContent = query || selectedCategory
-          ? visibleCount + (visibleCount === 1 ? ' product found.' : ' products found.')
-          : '';
+        if (products.length > 0) {
+          resultsMessage.textContent = query || selectedCategory
+            ? visibleCount + (visibleCount === 1 ? ' product found.' : ' products found.')
+            : '';
+        }
         resetCategory.hidden = !selectedCategory;
       }
 
-      categoryButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          const category = button.dataset.category;
-          selectedCategory = selectedCategory === category ? '' : category;
-          categoryButtons.forEach(function (item) {
-            item.classList.toggle('is-selected', item.dataset.category === selectedCategory);
-            item.setAttribute('aria-pressed', String(item.dataset.category === selectedCategory));
+      function bindCategoryButtons() {
+        currentCategoryButtons().forEach(function (button) {
+          button.setAttribute('aria-pressed', 'false');
+          button.addEventListener('click', function () {
+            const category = button.dataset.category;
+            selectedCategory = selectedCategory === category ? '' : category;
+            currentCategoryButtons().forEach(function (item) {
+              item.classList.toggle('is-selected', item.dataset.category === selectedCategory);
+              item.setAttribute('aria-pressed', String(item.dataset.category === selectedCategory));
+            });
+            updateProducts();
           });
-          updateProducts();
         });
-      });
+      }
+
+      function renderCategoryButtons(categories) {
+        categoryContainer.replaceChildren();
+        categories.forEach(function (category) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'store-category';
+          button.dataset.category = category;
+          const icon = document.createElement('i');
+          icon.className = 'fas ' + (category.toLowerCase().includes('vitamin') ? 'fa-prescription-bottle' : category.toLowerCase().includes('antibiotic') ? 'fa-capsule' : category.toLowerCase().includes('baby') ? 'fa-baby' : category.toLowerCase().includes('personal') ? 'fa-pump-soap' : 'fa-capsules');
+          icon.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.textContent = category;
+          button.append(icon, label);
+          categoryContainer.appendChild(button);
+        });
+        bindCategoryButtons();
+      }
+
+      function packClass(category) {
+        const key = String(category || '').toLowerCase();
+        if (key.includes('vitamin')) return 'pack-bottle pack-amber';
+        if (key.includes('antibiotic')) return 'pack-capsules';
+        if (key.includes('personal')) return 'pack-tube';
+        if (key.includes('baby')) return 'pack-sachet';
+        return 'pack-blister';
+      }
+
+      function renderLiveProducts(rows) {
+        productGrid.replaceChildren();
+        rows.forEach(function (product) {
+          const card = document.createElement('article');
+          card.className = 'store-product';
+          card.dataset.category = product.category || 'General';
+          card.dataset.search = (product.name + ' ' + product.category + ' ' + (product.description || '')).toLowerCase();
+
+          const pack = document.createElement('div');
+          pack.className = 'store-product-pack ' + packClass(product.category);
+          pack.setAttribute('aria-hidden', 'true');
+          pack.innerHTML = '<span></span><i></i><b></b>';
+
+          const info = document.createElement('div');
+          info.className = 'store-product-info';
+          const title = document.createElement('h3');
+          title.textContent = product.name;
+          const subtitle = document.createElement('p');
+          subtitle.textContent = product.description || product.category;
+          const price = document.createElement('strong');
+          price.textContent = 'GHS ' + Number(product.price || 0).toFixed(2);
+          info.append(title, subtitle, price);
+
+          const addButton = document.createElement('button');
+          addButton.type = 'button';
+          addButton.className = 'store-add-button';
+          addButton.setAttribute('data-cart-add', '');
+          addButton.dataset.id = product.id;
+          addButton.dataset.price = String(product.price);
+          addButton.dataset.product = product.name;
+          addButton.textContent = 'Add to Cart';
+
+          card.append(pack, info, addButton);
+          productGrid.appendChild(card);
+        });
+
+        renderCategoryButtons(Array.from(new Set(rows.map(function (row) { return row.category; }).filter(Boolean))).sort());
+        selectedCategory = '';
+        updateProducts();
+        if (rows.length === 0) {
+          resultsMessage.textContent = 'No pharmacy products are available yet. Please check back soon.';
+        }
+      }
+
+      bindCategoryButtons();
+      updateProducts();
 
       searchForm.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -246,12 +330,22 @@
       searchInput.addEventListener('input', updateProducts);
       resetCategory.addEventListener('click', function () {
         selectedCategory = '';
-        categoryButtons.forEach(function (button) {
+        currentCategoryButtons().forEach(function (button) {
           button.classList.remove('is-selected');
           button.setAttribute('aria-pressed', 'false');
         });
         updateProducts();
       });
+
+      import('./storefront-api.mjs')
+        .then(function (module) { return module.listProducts('pharmacy'); })
+        .then(function (result) {
+          if (!result || result.error || !Array.isArray(result.data)) return;
+          renderLiveProducts(result.data);
+        })
+        .catch(function () {
+          // Keep the preview catalogue if live data cannot be reached.
+        });
 
       const requestItems = document.getElementById('requestItems');
       const orderOverlay = document.getElementById('orderOverlay');
@@ -306,7 +400,7 @@
 
         try {
           const result = await window.MistikalOrdersApi.createOrder({
-            channel: 'retail_pharmacy',
+            channel: 'pharmacy',
             customer_name: order.delivery.fullName,
             customer_phone: order.delivery.phone,
             delivery_method: 'delivery',
@@ -380,15 +474,16 @@
       document.getElementById('viewAllProducts').addEventListener('click', function () {
         selectedCategory = '';
         searchInput.value = '';
-        categoryButtons.forEach(function (button) {
+        currentCategoryButtons().forEach(function (button) {
           button.classList.remove('is-selected');
           button.setAttribute('aria-pressed', 'false');
         });
         updateProducts();
       });
 
-      categoryButtons.forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+      currentCategoryButtons().forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
     })();
   </script>
+  <script type="module" src="site-content.mjs"></script>
 </body>
 </html>

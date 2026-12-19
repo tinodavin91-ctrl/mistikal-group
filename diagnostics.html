@@ -146,8 +146,8 @@
     <div class="diag-portal-hero-inner">
       <div class="diag-portal-hero-left">
         <span class="diag-hero-kicker">MISTIKAL DIAGNOSTICS</span>
-        <h1>Find. Book. Get Results.</h1>
-        <p class="diag-hero-tagline">Reliable diagnostic services, accessible when you need them.</p>
+        <h1 data-site-content="diagnostics.hero.title">Find. Book. Get Results.</h1>
+        <p class="diag-hero-tagline" data-site-content="diagnostics.hero.subtitle">Reliable diagnostic services, accessible when you need them.</p>
 
         <form class="diag-main-search" id="diagSearchForm">
           <i class="fas fa-search"></i>
@@ -782,7 +782,7 @@
         <p>Enter your booking code to check branch approval and see when your laboratory report is ready. Keep the code private; it is required to access the booking status and report.</p>
 
         <form class="portal-lookup-form" id="portalLookupForm">
-          <input type="text" id="portalRefInput" aria-label="Booking reference" placeholder="Enter your booking code" pattern="MDG-[0-9]{4}-[A-Fa-f0-9]{32}" maxlength="41" title="Enter the full MDG-YYYY- booking code" autocomplete="off" required>
+          <input type="text" id="portalRefInput" aria-label="Booking reference" placeholder="Enter your booking code" pattern="[A-Za-z0-9-]{4,60}" maxlength="60" title="Enter the booking code shown when you booked" autocomplete="off" required>
           <button type="submit" class="btn-book-now">Check Status</button>
         </form>
         <p class="portal-lookup-result" id="portalLookupResult" role="status" aria-live="polite" hidden></p>
@@ -825,10 +825,10 @@
     <div class="popular-container branch-portal-card">
       <details id="branchStaffPortal">
         <summary><i class="fas fa-user-shield"></i> Laboratory branch staff</summary>
-        <p class="branch-portal-intro">Sign in with your assigned branch account. Branch staff can review bookings; lab technicians record QC and submit reports; a different authorised verifier must open and release each report. A passing QC run must precede the report upload. Patient records are visible only to staff assigned to that branch.</p>
+        <p class="branch-portal-intro">Sign in with an authorised Mistikal account to review live diagnostics bookings and update their status. Bookings are stored in Neon and access is enforced by database policies.</p>
         <form id="branchStaffLoginForm" class="branch-login-form">
           <div class="form-group">
-            <label for="branchStaffEmail">Staff email</label>
+            <label for="branchStaffEmail">Account email</label>
             <input type="email" id="branchStaffEmail" autocomplete="username" required>
           </div>
           <div class="form-group">
@@ -948,11 +948,15 @@
       }
 
       // 1. Live Test Search, Quick Chips, Department Tiles & Advanced Filters
-      const testItems = Array.from(document.querySelectorAll('#popularDiagGrid .diag-test-item'));
+      let testItems = Array.from(document.querySelectorAll('#popularDiagGrid .diag-test-item'));
       const countBadge = document.getElementById('testsCountBadge');
       const resetDeptBtn = document.getElementById('resetDeptFilter');
       const searchInput = document.getElementById('testSearchInput');
-      const deptTiles = Array.from(document.querySelectorAll('#deptTilesGrid .dept-tile'));
+      const deptTilesGrid = document.getElementById('deptTilesGrid');
+
+      function currentDeptTiles() {
+        return Array.from(document.querySelectorAll('#deptTilesGrid .dept-tile'));
+      }
 
       const filterDept = document.getElementById('filterDept');
       const filterPrice = document.getElementById('filterPrice');
@@ -1011,15 +1015,15 @@
         });
       });
 
-      deptTiles.forEach(function (tile) {
-        tile.addEventListener('click', function () {
-          const dept = tile.dataset.dept;
-          deptTiles.forEach(function (t) { t.classList.remove('is-selected'); });
-          tile.classList.add('is-selected');
-          filterDept.value = dept;
-          applyAllFilters();
-          document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+      deptTilesGrid.addEventListener('click', function (event) {
+        const tile = event.target.closest('.dept-tile');
+        if (!tile) return;
+        const dept = tile.dataset.dept;
+        currentDeptTiles().forEach(function (t) { t.classList.remove('is-selected'); });
+        tile.classList.add('is-selected');
+        filterDept.value = dept;
+        applyAllFilters();
+        document.getElementById('popular-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       document.getElementById('advancedFilterForm').addEventListener('submit', function (e) {
@@ -1035,7 +1039,7 @@
         filterPrice.value = '';
         filterSample.value = '';
         filterTurnaround.value = '';
-        deptTiles.forEach(function (t) { t.classList.remove('is-selected'); });
+        currentDeptTiles().forEach(function (t) { t.classList.remove('is-selected'); });
         applyAllFilters();
       });
 
@@ -1077,10 +1081,25 @@
         }
       }
 
-      document.querySelectorAll('.btn-book-item').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          openAppointmentModal(btn.dataset.appt, btn);
-        });
+      const diagGrid = document.getElementById('popularDiagGrid');
+      diagGrid.addEventListener('click', function (event) {
+        const bookBtn = event.target.closest('.btn-book-item');
+        if (bookBtn) {
+          openAppointmentModal(bookBtn.dataset.appt, bookBtn);
+          return;
+        }
+        const detailBtn = event.target.closest('.btn-view-details');
+        if (detailBtn) {
+          const card = detailBtn.closest('.diag-test-item');
+          const name = card.dataset.name;
+          const price = 'GHS ' + Number(card.dataset.price).toFixed(2);
+          selectedTestName = name;
+          document.getElementById('homeBookingTest').value = name;
+          modalTitle.textContent = name;
+          modalSelectedTest.textContent = price + ' — ' + detailBtn.dataset.desc;
+          document.getElementById('homeBookingEmailStatus').hidden = true;
+          bookingModal.hidden = false;
+        }
       });
 
       if (closeApptModalBtn) {
@@ -1097,30 +1116,24 @@
         }
       });
 
-      document.querySelectorAll('.btn-view-details').forEach(function (btn) {
+      document.querySelectorAll('.btn-book-trigger').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const card = btn.closest('.diag-test-item');
-          const name = card.dataset.name;
-          const price = 'GHS ' + Number(card.dataset.price).toFixed(2);
-          selectedTestName = name + ' (' + price + ')';
+          selectedTestName = btn.dataset.test;
           document.getElementById('homeBookingTest').value = selectedTestName;
-          modalTitle.textContent = name;
-          modalSelectedTest.textContent = price + ' — ' + btn.dataset.desc;
+          modalTitle.textContent = 'Book Home Collection';
+          modalSelectedTest.textContent = 'Selected Package: ' + selectedTestName + ' (' + btn.dataset.price + ')';
           document.getElementById('homeBookingEmailStatus').hidden = true;
           bookingModal.hidden = false;
         });
       });
 
-      document.querySelectorAll('.btn-book-trigger').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedTestName = btn.dataset.test + ' (' + btn.dataset.price + ')';
-          document.getElementById('homeBookingTest').value = selectedTestName;
-          modalTitle.textContent = 'Book Home Collection';
-          modalSelectedTest.textContent = 'Selected Package: ' + selectedTestName;
-          document.getElementById('homeBookingEmailStatus').hidden = true;
-          bookingModal.hidden = false;
-        });
-      });
+      window.MistikalDiagnosticsUi = {
+        applyAllFilters: applyAllFilters,
+        openAppointmentModal: openAppointmentModal,
+        refreshTestItems: function () {
+          testItems = Array.from(document.querySelectorAll('#popularDiagGrid .diag-test-item'));
+        }
+      };
 
       document.getElementById('closeBookingModal').addEventListener('click', function () {
         bookingModal.hidden = true;
@@ -1336,5 +1349,6 @@
       }
     })();
   </script>
+  <script type="module" src="site-content.mjs"></script>
 </body>
 </html>

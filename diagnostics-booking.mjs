@@ -1,23 +1,41 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import accountApi from "./customer-account.mjs";
+import { isOwnerEmail } from "./owner-access.mjs";
+import {
+  createBooking,
+  escapeHtml,
+  listBranches,
+  listTests,
+  lookupBooking,
+} from "./storefront-api.mjs";
 
-const config = window.MISTIKAL_SUPABASE_CONFIG || {};
 const branchNames = {
   accra: "Accra — Main Laboratory",
   kumasi: "Kumasi — Ashanti Branch",
   tema: "Tema — Harbour Diagnostics",
   takoradi: "Takoradi — Western Branch",
-  tamale: "Tamale — Northern Branch"
+  tamale: "Tamale — Northern Branch",
 };
+
 const appointmentStatuses = {
   pending: "Awaiting branch approval",
   approved: "Approved",
-  rejected: "Not approved",
-  result_pending_review: "Awaiting authorised verification",
-  results_ready: "Results ready"
+  sample_collected: "Sample collected",
+  processing: "Processing",
+  ready: "Results ready",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
-const supabase = config.url && config.anonKey
-  ? createClient(config.url, config.anonKey)
-  : null;
+
+const testImages = [
+  [/blood count|cbc|haemat|hemat/i, "assets/test-cbc-analyzer.png"],
+  [/malaria|parasit/i, "assets/test-malaria-smear.jpg"],
+  [/diabet|glucose|hba1c|endocrin/i, "assets/test-diabetes-meter.jpg"],
+  [/kidney|renal/i, "assets/test-kidney-anatomy.png"],
+  [/urinal|urine/i, "assets/test-urinalysis-strips.jpg"],
+  [/stool/i, "assets/test-stool-microscopy.jpg"],
+  [/pregnan|serolog|immun/i, "assets/test-pregnancy-positive.jpg"],
+  [/blood group|transfus/i, "assets/test-blood-group.jpg"],
+];
 
 const appointmentForm = document.getElementById("appointmentBookingForm");
 const homeBookingForm = document.getElementById("homeBookingForm");
@@ -33,8 +51,12 @@ const portalResult = document.getElementById("portalLookupResult");
 const branchLoginForm = document.getElementById("branchStaffLoginForm");
 const branchWorkspace = document.getElementById("branchStaffWorkspace");
 const branchQueue = document.getElementById("branchStaffQueue");
-const branchName = document.getElementById("branchStaffBranchName");
-let queueRefreshTimer;
+const branchNameHeading = document.getElementById("branchStaffBranchName");
+const branchPortal = document.getElementById("branchStaffPortal");
+const diagGrid = document.getElementById("popularDiagGrid");
+
+let liveTests = [];
+let liveBranches = [];
 
 function showMessage(element, message) {
   if (element) element.textContent = message;
@@ -45,18 +67,6 @@ function setBookingSystemUnavailable() {
   showMessage(bookingMessage, message);
   showMessage(homeBookingMessage, message);
   showMessage(branchMessage, "Branch staff access is not configured yet.");
-}
-
-async function functionErrorMessage(error) {
-  if (error && error.context instanceof Response) {
-    try {
-      const body = await error.context.clone().json();
-      if (typeof body.error === "string") return body.error;
-    } catch {
-      return error.message || "The request failed. Please try again.";
-    }
-  }
-  return error && error.message ? error.message : "The request failed. Please try again.";
 }
 
 function getLocalDate() {
@@ -74,28 +84,218 @@ const today = getLocalDate();
   }
 });
 
-async function createBooking(payload, form, messageElement) {
-  if (!supabase) {
-    setBookingSystemUnavailable();
+// ---------------------------------------------------------------------------
+// Live catalogue: tests + branches from Neon
+// ---------------------------------------------------------------------------
+function testImageFor(test) {
+  const haystack = `${test.department || ""} ${test.name || ""}`;
+  const match = testImages.find(([pattern]) => pattern.test(haystack));
+  return match ? match[1] : "assets/lab-wellness.jpg";
+}
+
+function renderTestCards(tests) {
+  if (!diagGrid) return;
+  diagGrid.replaceChildren();
+
+  if (!tests.length) {
+    diagGrid.innerHTML =
+      '<div class="diag-test-item" style="grid-column:1/-1;text-align:center;padding:28px">' +
+      "<div><h3>No diagnostic tests are available yet</h3>" +
+      '<p style="color:#64748b;margin-top:6px">Please call +233 594 381 777 or check back soon.</p></div></div>';
+    window.MistikalDiagnosticsUi?.refreshTestItems?.();
+    window.MistikalDiagnosticsUi?.applyAllFilters?.();
     return;
   }
 
+  tests.forEach((test) => {
+    const article = document.createElement("article");
+    article.className = "diag-test-item";
+    article.dataset.dept = test.department || "General";
+    article.dataset.price = String(Number(test.price || 0));
+    article.dataset.sample = test.sampleType || "Blood";
+    article.dataset.turnaround = test.turnaround || "Same Day";
+    article.dataset.name = test.name;
+
+    const description = test.description || `${test.department || "Diagnostic"} test at Mistikal Diagnostics.`;
+    const price = Number(test.price || 0).toFixed(2);
+    const image = testImageFor(test);
+
+    article.innerHTML =
+      '<div class="test-item-top">' +
+        `<img src="${escapeHtml(image)}" alt="${escapeHtml(test.name)}" loading="lazy" width="360" height="254">` +
+        "<div>" +
+          `<h3>${escapeHtml(test.name)}</h3>` +
+          `<strong class="test-price">GHS ${escapeHtml(price)}</strong>` +
+          '<div class="test-meta">' +
+            `<span><i class="fas fa-droplet"></i> ${escapeHtml(test.sampleType || "Sample")}</span>` +
+            `<span><i class="far fa-clock"></i> ${escapeHtml(test.turnaround || "Same Day")}</span>` +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="test-item-actions">' +
+        `<button type="button" class="btn-view-details" data-desc="${escapeHtml(description)}">View Details</button>` +
+        `<button type="button" class="btn-book-item" data-appt="${escapeHtml(test.name)}">Request Test</button>` +
+      "</div>";
+
+    diagGrid.appendChild(article);
+  });
+
+  window.MistikalDiagnosticsUi?.refreshTestItems?.();
+  window.MistikalDiagnosticsUi?.applyAllFilters?.();
+}
+
+function renderDepartmentControls(tests) {
+  const departments = Array.from(
+    new Set(tests.map((test) => test.department).filter(Boolean))
+  ).sort();
+
+  const deptSelect = document.getElementById("filterDept");
+  if (deptSelect) {
+    const current = deptSelect.value;
+    deptSelect.innerHTML = '<option value="">Department (All)</option>' +
+      departments.map((dept) => `<option value="${escapeHtml(dept)}">${escapeHtml(dept)}</option>`).join("");
+    deptSelect.value = departments.includes(current) ? current : "";
+  }
+
+  const tiles = document.getElementById("deptTilesGrid");
+  if (tiles && departments.length) {
+    tiles.innerHTML = departments
+      .map((dept) => {
+        const key = dept.toLowerCase();
+        const icon = key.includes("haem") || key.includes("hem") ? "fa-droplet"
+          : key.includes("micro") ? "fa-bacterium"
+          : key.includes("sero") || key.includes("immun") ? "fa-shield-virus"
+          : key.includes("parasit") ? "fa-mosquito"
+          : key.includes("histo") ? "fa-microscope"
+          : key.includes("endocrin") ? "fa-atom"
+          : key.includes("urin") ? "fa-vial"
+          : key.includes("blood bank") ? "fa-hand-holding-droplet"
+          : key.includes("molecul") || key.includes("dna") ? "fa-dna"
+          : "fa-flask-vial";
+        return `<button type="button" class="dept-tile" data-dept="${escapeHtml(dept)}">
+          <span class="tile-icon"><i class="fas ${icon}"></i></span>
+          <span>${escapeHtml(dept)}</span>
+        </button>`;
+      })
+      .join("");
+  }
+
+  const sampleSelect = document.getElementById("filterSample");
+  const samples = Array.from(new Set(tests.map((test) => test.sampleType).filter(Boolean))).sort();
+  if (sampleSelect && samples.length) {
+    const current = sampleSelect.value;
+    sampleSelect.innerHTML = '<option value="">Sample Type (All)</option>' +
+      samples.map((sample) => `<option value="${escapeHtml(sample)}">${escapeHtml(sample)}</option>`).join("");
+    sampleSelect.value = samples.includes(current) ? current : "";
+  }
+
+  const turnaroundSelect = document.getElementById("filterTurnaround");
+  const turnarounds = Array.from(new Set(tests.map((test) => test.turnaround).filter(Boolean))).sort();
+  if (turnaroundSelect && turnarounds.length) {
+    const current = turnaroundSelect.value;
+    turnaroundSelect.innerHTML = '<option value="">Turnaround Time (All)</option>' +
+      turnarounds.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("");
+    turnaroundSelect.value = turnarounds.includes(current) ? current : "";
+  }
+}
+
+function populateTestSelect(tests) {
+  const select = document.getElementById("apptTest");
+  if (!select) return;
+  select.replaceChildren();
+  if (!tests.length) {
+    select.appendChild(new Option("No tests available yet", ""));
+    return;
+  }
+  const groups = new Map();
+  tests.forEach((test) => {
+    const dept = test.department || "General";
+    if (!groups.has(dept)) groups.set(dept, []);
+    groups.get(dept).push(test);
+  });
+  groups.forEach((items, dept) => {
+    const group = document.createElement("optgroup");
+    group.label = dept;
+    items.forEach((test) => {
+      group.appendChild(new Option(`${test.name} — GHS ${Number(test.price || 0).toFixed(2)}`, test.name));
+    });
+    select.appendChild(group);
+  });
+}
+
+function populateBranchSelects(branches) {
+  const options = branches.length
+    ? branches.map((branch) => {
+        const label = [branch.name, branch.city].filter(Boolean).join(" — ");
+        return { value: branch.name, label };
+      })
+    : [{ value: "", label: "No branches accepting bookings yet" }];
+
+  ["apptBranch", "homeBranch"].forEach((id) => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = options
+      .map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`)
+      .join("");
+    if (options.some((option) => option.value === current)) select.value = current;
+  });
+
+  const branchFilter = document.getElementById("filterBranch");
+  if (branchFilter && branches.length) {
+    branchFilter.innerHTML = '<option value="">Branch (All Ghana)</option>' +
+      branches.map((branch) => {
+        const label = [branch.name, branch.city].filter(Boolean).join(" — ");
+        return `<option value="${escapeHtml(branch.name)}">${escapeHtml(label)}</option>`;
+      }).join("");
+  }
+}
+
+async function loadLiveCatalog() {
+  const [testsResult, branchesResult] = await Promise.all([
+    listTests().catch(() => ({ data: null, error: "unreachable" })),
+    listBranches().catch(() => ({ data: null, error: "unreachable" })),
+  ]);
+
+  if (testsResult && !testsResult.error && Array.isArray(testsResult.data)) {
+    liveTests = testsResult.data;
+    renderDepartmentControls(liveTests);
+    populateTestSelect(liveTests);
+    renderTestCards(liveTests);
+  }
+
+  if (branchesResult && !branchesResult.error && Array.isArray(branchesResult.data)) {
+    liveBranches = branchesResult.data;
+    populateBranchSelects(liveBranches);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Booking creation
+// ---------------------------------------------------------------------------
+async function createBookingFromForm(payload, form, messageElement) {
   const submitButton = form.querySelector('button[type="submit"]');
   if (submitButton) submitButton.disabled = true;
-  showMessage(messageElement, "Submitting your booking to the selected branch…");
+  showMessage(messageElement, "Submitting your booking to the selected branch...");
 
   try {
-    const { data, error } = await supabase.functions.invoke("create-booking", { body: payload });
-    if (error) throw new Error(await functionErrorMessage(error));
-    if (!data || typeof data.reference !== "string") {
-      throw new Error("The branch did not confirm the booking. Please try again.");
+    if (!payload.test_name) {
+      throw new Error("Choose a diagnostic test.");
     }
+    if (!payload.branch) {
+      throw new Error("Choose an available diagnostics branch.");
+    }
+    const result = await createBooking(payload);
+    if (result.error) throw new Error(result.error);
+    const data = result.data;
 
     bookingReference.textContent = data.reference;
     bookingSummary.textContent =
-      `${payload.test_name} at ${branchNames[payload.branch_id]} on ${payload.appointment_date} ` +
-      `(${payload.appointment_time})${payload.collection_type === "home" ? ` — home collection: ${payload.collection_address}` : ""}.`;
+      `${data.testName} at ${data.branch} on ${data.appointmentDate} ` +
+      `(${data.appointmentTime})` +
+      (data.collectionType === "home" ? ` — home collection: ${data.collectionAddress}` : "") + ".";
     bookingConfirmation.hidden = false;
+    document.getElementById("confirmBookingStatus").textContent = "Status: Awaiting branch approval.";
     if (form === appointmentForm) appointmentForm.hidden = true;
     if (form === homeBookingForm) {
       document.getElementById("bookingModal").hidden = true;
@@ -103,7 +303,7 @@ async function createBooking(payload, form, messageElement) {
     }
     showMessage(messageElement, "");
   } catch (error) {
-    showMessage(messageElement, error.message);
+    showMessage(messageElement, error.message || "Your booking could not be submitted. Please try again.");
   } finally {
     if (submitButton) submitButton.disabled = false;
   }
@@ -112,34 +312,40 @@ async function createBooking(payload, form, messageElement) {
 appointmentForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const payload = {
-    patient_name: document.getElementById("apptName").value.trim(),
-    patient_phone: document.getElementById("apptPhone").value.trim(),
-    patient_email: document.getElementById("apptEmail").value.trim(),
-    test_name: document.getElementById("apptTest").value,
-    branch_id: document.getElementById("apptBranch").value,
-    appointment_date: document.getElementById("apptDate").value,
-    appointment_time: document.getElementById("apptTime").value,
-    collection_type: "branch"
+    patientName: document.getElementById("apptName").value.trim(),
+    patientPhone: document.getElementById("apptPhone").value.trim(),
+    patientEmail: document.getElementById("apptEmail").value.trim(),
+    testName: document.getElementById("apptTest").value,
+    branch: document.getElementById("apptBranch").value,
+    appointmentDate: document.getElementById("apptDate").value,
+    appointmentTime: document.getElementById("apptTime").value,
+    collectionType: "branch",
+    collectionAddress: "",
+    notes: "",
   };
-  void createBooking(payload, appointmentForm, bookingMessage);
+  void createBookingFromForm(payload, appointmentForm, bookingMessage);
 });
 
 homeBookingForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const payload = {
-    patient_name: document.getElementById("patientName").value.trim(),
-    patient_phone: document.getElementById("patientPhone").value.trim(),
-    patient_email: "",
-    test_name: document.getElementById("homeBookingTest").value.trim(),
-    branch_id: document.getElementById("homeBranch").value,
-    appointment_date: document.getElementById("homeDate").value,
-    appointment_time: document.getElementById("homeTime").value,
-    collection_type: "home",
-    collection_address: document.getElementById("patientCity").value.trim()
+    patientName: document.getElementById("patientName").value.trim(),
+    patientPhone: document.getElementById("patientPhone").value.trim(),
+    patientEmail: "",
+    testName: document.getElementById("homeBookingTest").value.trim(),
+    branch: document.getElementById("homeBranch").value,
+    appointmentDate: document.getElementById("homeDate").value,
+    appointmentTime: document.getElementById("homeTime").value,
+    collectionType: "home",
+    collectionAddress: document.getElementById("patientCity").value.trim(),
+    notes: "",
   };
-  void createBooking(payload, homeBookingForm, homeBookingMessage);
+  void createBookingFromForm(payload, homeBookingForm, homeBookingMessage);
 });
 
+// ---------------------------------------------------------------------------
+// Confirmation controls
+// ---------------------------------------------------------------------------
 document.getElementById("copyBookingRefBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(bookingReference.textContent);
@@ -166,6 +372,9 @@ document.getElementById("resetBookingBtn").addEventListener("click", () => {
   showMessage(document.getElementById("bookingCopyMessage"), "");
 });
 
+// ---------------------------------------------------------------------------
+// Public booking lookup (status by reference)
+// ---------------------------------------------------------------------------
 portalInput.addEventListener("input", () => {
   portalInput.value = portalInput.value.toUpperCase();
   portalInput.setCustomValidity("");
@@ -175,45 +384,42 @@ portalInput.addEventListener("input", () => {
 portalForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const reference = portalInput.value.trim().toUpperCase();
-  if (!/^MDG-\d{4}-[A-F0-9]{32}$/.test(reference)) {
-    portalInput.setCustomValidity("Enter the full booking code shown when you booked.");
+  if (reference.length < 4) {
+    portalInput.setCustomValidity("Enter the booking code shown when you booked.");
     portalInput.reportValidity();
     return;
   }
   portalInput.setCustomValidity("");
   portalResult.hidden = false;
-  portalResult.textContent = "Checking your booking…";
-  if (!supabase) {
-    portalResult.textContent = "Online status lookup is not active yet. Please call +233 594 381 777.";
-    return;
-  }
+  portalResult.textContent = "Checking your booking...";
 
   const submitButton = portalForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   try {
-    const { data, error } = await supabase.functions.invoke("lookup-booking", {
-      body: { reference }
-    });
-    if (error) throw new Error(await functionErrorMessage(error));
-    const status = appointmentStatuses[data.status] || "Status unavailable";
-    portalResult.textContent =
-      `Status: ${status}. Test: ${data.test}. Branch: ${data.branch}. ` +
-      `Appointment: ${data.appointmentDate} (${data.appointmentTime}).`;
-    if (data.resultUrl) {
-      const link = document.createElement("a");
-      link.href = data.resultUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = " Open your PDF result (link expires in 10 minutes).";
-      portalResult.append(" ", link);
+    const result = await lookupBooking(reference);
+    if (result.error) throw new Error(result.error);
+    const data = result.data;
+    if (!data) {
+      portalResult.textContent = "No booking was found for that code. Check the code and try again.";
+      return;
     }
+    const status = appointmentStatuses[data.status] || data.status || "Status unavailable";
+    const appointment = [data.appointmentDate, data.appointmentTime].filter(Boolean).join(" ");
+    portalResult.textContent =
+      `Status: ${status}. Test: ${data.testName}. Branch: ${data.branch}.` +
+      (appointment ? ` Appointment: ${appointment}.` : "") +
+      (data.collectionType === "home" ? ` Home collection: ${data.collectionAddress}.` : "") +
+      " Contact the laboratory if you need help with your report.";
   } catch (error) {
-    portalResult.textContent = error.message;
+    portalResult.textContent = error.message || "Booking status could not be checked right now.";
   } finally {
     submitButton.disabled = false;
   }
 });
 
+// ---------------------------------------------------------------------------
+// Branch booking queue (signed-in owner/staff account, Neon Data API + RLS)
+// ---------------------------------------------------------------------------
 function addText(parent, tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -221,305 +427,103 @@ function addText(parent, tag, text) {
   return element;
 }
 
-async function manageBooking(bookingId, action, resultPath) {
-  const body = { booking_id: bookingId, action };
-  if (resultPath) body.result_path = resultPath;
-  const { data, error } = await supabase.functions.invoke("manage-booking", { body });
-  if (error) throw new Error(await functionErrorMessage(error));
-  return data;
-}
-
-function actionButton(label, action, bookingId) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "map-locate-btn";
-  button.textContent = label;
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    showMessage(branchMessage, "Updating booking…");
-    try {
-      await manageBooking(bookingId, action);
-      showMessage(branchMessage, "Booking updated.");
-      await loadBranchQueue();
-    } catch (error) {
-      showMessage(branchMessage, error.message);
-      button.disabled = false;
-    }
-  });
-  return button;
-}
-
-function resultReviewActions(booking) {
-  const actions = document.createElement("div");
-  actions.className = "branch-booking-actions";
-
-  const openButton = document.createElement("button");
-  openButton.type = "button";
-  openButton.className = "map-locate-btn";
-  openButton.textContent = "Open report for review";
-
-  const verifyButton = actionButton("Verify and release result", "verify_result", booking.id);
-  verifyButton.disabled = true;
-
-  openButton.addEventListener("click", async () => {
-    openButton.disabled = true;
-    showMessage(branchMessage, "Preparing a secure report link…");
-    try {
-      const data = await manageBooking(booking.id, "get_pending_result");
-      if (!data || typeof data.resultUrl !== "string") {
-        throw new Error("The report link was not returned. Please refresh and try again.");
-      }
-
-      const reportLink = document.createElement("a");
-      reportLink.href = data.resultUrl;
-      reportLink.target = "_blank";
-      reportLink.rel = "noopener noreferrer";
-      reportLink.className = "map-locate-btn";
-      reportLink.textContent = "View secure report (expires in 5 minutes)";
-      reportLink.addEventListener("click", () => {
-        verifyButton.disabled = false;
-        showMessage(branchMessage, "Review the report, then confirm verification to release it.");
-      }, { once: true });
-      actions.insertBefore(reportLink, verifyButton);
-      showMessage(branchMessage, "Report access recorded. Open the secure link to review the PDF.");
-    } catch (error) {
-      showMessage(branchMessage, error.message || "The report could not be opened.");
-    } finally {
-      openButton.disabled = false;
-    }
-  });
-
-  actions.append(openButton, verifyButton);
-  return actions;
-}
-
-function scheduleQueueRefresh() {
-  window.clearInterval(queueRefreshTimer);
-  queueRefreshTimer = window.setInterval(() => {
-    if (document.getElementById("branchStaffPortal").open && !branchWorkspace.hidden) {
-      void loadBranchQueue();
-    }
-  }, 30000);
-}
-
-async function submitResult(booking, file, button, action) {
-  if (!file || file.type !== "application/pdf" || file.size > 10 * 1024 * 1024) {
-    showMessage(branchMessage, "Choose a PDF report smaller than 10 MB.");
-    return;
-  }
-
-  button.disabled = true;
-  showMessage(branchMessage, "Uploading the report securely…");
-  const path = `${booking.branch_id}/${booking.id}/report.pdf`;
-  try {
-    const { error: uploadError } = await supabase.storage
-      .from("diagnostic-results")
-      .upload(path, file, { upsert: true, contentType: "application/pdf" });
-    if (uploadError) throw uploadError;
-    await manageBooking(booking.id, action, path);
-    showMessage(branchMessage, "Report submitted for authorised verification. It is not yet available to the patient.");
-    await loadBranchQueue();
-  } catch (error) {
-    showMessage(branchMessage, error.message || "The report could not be submitted for verification.");
-    button.disabled = false;
-  }
-}
-
-function qualityControlForm(booking) {
-  const form = document.createElement("form");
-  form.className = "branch-booking-actions";
-
-  const status = document.createElement("select");
-  status.setAttribute("aria-label", `Quality-control status for ${booking.test_name}`);
-  status.required = true;
-  status.append(
-    new Option("Select QC result", ""),
-    new Option("Passed", "passed"),
-    new Option("Failed", "failed")
-  );
-
-  const instrument = document.createElement("input");
-  instrument.type = "text";
-  instrument.required = true;
-  instrument.maxLength = 120;
-  instrument.placeholder = "Instrument/model";
-  instrument.setAttribute("aria-label", `Instrument or model for ${booking.test_name}`);
-
-  const controlLot = document.createElement("input");
-  controlLot.type = "text";
-  controlLot.required = true;
-  controlLot.maxLength = 120;
-  controlLot.placeholder = "Control lot";
-  controlLot.setAttribute("aria-label", `Control lot for ${booking.test_name}`);
-
-  const save = document.createElement("button");
-  save.type = "submit";
-  save.className = "map-locate-btn";
-  save.textContent = "Record QC";
-  addText(form, "p", "Manual QC record only; analyser readings are not imported or validated here.");
-  form.append(status, instrument, controlLot, save);
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    save.disabled = true;
-    showMessage(branchMessage, "Recording quality-control result…");
-    try {
-      const { error } = await supabase.functions.invoke("manage-booking", {
-        body: {
-          booking_id: booking.id,
-          action: "record_qc",
-          qc_status: status.value,
-          instrument_name: instrument.value.trim(),
-          control_lot: controlLot.value.trim()
-        }
-      });
-      if (error) throw new Error(await functionErrorMessage(error));
-      showMessage(branchMessage, "Quality-control result recorded. A failed or outdated QC blocks result release.");
-      await loadBranchQueue();
-    } catch (error) {
-      showMessage(branchMessage, error.message || "The quality-control result could not be recorded.");
-      save.disabled = false;
-    }
-  });
-
-  return form;
-}
-
-function addQualityControlSummary(card, booking) {
-  const qc = booking.latestQc;
-  if (!qc) {
-    addText(card, "p", "Quality control: no run recorded.");
-    return;
-  }
-  const timestamp = new Date(qc.created_at).toLocaleString();
-  addText(card, "p", `Latest QC: ${qc.status} · ${qc.instrument_name} · control lot ${qc.control_lot} · ${timestamp}`);
-}
-
 async function loadBranchQueue() {
-  if (!supabase) return;
-  showMessage(branchMessage, "Loading branch bookings…");
-  const { data, error } = await supabase.functions.invoke("manage-booking", {
-    body: { action: "load_queue" }
-  });
+  const client = accountApi.getClient();
+  if (!client) {
+    showMessage(branchMessage, "Online accounts are not active yet.");
+    return;
+  }
+  showMessage(branchMessage, "Loading bookings...");
+  const { data, error } = await client
+    .from("diagnostics_bookings")
+    .select("id, reference, patient_name, phone, email, test_name, branch, appointment_date, appointment_time, collection_type, collection_address, status, notes, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
   if (error) {
     branchWorkspace.hidden = true;
-    showMessage(branchMessage, await functionErrorMessage(error));
-    return;
-  }
-  if (!data || !Array.isArray(data.bookings) || !Array.isArray(data.roles)) {
-    branchWorkspace.hidden = true;
-    showMessage(branchMessage, "The branch queue returned an invalid response. Please refresh and try again.");
+    showMessage(branchMessage, error.message || "Bookings could not be loaded for this account.");
     return;
   }
 
-  branchName.textContent = `${data.branch || branchNames[data.branchId] || "Assigned branch"} bookings`;
+  branchNameHeading.textContent = "Live diagnostics bookings";
   branchLoginForm.hidden = true;
   branchWorkspace.hidden = false;
-  const bookings = data.bookings;
-  const roles = data.roles;
-  const { data: sessionData } = await supabase.auth.getSession();
-  const currentUserId = sessionData.session?.user.id;
-  const canApprove = roles.includes("branch_staff") || roles.includes("administrator");
-  const canUpload = roles.includes("lab_technician") || roles.includes("administrator");
-  const canVerify = roles.includes("result_verifier") || roles.includes("administrator");
-
   branchQueue.replaceChildren();
-  if (!bookings.length) {
-    addText(branchQueue, "p", "There are no bookings for this branch yet.");
+
+  if (!data || !data.length) {
+    addText(branchQueue, "p", "There are no bookings yet.");
+    showMessage(branchMessage, "");
+    return;
   }
-  bookings.forEach((booking) => {
+
+  data.forEach((booking) => {
     const card = document.createElement("article");
     card.className = "branch-booking-row";
-    addText(card, "h4", `${booking.test_name} — ${appointmentStatuses[booking.status]}`);
+    addText(card, "h4", `${booking.test_name} — ${appointmentStatuses[booking.status] || booking.status}`);
+    addText(card, "p", `Reference: ${booking.reference}`);
     addText(card, "p", `Patient: ${booking.patient_name}`);
-    addText(card, "p", `Phone: ${booking.patient_phone}${booking.patient_email ? ` · Email: ${booking.patient_email}` : ""}`);
-    addText(card, "p", `Appointment: ${booking.appointment_date} (${booking.appointment_time})`);
+    addText(card, "p", `Phone: ${booking.phone}${booking.email ? ` · Email: ${booking.email}` : ""}`);
+    addText(card, "p", `Branch: ${booking.branch || branchNames[booking.branch] || "Not selected"}`);
+    addText(card, "p", `Appointment: ${booking.appointment_date || "—"}${booking.appointment_time ? ` (${booking.appointment_time})` : ""}`);
     addText(card, "p", booking.collection_type === "home"
       ? `Home collection: ${booking.collection_address}`
       : "Collection at branch");
-    addText(card, "p", `Booking received: ${new Date(booking.created_at).toLocaleString()}`);
-    addQualityControlSummary(card, booking);
+    if (booking.notes) addText(card, "p", `Notes: ${booking.notes}`);
+    addText(card, "p", `Received: ${new Date(booking.created_at).toLocaleString()}`);
 
     const actions = document.createElement("div");
     actions.className = "branch-booking-actions";
-    if (booking.status === "pending" && canApprove) {
-      actions.append(
-        actionButton("Approve", "approve", booking.id),
-        actionButton("Reject", "reject", booking.id)
-      );
-    } else if (booking.status === "approved" && canUpload) {
-      actions.append(qualityControlForm(booking));
-      const fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.accept = "application/pdf,.pdf";
-      fileInput.setAttribute("aria-label", `PDF result for ${booking.patient_name}`);
-      const publishButton = document.createElement("button");
-      publishButton.type = "button";
-      publishButton.className = "map-locate-btn";
-      publishButton.textContent = "Upload for verification";
-      publishButton.disabled = booking.latestQc?.status !== "passed";
-      publishButton.addEventListener("click", () => {
-        void submitResult(booking, fileInput.files[0], publishButton, "submit_result");
-      });
-      actions.append(fileInput, publishButton);
-    } else if (booking.status === "result_pending_review") {
-      if (canUpload) {
-        actions.append(qualityControlForm(booking));
-        const latestQc = booking.latestQc;
-        const reportSubmittedAfterQc = latestQc?.status === "passed"
-          && booking.result_uploaded_at
-          && new Date(booking.result_uploaded_at) >= new Date(latestQc.created_at);
-        if (!reportSubmittedAfterQc) {
-          const fileInput = document.createElement("input");
-          fileInput.type = "file";
-          fileInput.accept = "application/pdf,.pdf";
-          fileInput.setAttribute("aria-label", `Replacement PDF result for ${booking.patient_name}`);
-          const resubmitButton = document.createElement("button");
-          resubmitButton.type = "button";
-          resubmitButton.className = "map-locate-btn";
-          resubmitButton.textContent = "Re-submit report after QC";
-          resubmitButton.disabled = latestQc?.status !== "passed";
-          resubmitButton.addEventListener("click", () => {
-            void submitResult(booking, fileInput.files[0], resubmitButton, "resubmit_result");
-          });
-          actions.append(fileInput, resubmitButton);
-        }
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", `Status for ${booking.reference}`);
+    Object.entries(appointmentStatuses).forEach(([value, label]) => {
+      select.appendChild(new Option(label, value, false, value === booking.status));
+    });
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "map-locate-btn";
+    save.textContent = "Update status";
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      showMessage(branchMessage, "Updating booking status...");
+      const { error: updateError } = await client
+        .from("diagnostics_bookings")
+        .update({ status: select.value })
+        .eq("id", booking.id);
+      if (updateError) {
+        showMessage(branchMessage, updateError.message || "The booking could not be updated.");
+        save.disabled = false;
+        return;
       }
-
-      const latestQc = booking.latestQc;
-      const reportSubmittedAfterQc = latestQc?.status === "passed"
-        && booking.result_uploaded_at
-        && new Date(booking.result_uploaded_at) >= new Date(latestQc.created_at);
-      if (canVerify && currentUserId !== booking.result_uploaded_by && reportSubmittedAfterQc) {
-        actions.append(resultReviewActions(booking));
-      } else if (canVerify && currentUserId !== booking.result_uploaded_by) {
-        addText(actions, "p", "A passing QC run and report submission after that run are required before verification.");
-      } else {
-        addText(actions, "p", "A different authorised verifier must release this result.");
-      }
-    }
+      showMessage(branchMessage, "Booking status updated.");
+      await loadBranchQueue();
+    });
+    actions.append(select, save);
     card.append(actions);
     branchQueue.append(card);
   });
   showMessage(branchMessage, "");
-  scheduleQueueRefresh();
 }
 
 branchLoginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!supabase) {
-    setBookingSystemUnavailable();
-    return;
-  }
   const button = branchLoginForm.querySelector('button[type="submit"]');
   button.disabled = true;
-  showMessage(branchMessage, "Signing in…");
+  showMessage(branchMessage, "Signing in...");
   try {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: document.getElementById("branchStaffEmail").value.trim(),
-      password: document.getElementById("branchStaffPassword").value
-    });
-    if (error) throw error;
+    const result = await accountApi.signIn(
+      document.getElementById("branchStaffEmail").value.trim(),
+      document.getElementById("branchStaffPassword").value
+    );
+    if (result?.error) throw new Error(result.error.message || "Sign-in failed.");
+    const sessionResult = await accountApi.getSession();
+    const user = sessionResult?.data?.session?.user || sessionResult?.data?.user;
+    if (!user) throw new Error("Sign-in failed. Please try again.");
+    if (!isOwnerEmail(user.email)) {
+      await accountApi.signOut();
+      throw new Error("Only an authorised owner account can access the booking queue.");
+    }
+    document.getElementById("branchStaffPassword").value = "";
     await loadBranchQueue();
   } catch (error) {
     showMessage(branchMessage, error.message || "Sign-in failed.");
@@ -529,12 +533,11 @@ branchLoginForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("branchStaffSignOut").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await accountApi.signOut();
   if (error) {
-    showMessage(branchMessage, "Could not sign out. Please try again.");
+    showMessage(branchMessage, error.message || "Could not sign out. Please try again.");
     return;
   }
-  window.clearInterval(queueRefreshTimer);
   branchWorkspace.hidden = true;
   branchLoginForm.hidden = false;
   showMessage(branchMessage, "Signed out.");
@@ -544,24 +547,22 @@ document.getElementById("branchRefreshQueue").addEventListener("click", () => {
   void loadBranchQueue();
 });
 
-document.getElementById("branchStaffPortal").addEventListener("toggle", async (event) => {
-  if (!event.currentTarget.open || !supabase) return;
-  const { data, error } = await supabase.auth.getSession();
-  if (error) {
-    showMessage(branchMessage, "Your staff session could not be checked. Please sign in again.");
-    return;
-  }
-  if (data.session) {
-    await loadBranchQueue();
-  }
-});
-
-if (!supabase) {
-  setBookingSystemUnavailable();
-} else {
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session && document.getElementById("branchStaffPortal").open) {
-      window.setTimeout(() => void loadBranchQueue(), 0);
+if (branchPortal) {
+  branchPortal.addEventListener("toggle", async (event) => {
+    if (!event.currentTarget.open) return;
+    const { data } = await accountApi.getSession();
+    const session = data?.session || null;
+    const user = data?.user || session?.user || null;
+    if (session && user && isOwnerEmail(user.email)) {
+      await loadBranchQueue();
     }
   });
 }
+
+// ---------------------------------------------------------------------------
+// Initialise live data
+// ---------------------------------------------------------------------------
+if (!window.MistikalStorefront?.isConfigured?.()) {
+  setBookingSystemUnavailable();
+}
+void loadLiveCatalog();

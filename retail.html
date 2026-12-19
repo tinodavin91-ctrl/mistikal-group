@@ -50,8 +50,8 @@
     <section class="mistikal-retail-hero" aria-labelledby="retailHeroTitle">
       <div class="mistikal-retail-hero-copy">
         <p class="mistikal-retail-eyebrow">MISTIKAL RETAIL</p>
-        <h1 id="retailHeroTitle">Everyday essentials, thoughtfully curated.</h1>
-        <p class="mistikal-retail-hero-intro">Discover home goods, kitchenware, personal care and practical gifts. Build your basket, add delivery details and send an order request to our team.</p>
+        <h1 id="retailHeroTitle" data-site-content="retail.hero.title">Everyday essentials, thoughtfully curated.</h1>
+        <p class="mistikal-retail-hero-intro" data-site-content="retail.hero.subtitle">Discover home goods, kitchenware, personal care and practical gifts. Build your basket, add delivery details and send an order request to our team.</p>
         <form class="mistikal-retail-search" id="retailSearchForm" role="search">
           <label class="sr-only" for="retailSearch">Search retail products</label>
           <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
@@ -106,7 +106,7 @@
       <p class="mistikal-retail-results" id="retailResults" role="status" aria-live="polite"></p>
       <div class="mistikal-retail-products" id="retailProductGrid"></div>
       <p class="mistikal-retail-empty" id="retailEmptyState" hidden>No products match your search. Try another term or reset the filters.</p>
-      <p class="mistikal-retail-note"><i class="fas fa-circle-info" aria-hidden="true"></i> This is an enquiry basket. Nothing is sent until order requests are switched on.</p>
+      <p class="mistikal-retail-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Orders are sent to our team and confirmed by phone.</p>
     </section>
   </main>
 
@@ -120,7 +120,7 @@
   <template id="retailCartExtra">
     <div data-delivery-summary></div>
     <button id="requestItems" class="store-request-button" data-cart-request type="button" disabled>Place Order Request</button>
-    <p class="store-cart-disclaimer">This is an enquiry basket only. Our team will confirm product availability and prices.</p>
+    <p class="store-cart-disclaimer">Orders are sent to our team and confirmed by phone.</p>
   </template>
 
   <div class="store-cart-overlay retail-order-overlay mistikal-retail-order-overlay" id="retailOrderOverlay" hidden>
@@ -141,11 +141,13 @@
     </section>
   </div>
 
+  <script src="diagnostics-config.js"></script>
+  <script src="pharmacy-orders.js"></script>
   <script src="cart.js"></script>
   <script src="delivery.js"></script>
   <script>
     (function () {
-      const CATEGORIES = [
+      let CATEGORIES = [
         'Home & Living',
         'Kitchen & Dining',
         'Personal Care',
@@ -153,7 +155,7 @@
         'Electronics',
         'Stationery'
       ];
-      const PRODUCTS = [
+      let PRODUCTS = [
         { id: 'ceramic-mug-set', name: 'Ceramic Mug Set', variant: 'Set of 4', category: 'Kitchen & Dining', price: 95, icon: 'fa-mug-saucer', keywords: 'coffee tea cups kitchen dining' },
         { id: 'woven-throw', name: 'Woven Throw Blanket', variant: '150 × 200 cm', category: 'Home & Living', price: 180, icon: 'fa-blanket', keywords: 'blanket sofa living room bedding' },
         { id: 'scented-candle', name: 'Scented Candle', variant: '180g', category: 'Home & Living', price: 75, icon: 'fa-fire-flame-curved', keywords: 'fragrance home ambience candle' },
@@ -308,8 +310,55 @@
         renderProducts();
       }
 
+      function iconForCategory(category) {
+        const key = String(category || '').toLowerCase();
+        if (key.includes('electronic')) return 'fa-plug';
+        if (key.includes('station')) return 'fa-pencil';
+        if (key.includes('fashion')) return 'fa-shirt';
+        if (key.includes('personal')) return 'fa-spa';
+        if (key.includes('kitchen')) return 'fa-utensils';
+        if (key.includes('health')) return 'fa-heart-pulse';
+        if (key.includes('home')) return 'fa-house';
+        return 'fa-box';
+      }
+
+      function applyLiveProducts(rows) {
+        PRODUCTS = rows.map(function (product) {
+          return {
+            id: product.id,
+            name: product.name,
+            variant: product.description || product.category,
+            category: product.category || 'General',
+            price: Number(product.price || 0),
+            icon: iconForCategory(product.category),
+            keywords: (product.name + ' ' + product.category + ' ' + (product.description || '')).toLowerCase()
+          };
+        });
+        CATEGORIES = Array.from(new Set(PRODUCTS.map(function (product) { return product.category; })))
+          .filter(Boolean)
+          .sort();
+        selectedCategory = '';
+        renderCategories();
+        renderProducts();
+      }
+
       renderCategories();
       renderProducts();
+
+      import('./storefront-api.mjs')
+        .then(function (module) {
+          return module.listProducts('retail');
+        })
+        .then(function (result) {
+          if (!result || result.error || !Array.isArray(result.data)) return;
+          applyLiveProducts(result.data);
+          if (result.data.length === 0) {
+            emptyState.textContent = 'No retail products are available yet. Please check back soon.';
+          }
+        })
+        .catch(function () {
+          // Keep the preview catalogue if live data cannot be reached.
+        });
 
       categoryList.addEventListener('click', function (event) {
         const button = event.target.closest('button[data-category]');
@@ -376,12 +425,40 @@
         openOrderSummary();
       });
 
-      document.getElementById('submitRetailOrder').addEventListener('click', function () {
-        if (cart.getItems().length === 0 || !delivery.getDetails()) {
+      document.getElementById('submitRetailOrder').addEventListener('click', async function () {
+        const details = delivery.getDetails();
+        if (cart.getItems().length === 0 || !details) {
           orderStatus.textContent = 'Add items and delivery details before continuing.';
           return;
         }
-        orderStatus.textContent = 'Order requests will be switched on soon. Nothing has been sent yet.';
+        const submitButton = document.getElementById('submitRetailOrder');
+        submitButton.disabled = true;
+        orderStatus.textContent = 'Submitting your order...';
+        try {
+          if (!window.MistikalOrdersApi) {
+            orderStatus.textContent = 'Online ordering is not available right now. Please call +233 594 381 777.';
+            return;
+          }
+          const result = await window.MistikalOrdersApi.createOrder({
+            channel: 'retail',
+            customer_name: details.fullName,
+            customer_phone: details.phone,
+            delivery_address: details.street,
+            delivery_city: details.areaTown,
+            notes: details.note || '',
+            items: cart.getItems()
+          });
+          if (!result.ok) {
+            orderStatus.textContent = result.error || 'Your order could not be submitted. Please try again.';
+            return;
+          }
+          orderStatus.textContent = 'Order submitted. Your reference is ' + result.data.reference + '. Save it to track your order.';
+          cart.clear();
+        } catch (_) {
+          orderStatus.textContent = 'Network error submitting your order. Please try again or call +233 594 381 777.';
+        } finally {
+          submitButton.disabled = false;
+        }
       });
 
       document.getElementById('backToRetailBasket').addEventListener('click', closeOrderSummary);
@@ -405,5 +482,6 @@
       });
     })();
   </script>
+  <script type="module" src="site-content.mjs"></script>
 </body>
 </html>

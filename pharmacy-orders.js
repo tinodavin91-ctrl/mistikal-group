@@ -1,86 +1,133 @@
 (function (global) {
   'use strict';
 
-  function getConfig() {
-    const cfg = global.MISTIKAL_SUPABASE_CONFIG || {};
-    const url = typeof cfg.url === 'string' ? cfg.url.trim().replace(/\/+$/, '') : '';
-    const anonKey = typeof cfg.anonKey === 'string' ? cfg.anonKey.trim() : '';
-    return {
-      configured: Boolean(url && anonKey),
-      url: url,
-      anonKey: anonKey
-    };
+  function neonConfigReady() {
+    const cfg = global.MISTIKAL_NEON_CONFIG || {};
+    return Boolean(
+      typeof cfg.authUrl === 'string' && cfg.authUrl.trim() &&
+      typeof cfg.dataApiUrl === 'string' && cfg.dataApiUrl.trim()
+    );
   }
 
-  async function callFunction(name, bodyOrFormData) {
-    const cfg = getConfig();
-    if (!cfg.configured) {
+  async function getStorefront() {
+    if (!neonConfigReady()) return null;
+    try {
+      const module = await import('./storefront-api.mjs');
+      return module.default || module;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function normalizeChannel(channel) {
+    const value = String(channel || '').trim().toLowerCase();
+    if (value === 'retail_pharmacy' || value === 'retail-pharmacy') return 'retail';
+    if (value === 'pharmacy' || value === 'retail' || value === 'wholesale') return value;
+    return 'retail';
+  }
+
+  async function createOrder(payload, attachmentFile) {
+    if (!neonConfigReady()) {
       return {
         configured: false,
         ok: false,
-        error: 'Online backend is not configured yet. Set url and anonKey in diagnostics-config.js, or call +233 594 381 777.'
+        status: 0,
+        data: null,
+        error: 'Online ordering is not active yet. Please call +233 594 381 777.'
       };
     }
 
-    const headers = {
-      apikey: cfg.anonKey,
-      Authorization: 'Bearer ' + cfg.anonKey
-    };
-
-    const isForm = typeof FormData !== 'undefined' && bodyOrFormData instanceof FormData;
-    if (!isForm) {
-      headers['Content-Type'] = 'application/json';
+    const storefront = await getStorefront();
+    if (!storefront) {
+      return {
+        configured: true,
+        ok: false,
+        status: 0,
+        data: null,
+        error: 'The online store could not be loaded. Check your connection and try again.'
+      };
     }
 
-    const response = await fetch(cfg.url + '/functions/v1/' + name, {
-      method: 'POST',
-      headers: headers,
-      body: isForm ? bodyOrFormData : JSON.stringify(bodyOrFormData)
+    const delivery = payload && payload.delivery && typeof payload.delivery === 'object'
+      ? payload.delivery
+      : {};
+    const notes = [
+      String(payload && payload.notes || '').trim(),
+      attachmentFile && attachmentFile.name
+        ? 'Customer selected an order list file: ' + attachmentFile.name + ' (file not uploaded).'
+        : ''
+    ].filter(Boolean).join('\n');
+
+    const result = await storefront.createOrder({
+      channel: normalizeChannel(payload && payload.channel),
+      customerName: payload && (payload.customer_name || payload.customerName || delivery.fullName || ''),
+      customerPhone: payload && (payload.customer_phone || payload.customerPhone || delivery.phone || ''),
+      customerEmail: payload && (payload.customer_email || payload.customerEmail || ''),
+      organizationName: payload && (payload.organization_name || payload.organizationName || ''),
+      deliveryAddress: payload && (payload.delivery_address || payload.deliveryAddress || delivery.street || ''),
+      deliveryCity: payload && (payload.delivery_city || payload.deliveryCity || delivery.areaTown || ''),
+      notes: notes,
+      items: Array.isArray(payload && payload.items) ? payload.items : []
     });
 
-    let data = {};
-    try {
-      data = await response.json();
-    } catch (_) {
-      data = {};
+    if (result.error) {
+      return {
+        configured: true,
+        ok: false,
+        status: 400,
+        data: null,
+        error: result.error
+      };
     }
 
     return {
       configured: true,
-      ok: response.ok,
-      status: response.status,
-      data: data,
-      error: response.ok ? null : (data.error || 'Request failed. Please try again.')
+      ok: true,
+      status: 200,
+      data: result.data,
+      error: null
+    };
+  }
+
+  async function lookupOrder(reference, contact) {
+    if (!neonConfigReady()) {
+      return { configured: false, ok: false, data: null, error: 'Online order tracking is not active yet.' };
+    }
+    const storefront = await getStorefront();
+    if (!storefront) {
+      return { configured: true, ok: false, data: null, error: 'Order tracking could not be loaded. Please try again.' };
+    }
+    const result = await storefront.lookupOrder(reference, contact);
+    if (result.error) {
+      return { configured: true, ok: false, data: null, error: result.error };
+    }
+    if (!result.data) {
+      return { configured: true, ok: false, data: null, error: 'No order matched that reference and phone/email.' };
+    }
+    return { configured: true, ok: true, data: result.data, error: null };
+  }
+
+  async function submitPrescription() {
+    return {
+      configured: true,
+      ok: false,
+      status: 0,
+      data: null,
+      error: 'Online prescription upload is not active yet. Please use the email request option or call +233 594 381 777.'
     };
   }
 
   global.MistikalOrdersApi = {
     isConfigured: function () {
-      return getConfig().configured;
+      return neonConfigReady();
     },
 
-    createOrder: function (payload, attachmentFile) {
-      if (attachmentFile) {
-        const form = new FormData();
-        form.append('payload', JSON.stringify(payload));
-        form.append('attachment', attachmentFile);
-        return callFunction('create-order', form);
-      }
-      return callFunction('create-order', payload);
+    canSubmitPrescriptions: function () {
+      return false;
     },
 
-    submitPrescription: function (details, file) {
-      const form = new FormData();
-      form.append('patient_name', details.patientName);
-      form.append('patient_phone', details.phone);
-      form.append('notes', details.notes || '');
-      form.append('confirmed', String(Boolean(details.confirmed)));
-      form.append('file', file);
-      return callFunction('submit-prescription', form);
-    },
-
-    lookupOrder: function (reference) {
-      return callFunction('lookup-order', { reference: reference });
-    }
+    createOrder: createOrder,
+    submitPrescription: submitPrescription,
+    lookupOrder: lookupOrder
   };
 })(window);

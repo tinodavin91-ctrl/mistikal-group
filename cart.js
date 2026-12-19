@@ -544,8 +544,18 @@
     items.push(...readCart());
     render();
 
+    function clear() {
+      items.length = 0;
+      undoRecord = null;
+      clearUndoTimeout();
+      status.textContent = '';
+      render();
+      saveCart();
+    }
+
     return {
       addItem: addItem,
+      clear: clear,
       getItems: getItems,
       getCount: getCount,
       getTotal: getTotal,

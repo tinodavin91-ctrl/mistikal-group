@@ -1,17 +1,12 @@
+import portalGate from '../portal-access.mjs';
+
 (function () {
   'use strict';
 
-  const sample = window.MistikalPharmacySample;
-  if (!sample || !Array.isArray(sample.orders) || !Array.isArray(sample.inventory)) {
-    throw new Error('Pharmacy dashboard sample data is missing.');
-  }
-
-  const orders = sample.orders.map((order) => ({
-    ...order,
-    items: order.items.map((item) => ({ ...item })),
-    status_history: { received: order.created_at }
-  }));
-  const inventory = sample.inventory.map((item) => ({ ...item }));
+  let orders = [];
+  let inventory = [];
+  let liveClient = null;
+  let greetingName = 'Owner';
   const statusLabels = {
     pending: 'Pending',
     processing: 'Processing',
@@ -126,14 +121,17 @@
   }
 
   function orderSubtotal(order) {
+    if (order.total_amount !== undefined && order.total_amount !== null) return Number(order.total_amount || 0);
     return order.items.reduce((sum, item) => sum + Number(item.quantity) * Number(item.unit_price), 0);
   }
 
   function orderTax(order) {
+    if (order.total_amount !== undefined && order.total_amount !== null) return 0;
     return Math.round((orderTotal(order) - orderSubtotal(order)) * 100) / 100;
   }
 
   function orderTotal(order) {
+    if (order.total_amount !== undefined && order.total_amount !== null) return Number(order.total_amount || 0);
     return Math.round(orderSubtotal(order) * 115) / 100;
   }
 
@@ -150,7 +148,7 @@
     const now = new Date();
     const hour = now.getHours();
     const greeting = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
-    elements.greeting.textContent = greeting + ', Ama';
+    elements.greeting.textContent = greeting + ', ' + greetingName;
     elements.date.textContent = new Intl.DateTimeFormat('en-GH', {
       weekday: 'short',
       day: '2-digit',
@@ -444,7 +442,19 @@
     return button;
   }
 
-  function setOrderStatus(order, status, message) {
+  async function setOrderStatus(order, status, message) {
+    if (!liveClient || !order.dbId) {
+      showToast('Not connected to the live database.');
+      return;
+    }
+    const { error } = await liveClient
+      .from('business_orders')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', order.dbId);
+    if (error) {
+      showToast(error.message || 'The order could not be updated.');
+      return;
+    }
     recordStatus(order, status);
     updateCounts();
     renderDashboard();
@@ -453,18 +463,18 @@
     renderSales();
     renderPatientRecords();
     renderAnalytics();
-    showToast(message);
+    showToast(message || 'Order status updated.');
   }
 
   function renderCancelConfirmation(order, host) {
     const box = make('div', 'inline-confirm');
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Confirm sample order cancellation');
-    box.append(make('p', '', 'Cancel this sample order? This only changes the preview and does not contact the customer.'));
+    box.setAttribute('aria-label', 'Confirm order cancellation');
+    box.append(make('p', '', 'Cancel this order? The customer will see it as cancelled when they check the reference.'));
     const actions = make('div', 'inline-confirm-actions');
     actions.append(
       actionButton('Keep order', '', () => renderOrderDetail()),
-      actionButton('Confirm cancellation', 'pharmacy-button-danger', () => setOrderStatus(order, 'cancelled', 'Sample order cancelled. Nothing was sent.'))
+      actionButton('Confirm cancellation', 'pharmacy-button-danger', () => setOrderStatus(order, 'cancelled', 'Order cancelled.'))
     );
     box.append(actions);
     host.append(box);
@@ -473,7 +483,7 @@
 
   function renderNoteForm(order, host) {
     const form = make('form', 'inline-form');
-    const label = make('label', '', 'Add a note to this sample order');
+    const label = make('label', '', 'Add a note to this order');
     const textarea = make('textarea');
     textarea.name = 'orderNote';
     textarea.maxLength = 500;
@@ -489,7 +499,7 @@
     const cancel = actionButton('Cancel', '', () => renderOrderDetail());
     actions.append(save, cancel);
     form.append(label, error, actions);
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const note = textarea.value.trim();
       if (!note) {
@@ -498,9 +508,25 @@
         textarea.focus();
         return;
       }
-      order.note = note;
+      if (!liveClient || !order.dbId) {
+        error.textContent = 'Not connected to the live database.';
+        error.hidden = false;
+        return;
+      }
+      const combined = [order.notes, 'Note: ' + note].filter(Boolean).join('\n').slice(0, 1000);
+      const { error: updateError } = await liveClient
+        .from('business_orders')
+        .update({ notes: combined, updated_at: new Date().toISOString() })
+        .eq('id', order.dbId);
+      if (updateError) {
+        error.textContent = updateError.message || 'The note could not be saved.';
+        error.hidden = false;
+        return;
+      }
+      order.notes = combined;
+      order.note = combined;
       renderOrderDetail();
-      showToast('Sample note added. It resets on refresh.');
+      showToast('Order note saved.');
     });
     host.append(form);
     textarea.focus();
@@ -515,7 +541,7 @@
       const iconElement = make('i', 'fa-regular fa-clipboard');
       iconElement.setAttribute('aria-hidden', 'true');
       icon.append(iconElement);
-      empty.append(icon, make('h3', '', 'Select an order'), make('p', '', 'Choose an order from the list to view its details and sample actions.'));
+      empty.append(icon, make('h3', '', 'Select an order'), make('p', '', 'Choose an order from the list to view its details and live actions.'));
       elements.orderDetail.append(empty);
       return;
     }
@@ -556,13 +582,13 @@
     const interactive = make('div');
 
     if (order.status === 'pending') {
-      actions.append(actionButton('Confirm order', 'pharmacy-button-primary', () => setOrderStatus(order, 'processing', 'Sample order moved to processing.')));
+      actions.append(actionButton('Confirm order', 'pharmacy-button-primary', () => setOrderStatus(order, 'processing', 'Order moved to processing.')));
     } else if (order.status === 'processing') {
-      actions.append(actionButton('Prepare for dispatch', 'pharmacy-button-primary', () => setOrderStatus(order, 'ready', 'Sample order marked ready for collection.')));
+      actions.append(actionButton('Prepare for dispatch', 'pharmacy-button-primary', () => setOrderStatus(order, 'ready', 'Order marked ready for collection.')));
     } else if (order.status === 'ready') {
-      actions.append(actionButton('Mark as dispatched', 'pharmacy-button-primary', () => setOrderStatus(order, 'dispatched', 'Sample order marked as dispatched.')));
+      actions.append(actionButton('Mark as dispatched', 'pharmacy-button-primary', () => setOrderStatus(order, 'dispatched', 'Order marked as dispatched.')));
     } else if (order.status === 'dispatched') {
-      actions.append(actionButton('Mark complete', 'pharmacy-button-primary', () => setOrderStatus(order, 'completed', 'Sample order marked complete.')));
+      actions.append(actionButton('Mark complete', 'pharmacy-button-primary', () => setOrderStatus(order, 'completed', 'Order marked complete.')));
     }
     if (!['completed', 'cancelled', 'dispatched'].includes(order.status)) {
       actions.append(actionButton('Cancel order', 'pharmacy-button-danger', () => renderCancelConfirmation(order, interactive)));
@@ -632,7 +658,7 @@
     elements.inventoryAlerts.replaceChildren();
     const lowStock = inventory.filter((item) => item.stock <= item.low_stock_at);
     if (lowStock.length === 0) {
-      const clear = make('p', 'inventory-alert', 'All sample stock levels are above their low-stock thresholds.');
+      const clear = make('p', 'inventory-alert', 'All stock levels are above their low-stock threshold.');
       elements.inventoryAlerts.append(clear);
     } else {
       lowStock.forEach((item) => {
@@ -673,17 +699,40 @@
     input.step = step;
     input.value = String(item[property]);
     input.setAttribute('aria-label', label);
-    input.addEventListener('change', () => {
+    input.addEventListener('change', async () => {
       const value = Number(input.value);
       if (!Number.isFinite(value) || value < 0) {
         input.value = String(item[property]);
         showToast('Use a zero or higher number.');
         return;
       }
-      item[property] = property === 'stock' ? Math.floor(value) : Math.round(value * 100) / 100;
+      const next = property === 'stock' ? Math.floor(value) : Math.round(value * 100) / 100;
+      const column = property === 'stock' ? 'stock' : 'price';
+      if (!liveClient || !item.dbId) {
+        input.value = String(item[property]);
+        showToast('Not connected to the live database.');
+        return;
+      }
+      input.disabled = true;
+      const { error } = await liveClient
+        .from('business_products')
+        .update({ [column]: next, updated_at: new Date().toISOString() })
+        .eq('id', item.dbId);
+      input.disabled = false;
+      if (error) {
+        input.value = String(item[property]);
+        showToast(error.message || 'The product could not be updated.');
+        return;
+      }
+      if (property === 'stock') {
+        item.stock = next;
+      } else {
+        item.retail_price = next;
+        item.wholesale_price = next;
+      }
       renderInventory();
       renderDashboard();
-      showToast('Sample inventory updated. It resets on refresh.');
+      showToast('Product updated in Neon.');
     });
     cell.append(input);
     return cell;
@@ -701,7 +750,7 @@
   function renderSalesRows(sales, container) {
     container.replaceChildren();
     if (!sales.length) {
-      container.append(make('p', 'pharmacy-list-empty', 'No completed sample orders yet.'));
+      container.append(make('p', 'pharmacy-list-empty', 'No completed orders yet.'));
       return;
     }
     sales.forEach((order) => {
@@ -754,7 +803,7 @@
     matching.forEach((patient) => {
       const row = make('tr', patient.key === selectedPatientKey ? 'is-selected' : '');
       const nameCell = make('td');
-      const select = make('button', 'patient-name-button', 'Sample patient: ' + patient.name);
+      const select = make('button', 'patient-name-button', 'Patient: ' + patient.name);
       select.type = 'button';
       select.setAttribute('aria-pressed', String(patient.key === selectedPatientKey));
       select.addEventListener('click', () => {
@@ -780,8 +829,8 @@
       const empty = make('div', 'pharmacy-detail-empty');
       empty.append(
         make('span', '', '—'),
-        make('h3', '', 'No sample patient selected'),
-        make('p', '', 'Search for another sample patient or clear the search.')
+        make('h3', '', 'No patient selected'),
+        make('p', '', 'Search for another patient or clear the search.')
       );
       elements.patientDetail.append(empty);
       return;
@@ -789,15 +838,15 @@
 
     const heading = make('div', 'patient-detail-heading');
     heading.append(
-      make('h3', '', 'Sample patient: ' + patient.name),
-      make('p', '', patient.phone + ' · ' + patient.orders.length + ' sample order(s)')
+      make('h3', '', 'Patient: ' + patient.name),
+      make('p', '', patient.phone + ' · ' + patient.orders.length + ' order(s)')
     );
     const lastOrder = make('p', 'patient-last-order');
     lastOrder.append(
       make('strong', '', 'Last order: '),
       document.createTextNode(patient.lastOrder.id + ' · ' + formatDateTime(patient.lastOrder.created_at))
     );
-    const historyHeading = make('h4', '', 'Sample orders');
+    const historyHeading = make('h4', '', 'Orders');
     const history = make('div', 'patient-order-history');
     patient.orders.forEach((order) => {
       const card = make('article', 'patient-order-card');
@@ -867,7 +916,7 @@
     });
     const days = Array.from(grouped.values()).sort((a, b) => a.date - b.date);
     if (!days.length) {
-      elements.salesByDayChart.append(make('p', 'pharmacy-list-empty', 'No completed sample sales in this date range.'));
+      elements.salesByDayChart.append(make('p', 'pharmacy-list-empty', 'No completed sales in this date range.'));
       return;
     }
     const max = Math.max(...days.map((day) => day.total), 0);
@@ -917,7 +966,7 @@
     });
     const topProducts = Array.from(products.values()).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
     if (!topProducts.length) {
-      elements.topProductsChart.append(make('li', 'pharmacy-list-empty', 'No completed sample products in this date range.'));
+      elements.topProductsChart.append(make('li', 'pharmacy-list-empty', 'No completed products in this date range.'));
       return;
     }
     const max = Math.max(...topProducts.map((product) => product.quantity), 0);
@@ -985,7 +1034,7 @@
     elements.receipt.replaceChildren();
     elements.receipt.setAttribute('aria-hidden', 'false');
     const title = make('div', 'print-receipt-title');
-    title.append(make('h1', '', 'MISTIKAL Pharmacy'), make('p', '', 'Kumasi Branch · Sample receipt'));
+    title.append(make('h1', '', 'MISTIKAL Pharmacy'), make('p', '', (order.branch || 'Online store') + ' · Order receipt'));
     const meta = make('div', 'print-receipt-meta');
     [
       ['Order', order.id],
@@ -1009,7 +1058,7 @@
       row.append(make('span', '', label), make('strong', '', amount));
       totals.append(row);
     });
-    elements.receipt.append(title, meta, make('h2', '', 'Items'), table, totals, make('p', '', 'Preview with sample data. This receipt is not a proof of payment.'));
+    elements.receipt.append(title, meta, make('h2', '', 'Items'), table, totals, make('p', '', 'Order receipt generated from the live order record. This is not a proof of payment.'));
     elements.receipt.focus?.();
     window.print();
   }
@@ -1094,7 +1143,7 @@
       });
     });
   });
-  elements.settingsForm.addEventListener('submit', (event) => {
+  elements.settingsForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const invalidField = validateSettings();
     if (invalidField) {
@@ -1105,16 +1154,17 @@
       invalidField.focus();
       return;
     }
-    elements.settingsFeedback.textContent = 'Preview only: nothing is saved.';
+    elements.settingsFeedback.textContent = 'Saving settings to Neon...';
+    const saved = await saveSiteContent('pharmacy.portal.settings', 'business', 'Pharmacy portal settings', JSON.stringify(collectSettings()));
+    elements.settingsFeedback.textContent = saved ? 'Settings saved to Neon.' : 'Settings could not be saved. Please check your connection and try again.';
   });
 
-  elements.onlineToggle.addEventListener('click', () => {
+  elements.onlineToggle.addEventListener('click', async () => {
     isOnline = !isOnline;
-    elements.onlineToggle.classList.toggle('is-online', isOnline);
-    elements.onlineToggle.classList.toggle('is-offline', !isOnline);
-    elements.onlineToggle.setAttribute('aria-pressed', String(isOnline));
-    elements.onlineLabel.textContent = isOnline ? 'Online' : 'Offline';
-    showToast('Preview availability is now ' + (isOnline ? 'online' : 'offline') + '.');
+    applyOnlineState();
+    showToast('Storefront availability is now ' + (isOnline ? 'online' : 'offline') + '.');
+    const saved = await saveSiteContent('pharmacy.portal.online', 'business', 'Pharmacy storefront availability', isOnline ? 'online' : 'offline');
+    if (!saved) showToast('Availability could not be saved to Neon.');
   });
 
   document.getElementById('notificationsButton').addEventListener('click', () => {
@@ -1122,12 +1172,12 @@
     if (firstPendingPrescription) {
       openOrder(firstPendingPrescription);
     } else {
-      showToast(pendingCount() ? pendingCount() + ' sample order(s) are pending.' : 'There are no pending sample items.');
+      showToast(pendingCount() ? pendingCount() + ' order(s) are pending.' : 'There are no pending items.');
     }
   });
 
   document.getElementById('supportButton').addEventListener('click', () => {
-    showToast('Help & Support is marked Soon in this sample preview.');
+    showToast('Need help? Call +233 594 381 777 or use the Contact page.');
   });
 
   document.querySelectorAll('[data-quick-action]').forEach((button) => {
@@ -1154,5 +1204,156 @@
   updateOperatingStatus();
   window.setInterval(updateClock, 1000);
   window.setInterval(updateOperatingStatus, 60000);
-  renderAll();
+
+  function applyOnlineState() {
+    elements.onlineToggle.classList.toggle('is-online', isOnline);
+    elements.onlineToggle.classList.toggle('is-offline', !isOnline);
+    elements.onlineToggle.setAttribute('aria-pressed', String(isOnline));
+    elements.onlineLabel.textContent = isOnline ? 'Online' : 'Offline';
+  }
+
+  function collectSettings() {
+    return {
+      name: elements.settingsPharmacyName.value.trim(),
+      openingDays: Array.from(document.querySelectorAll('input[name="openingDays"]:checked')).map((input) => Number(input.value)),
+      openingTime: elements.settingsOpeningTime.value,
+      closingTime: elements.settingsClosingTime.value,
+      deliveryAreas: elements.settingsDeliveryAreas.value.trim()
+    };
+  }
+
+  async function saveSiteContent(key, page, label, value) {
+    if (!liveClient) return false;
+    const { error } = await liveClient
+      .from('site_content')
+      .upsert({ key, page, label, value: String(value).slice(0, 4000), updated_at: new Date().toISOString() });
+    return !error;
+  }
+
+  async function loadPortalSettings() {
+    try {
+      const [settingsResult, onlineResult] = await Promise.all([
+        liveClient.from('site_content').select('key,value').eq('key', 'pharmacy.portal.settings').maybeSingle(),
+        liveClient.from('site_content').select('key,value').eq('key', 'pharmacy.portal.online').maybeSingle()
+      ]);
+      if (settingsResult && !settingsResult.error && settingsResult.data && settingsResult.data.value) {
+        const saved = JSON.parse(settingsResult.data.value);
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.name === 'string' && saved.name) elements.settingsPharmacyName.value = saved.name;
+          if (Array.isArray(saved.openingDays)) {
+            document.querySelectorAll('input[name="openingDays"]').forEach((input) => {
+              input.checked = saved.openingDays.includes(Number(input.value));
+            });
+          }
+          if (typeof saved.openingTime === 'string' && saved.openingTime) elements.settingsOpeningTime.value = saved.openingTime;
+          if (typeof saved.closingTime === 'string' && saved.closingTime) elements.settingsClosingTime.value = saved.closingTime;
+          if (typeof saved.deliveryAreas === 'string' && saved.deliveryAreas) elements.settingsDeliveryAreas.value = saved.deliveryAreas;
+        }
+      }
+      if (onlineResult && !onlineResult.error && onlineResult.data && onlineResult.data.value) {
+        isOnline = onlineResult.data.value !== 'offline';
+      }
+      applyOnlineState();
+      updateOperatingStatus();
+    } catch (_) {
+      // Keep defaults when saved settings are missing or invalid.
+    }
+  }
+
+  function mapItems(summary, total) {
+    const parts = String(summary || '').split(/,\s*/).map((part) => part.trim()).filter(Boolean);
+    if (!parts.length) {
+      return [{ id: 'order-items', name: 'Order items', quantity: 1, unit_price: Number(total || 0) }];
+    }
+    const parsed = parts.map((part, index) => {
+      const match = part.match(/^\s*(\d+)\s*x\s*(.+)$/i);
+      return {
+        id: 'item-' + index,
+        name: match ? match[2].trim() : part,
+        quantity: match ? Number(match[1]) : 1,
+        unit_price: 0
+      };
+    });
+    const totalQuantity = parsed.reduce((sum, item) => sum + Number(item.quantity || 0), 0) || 1;
+    const unitPrice = Math.round((Number(total || 0) / totalQuantity) * 100) / 100;
+    parsed.forEach((item) => { item.unit_price = unitPrice; });
+    return parsed;
+  }
+
+  function mapOrder(row) {
+    const total = Number(row.total_amount || 0);
+    return {
+      id: row.order_code || String(row.id || '').slice(0, 8).toUpperCase(),
+      dbId: row.id,
+      type: row.channel === 'wholesale' ? 'wholesale' : 'retail',
+      channel: row.channel || 'pharmacy',
+      status: row.status || 'pending',
+      patient_name: row.customer_name || 'Customer',
+      phone: row.customer_phone || '',
+      email: row.customer_email || '',
+      total_amount: total,
+      created_at: row.created_at,
+      payment: (row.payment_status || 'unpaid') + ' \u00B7 ' + (row.channel || 'pharmacy'),
+      branch: row.branch || 'Online store',
+      notes: row.notes || '',
+      note: row.notes || '',
+      items: mapItems(row.items_summary, total),
+      status_history: { received: row.created_at }
+    };
+  }
+
+  function mapInventory(row) {
+    return {
+      id: row.id,
+      dbId: row.id,
+      business: row.business,
+      name: row.name,
+      sku: row.category || 'General',
+      retail_price: Number(row.price || 0),
+      wholesale_price: Number(row.price || 0),
+      moq: 1,
+      stock: Number(row.stock || 0),
+      low_stock_at: 10
+    };
+  }
+
+  async function loadLiveData() {
+    if (!liveClient) return;
+    const [ordersResult, productsResult] = await Promise.all([
+      liveClient
+        .from('business_orders')
+        .select('id, order_code, channel, customer_name, customer_phone, customer_email, items_summary, total_amount, currency, status, payment_status, branch, notes, created_at, updated_at')
+        .order('created_at', { ascending: false })
+        .limit(400),
+      liveClient
+        .from('business_products')
+        .select('id, business, name, category, description, price, stock, is_active, created_at, updated_at')
+        .order('name', { ascending: true })
+    ]);
+    if (ordersResult.error) throw new Error(ordersResult.error.message || 'Orders could not be loaded.');
+    if (productsResult.error) throw new Error(productsResult.error.message || 'Inventory could not be loaded.');
+    orders = (ordersResult.data || [])
+      .filter((row) => row.channel === 'pharmacy' || row.channel === 'wholesale')
+      .map(mapOrder);
+    inventory = (productsResult.data || [])
+      .filter((row) => row.business === 'pharmacy' || row.business === 'wholesale')
+      .map(mapInventory);
+    if (!orders.some((order) => order.id === selectedOrderId)) selectedOrderId = null;
+    renderAll();
+  }
+
+  portalGate.whenReady().then(async ({ client, user }) => {
+    liveClient = client;
+    const source = (user && (user.name || user.email)) ? String(user.name || user.email) : 'Owner';
+    const first = source.split(/[\s@._-]+/).filter(Boolean)[0] || 'Owner';
+    greetingName = first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+    updateClock();
+    try {
+      await loadPortalSettings();
+      await loadLiveData();
+    } catch (error) {
+      showToast(error.message || 'Live data could not be loaded.');
+      renderAll();
+    }
+  }).catch(() => {});
 })();

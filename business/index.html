@@ -1,4 +1,3 @@
-<!-- TEMPORARY: remove or rework when accounts exist -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +15,7 @@
   <link rel="stylesheet" href="business-home.css">
   <script src="../dev-switch.js" defer data-dev-switch></script>
   <script src="../back-button.js" defer data-business-back></script>
+  <script src="../diagnostics-config.js"></script>
 </head>
 <body>
   <div class="business-home">
@@ -39,8 +39,8 @@
       <section class="business-intro" aria-labelledby="businessHomeTitle">
         <p class="business-eyebrow">MISTIKAL GROUP</p>
         <h1 id="businessHomeTitle">Choose your business portal</h1>
-        <p class="business-preview-notice">
-          Preview: business accounts are not available yet. Later, each business will only see the portals it chose when it signed up, and this page will change.
+        <p class="business-preview-notice" id="businessAccessNotice">
+          Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to the live Neon database. Sign in with an authorised owner account when a dashboard opens; customer accounts use the customer site.
         </p>
       </section>
 
@@ -91,6 +91,26 @@
       </section>
     </main>
   </div>
+  <script type="module">
+    import accountApi from "../customer-account.mjs";
+    import { isOwnerEmail } from "../owner-access.mjs";
+
+    (async () => {
+      const notice = document.getElementById("businessAccessNotice");
+      if (!notice) return;
+      try {
+        const { data } = await accountApi.getSession();
+        const session = data && data.session ? data.session : null;
+        const user = (data && data.user) || (session && session.user) || null;
+        if (session && user && isOwnerEmail(user.email)) {
+          notice.innerHTML = `Signed in as owner <strong>${String(user.email).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))}</strong>. The dashboards below use live Neon data. <a href="../admin.html">Open owner admin</a>.`;
+        } else {
+          notice.innerHTML = `Owner workspace: the diagnostics, pharmacy and retail dashboards are connected to live Neon data and require owner sign-in. <a href="../login.html">Sign in as owner</a> or use the <a href="../home.html">customer site</a>.`;
+        }
+      } catch (_) {
+        // Keep the default notice when the session cannot be checked.
+      }
+    })();
+  </script>
 </body>
 </html>
-<!-- TEMPORARY: remove or rework when accounts exist -->

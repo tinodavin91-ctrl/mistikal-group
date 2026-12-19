@@ -49,8 +49,8 @@
   <main>
     <section class="wholesale-hero" aria-labelledby="wholesaleHeroTitle">
       <div class="wholesale-hero-copy">
-        <h1 id="wholesaleHeroTitle">Wholesale - Supply Your Pharmacy, Clinic or Hospital With Confidence.</h1>
-        <p>Partner with Mistikal Pharmacy for trusted bulk supplies, wholesale pricing, and reliable nationwide delivery.</p>
+        <h1 id="wholesaleHeroTitle" data-site-content="wholesale.hero.title">Wholesale - Supply Your Pharmacy, Clinic or Hospital With Confidence.</h1>
+        <p data-site-content="wholesale.hero.subtitle">Partner with Mistikal Pharmacy for trusted bulk supplies, wholesale pricing, and reliable nationwide delivery.</p>
         <ul class="wholesale-hero-benefits" aria-label="Wholesale benefits">
           <li><i class="fas fa-circle-check" aria-hidden="true"></i> Competitive Prices</li>
           <li><i class="fas fa-circle-check" aria-hidden="true"></i> Bulk Orders</li>
@@ -107,7 +107,7 @@
       <div class="wholesale-pricing-panel" id="wholesale-pricing">
         <div class="wholesale-section-heading">
           <h2>Bulk Pricing Overview</h2>
-          <p>Prices are examples. Our wholesale team will confirm availability and final prices.</p>
+          <p>Live wholesale products and prices from Mistikal Pharmacy.</p>
         </div>
         <div class="wholesale-table-wrap">
           <table class="wholesale-pricing-table">
@@ -120,7 +120,7 @@
                 <th scope="col">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="wholesaleProductRows">
               <tr data-wholesale-product data-id="paracetamol-500mg-500-tablets" data-name="Paracetamol 500mg (500 Tablets Box)" data-moq="10" data-price="8.50">
                 <td>Paracetamol 500mg (500 Tablets Box)</td>
                 <td>Carton</td>
@@ -156,7 +156,7 @@
 
       <section class="wholesale-quote-card" id="wholesale-quote" aria-labelledby="wholesaleQuoteTitle">
         <h2 id="wholesaleQuoteTitle">Place Order Request</h2>
-        <p>Review your sample wholesale cart and provide your business contact details. Nothing is sent from this demo.</p>
+        <p>Review your wholesale cart and provide your business contact details.</p>
         <form id="wholesaleQuoteForm">
           <label for="wholesaleName">Full Name</label>
           <input id="wholesaleName" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
@@ -179,13 +179,13 @@
             <p class="wholesale-picture-help" id="wholesalePictureHelp">JPG, JPEG, PNG, or PDF. Maximum file size: 5 MB.</p>
             <p class="wholesale-picture-name" id="wholesalePictureName" aria-live="polite"></p>
             <p class="wholesale-picture-error" id="wholesalePictureError" role="alert"></p>
-            <p class="wholesale-picture-note" id="wholesalePictureNote">This demo does not upload files. The selected file name is shown for reference; no file is sent.</p>
+            <p class="wholesale-picture-note" id="wholesalePictureNote">The selected file name is recorded on your order request. File upload is not available yet.</p>
           </div>
 
           <button class="wholesale-submit-button" type="submit">Place Order Request <span aria-hidden="true">→</span></button>
           <p class="wholesale-form-status" id="wholesaleFormStatus" role="status" aria-live="polite"></p>
         </form>
-        <p class="wholesale-privacy-note">This demo does not send or store order requests. Sample prices and product availability must be confirmed by our wholesale team.</p>
+        <p class="wholesale-privacy-note">Orders are stored securely and reviewed by our wholesale team. Prices and availability are confirmed before dispatch.</p>
       </section>
     </section>
   </main>
@@ -245,6 +245,58 @@
         }
       });
       updateCartSummary(wholesaleCart.getItems(), wholesaleCart.getTotal());
+
+      function renderWholesaleRows(rows) {
+        const tbody = document.getElementById('wholesaleProductRows');
+        tbody.replaceChildren();
+        if (!rows.length) {
+          const emptyRow = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 5;
+          cell.textContent = 'No wholesale products are available yet. Please check back soon.';
+          emptyRow.appendChild(cell);
+          tbody.appendChild(emptyRow);
+          return;
+        }
+        rows.forEach(function (product) {
+          const moq = Number.isSafeInteger(Number(product.moq)) && Number(product.moq) > 0 ? Number(product.moq) : 1;
+          const row = document.createElement('tr');
+          row.setAttribute('data-wholesale-product', '');
+          row.dataset.id = product.id;
+          row.dataset.name = product.name;
+          row.dataset.moq = String(moq);
+          row.dataset.price = String(product.price);
+
+          const nameCell = document.createElement('td');
+          nameCell.textContent = product.name + (product.description ? ' — ' + product.description : '');
+          const unitCell = document.createElement('td');
+          unitCell.textContent = 'Carton';
+          const moqCell = document.createElement('td');
+          moqCell.textContent = moq + (moq === 1 ? ' Carton' : ' Cartons');
+          const priceCell = document.createElement('td');
+          priceCell.textContent = 'GHS ' + Number(product.price || 0).toFixed(2) + ' / unit';
+          const actionCell = document.createElement('td');
+          const button = document.createElement('button');
+          button.className = 'wholesale-row-quote wholesale-add-to-cart';
+          button.type = 'button';
+          button.setAttribute('data-cart-add', '');
+          button.textContent = 'Add to Cart';
+          actionCell.appendChild(button);
+
+          row.append(nameCell, unitCell, moqCell, priceCell, actionCell);
+          tbody.appendChild(row);
+        });
+      }
+
+      import('./storefront-api.mjs')
+        .then(function (module) { return module.listProducts('wholesale'); })
+        .then(function (result) {
+          if (!result || result.error || !Array.isArray(result.data)) return;
+          renderWholesaleRows(result.data);
+        })
+        .catch(function () {
+          // Keep the preview catalogue if live data cannot be reached.
+        });
 
       function validatePicture() {
         const file = pictureInput.files[0];
@@ -375,5 +427,6 @@
       });
     })();
   </script>
+  <script type="module" src="site-content.mjs"></script>
 </body>
 </html>
