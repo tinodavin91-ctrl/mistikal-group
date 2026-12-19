@@ -1,6 +1,17 @@
 import accountApi from "./customer-account.mjs";
 import { isOwnerEmail } from "./owner-access.mjs";
 
+async function recordMemberEvent(eventName) {
+  try {
+    await Promise.race([
+      accountApi.trackMemberEvent(eventName),
+      new Promise((resolve) => window.setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    // Activity tracking must never block administration.
+  }
+}
+
 const $ = (id) => document.getElementById(id);
 const root = $("adminViewRoot");
 
@@ -11,6 +22,7 @@ const BOOKING_STATUSES = ["pending", "approved", "sample_collected", "processing
 
 const VIEW_META = {
   overview: ["COMMAND CENTER", "Overview"],
+  activity: ["WEBSITE ACTIVITY", "Activity"],
   patients: ["PATIENT & CUSTOMER ACCOUNTS", "Patients"],
   orders: ["PHARMACY · RETAIL · WHOLESALE", "Orders"],
   products: ["CATALOGUE & STOCK", "Products"],
@@ -40,6 +52,8 @@ const state = {
   setupNeeded: false,
   setupDetails: [],
   customersFallback: false,
+  activitySetupNeeded: false,
+  activitySummary: null,
   data: {
     customers: [],
     products: [],
@@ -48,6 +62,8 @@ const state = {
     branches: [],
     bookings: [],
     content: [],
+    activityLog: [],
+    pageViews: [],
   },
   filters: {
     patientSearch: "",
@@ -60,6 +76,9 @@ const state = {
     bookingStatus: "all",
     testSearch: "",
     contentSearch: "",
+    activitySearch: "",
+    activityCategory: "all",
+    activityActor: "all",
   },
 };
 
@@ -112,6 +131,92 @@ function formatDateTime(value) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+}
+
+function relativeTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 45) return "just now";
+  if (seconds < 3600) return `${Math.max(1, Math.floor(seconds / 60))}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
+  return formatDateTime(value);
+}
+
+function numeric(value, fallback = 0) {
+  if (value === null || value === undefined || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function actorBadge(actorType) {
+  const slug = String(actorType || "system").toLowerCase();
+  const klass = slug === "owner"
+    ? "is-gold"
+    : slug === "customer"
+      ? "is-blue"
+      : slug === "guest"
+        ? "is-neutral"
+        : "is-purple";
+  return `<span class="admin-badge ${klass}">${esc(humanize(slug))}</span>`;
+}
+
+function activityIcon(category) {
+  return {
+    orders: "fa-bag-shopping",
+    bookings: "fa-calendar-check",
+    products: "fa-box",
+    tests: "fa-flask-vial",
+    branches: "fa-hospital",
+    content: "fa-pen-to-square",
+    customers: "fa-user",
+    system: "fa-bolt",
+  }[String(category || "system")] || "fa-bolt";
+}
+
+function activityMetrics() {
+  const summary = state.activitySummary || {};
+  const views = state.data.pageViews || [];
+  const log = state.data.activityLog || [];
+  const now = Date.now();
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayStartMs = todayStart.getTime();
+  const weekAgoMs = now - 7 * 24 * 60 * 60 * 1000;
+  const liveAgoMs = now - 5 * 60 * 1000;
+  const timeOf = (row) => new Date(row?.created_at || 0).getTime();
+  const uniqueSessions = (rows) => new Set(rows.map((row) => String(row.session_id || "")).filter(Boolean)).size;
+  const recentViews = views.filter((row) => timeOf(row) >= liveAgoMs);
+  const todayViews = views.filter((row) => timeOf(row) >= todayStartMs);
+  const weekViews = views.filter((row) => timeOf(row) >= weekAgoMs);
+
+  let topPages = Array.isArray(summary.top_pages) ? summary.top_pages : null;
+  if (!topPages) {
+    const map = new Map();
+    weekViews.forEach((row) => {
+      const key = String(row.page_path || "/");
+      const entry = map.get(key) || { page_path: key, page_title: "", views: 0 };
+      entry.views += 1;
+      if (!entry.page_title && row.page_title) entry.page_title = String(row.page_title);
+      map.set(key, entry);
+    });
+    topPages = [...map.values()].sort((a, b) => b.views - a.views).slice(0, 6);
+  }
+
+  return {
+    liveVisitors: numeric(summary.live_visitors, uniqueSessions(recentViews)),
+    viewsToday: numeric(summary.page_views_today, todayViews.length),
+    visitorsToday: numeric(summary.visitors_today, uniqueSessions(todayViews)),
+    views7d: numeric(summary.page_views_7d, weekViews.length),
+    viewsTotal: numeric(summary.page_views_total, views.length),
+    activityTotal: numeric(summary.activity_total, log.length),
+    activityToday: numeric(summary.activity_today, log.filter((row) => timeOf(row) >= todayStartMs).length),
+    ordersToday: numeric(summary.orders_today, 0),
+    bookingsToday: numeric(summary.bookings_today, 0),
+    topPages,
+  };
 }
 
 function initials(name, email) {
@@ -222,6 +327,58 @@ async function fetchRows(table, orderColumn) {
   }
 }
 
+async function fetchRecentRows(table, limit) {
+  try {
+    const { data, error } = await state.client
+      .from(table)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error) return { rows: [], error, missing: isMissingActivityError(error) };
+    return { rows: Array.isArray(data) ? data : [], error: null, missing: false };
+  } catch (error) {
+    return {
+      rows: [],
+      error: { message: error?.message || "Could not load activity." },
+      missing: false,
+    };
+  }
+}
+
+function isMissingActivityError(error) {
+  const message = String(error?.message || "");
+  return error?.code === "42P01"
+    || error?.code === "PGRST205"
+    || error?.code === "PGRST202"
+    || /does not exist|could not find the (table|function)|schema cache/i.test(message);
+}
+
+async function fetchActivityData() {
+  const [activityResult, viewsResult, summaryResult] = await Promise.all([
+    fetchRecentRows("activity_log", 500),
+    fetchRecentRows("page_views", 1000),
+    (async () => {
+      try {
+        const { data, error } = await state.client.rpc("get_activity_summary");
+        if (error) return { data: null, missing: isMissingActivityError(error) };
+        const row = Array.isArray(data) ? data[0] : data;
+        return { data: row && typeof row === "object" ? row : null, missing: false };
+      } catch {
+        return { data: null, missing: false };
+      }
+    })(),
+  ]);
+
+  return {
+    log: activityResult.rows.sort(byDateDesc("created_at")),
+    views: viewsResult.rows.sort(byDateDesc("created_at")),
+    summary: summaryResult.data,
+    // The summary RPC is optional for rendering; metrics fall back to loaded rows if
+    // it is not yet present in the Data API schema cache.
+    setupNeeded: Boolean(activityResult.missing || viewsResult.missing),
+  };
+}
+
 async function insertRow(table, values) {
   try {
     const { data, error } = await state.client.from(table).insert(values).select().single();
@@ -274,7 +431,7 @@ async function loadAll() {
     }));
   })();
 
-  const [customers, products, orders, tests, branches, bookings, content] = await Promise.all([
+  const [customers, products, orders, tests, branches, bookings, content, activity] = await Promise.all([
     customersPromise,
     fetchRows("business_products", "created_at"),
     fetchRows("business_orders", "created_at"),
@@ -282,6 +439,7 @@ async function loadAll() {
     fetchRows("diagnostics_branches", "created_at"),
     fetchRows("diagnostics_bookings", "created_at"),
     fetchRows("site_content", "page"),
+    fetchActivityData(),
   ]);
 
   state.data.customers = customers;
@@ -291,6 +449,30 @@ async function loadAll() {
   state.data.branches = branches.rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
   state.data.bookings = bookings.rows.sort(byDateDesc("created_at"));
   state.data.content = content.rows.sort((a, b) => String(a.page).localeCompare(String(b.page)) || String(a.label || a.key).localeCompare(String(b.label || b.key)));
+  state.data.activityLog = activity.log;
+  state.data.pageViews = activity.views;
+  state.activitySummary = activity.summary;
+  state.activitySetupNeeded = activity.setupNeeded;
+}
+
+async function refreshActivityLive() {
+  if (state.view !== "activity" || document.visibilityState !== "visible") return;
+  const activity = await fetchActivityData();
+  state.data.activityLog = activity.log;
+  state.data.pageViews = activity.views;
+  state.activitySummary = activity.summary;
+  state.activitySetupNeeded = activity.setupNeeded;
+  if (state.view === "activity") renderCurrentView();
+}
+
+let activityRefreshTimer = 0;
+
+function syncActivityAutoRefresh() {
+  window.clearInterval(activityRefreshTimer);
+  activityRefreshTimer = 0;
+  if (state.view === "activity") {
+    activityRefreshTimer = window.setInterval(() => void refreshActivityLive(), 30000);
+  }
 }
 
 async function refreshAndRender() {
@@ -477,6 +659,7 @@ function setView(view) {
   state.view = view;
   setSidebarOpen(false);
   renderCurrentView();
+  syncActivityAutoRefresh();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -496,6 +679,7 @@ function renderCurrentView() {
 
   const renderers = {
     overview: renderOverview,
+    activity: renderActivity,
     patients: renderPatients,
     orders: renderOrders,
     products: renderProducts,
@@ -532,6 +716,8 @@ function renderOverview() {
   const recentOrders = [...orders].sort(byDateDesc("created_at")).slice(0, 5);
   const recentBookings = [...bookings].sort(byDateDesc("created_at")).slice(0, 5);
   const recentPatients = [...customers].sort(byDateDesc("account_created_at")).slice(0, 4);
+  const recentActivity = (state.data.activityLog || []).slice(0, 5);
+  const metrics = activityMetrics();
   const firstName = String(state.user?.name || "Owner").trim().split(/\s+/)[0] || "Owner";
 
   const orderRows = recentOrders.length
@@ -565,12 +751,27 @@ function renderOverview() {
       </button>`).join("")
     : `<p class="admin-empty"><i class="fas fa-user-plus"></i>No customer accounts yet.</p>`;
 
+  const activityFeed = recentActivity.length
+    ? recentActivity.map((item) => `
+      <div class="admin-feed-item">
+        <span class="admin-feed-icon is-${esc(String(item.category || "system"))}"><i class="fas ${activityIcon(item.category)}" aria-hidden="true"></i></span>
+        <div class="admin-feed-copy">
+          <strong>${esc(item.summary || humanize(item.action))}</strong>
+          <div class="admin-feed-meta">
+            ${actorBadge(item.actor_type)}
+            ${item.actor_email ? `<span class="admin-cell-sub">${esc(item.actor_email)}</span>` : ""}
+          </div>
+        </div>
+        <span class="admin-feed-time" title="${esc(formatDateTime(item.created_at))}">${esc(relativeTime(item.created_at))}</span>
+      </div>`).join("")
+    : `<p class="admin-empty"><i class="fas fa-wave-square"></i>${state.activitySetupNeeded ? "Run neon/007_website_activity.sql to start tracking." : "No website activity recorded yet."}</p>`;
+
   return `
     <section class="admin-hero">
       <div class="admin-hero-copy">
         <p class="admin-hero-eyebrow">PRIME ADMIN CONTROL</p>
         <h2>Welcome back, ${esc(firstName)}</h2>
-        <p>Everything in one place: patient accounts and saved addresses, pharmacy and retail orders, the product catalogue, diagnostics operations, and website content.</p>
+        <p>Everything in one place: live website activity, patient accounts and saved addresses, pharmacy and retail orders, the product catalogue, diagnostics operations, and website content.</p>
       </div>
       <div class="admin-hero-actions">
         <button type="button" class="admin-btn admin-btn-gold" data-action="add-entity" data-entity="order"><i class="fas fa-plus" aria-hidden="true"></i>New order</button>
@@ -580,6 +781,11 @@ function renderOverview() {
     </section>
 
     <section class="admin-stats" aria-label="Key numbers">
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Live visitors</span><span class="admin-stat-icon is-blue"><i class="fas fa-tower-broadcast"></i></span></div>
+        <strong><span class="admin-live-dot" aria-hidden="true"></span>${metrics.liveVisitors}</strong>
+        <small>${metrics.viewsToday} page view${metrics.viewsToday === 1 ? "" : "s"} today</small>
+      </article>
       <article class="admin-stat">
         <div class="admin-stat-top"><span class="admin-stat-label">Patients</span><span class="admin-stat-icon is-navy"><i class="fas fa-user-injured"></i></span></div>
         <strong>${customers.length}</strong>
@@ -647,8 +853,230 @@ function renderOverview() {
           </div>
           <div style="padding:6px 8px">${patientItems}</div>
         </section>
+
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Website activity</h3><p>Latest visits, orders, bookings and admin changes.</p></div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" data-action="goto" data-target="activity">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div style="padding:6px 8px">${activityFeed}</div>
+        </section>
       </div>
     </div>`;
+}
+
+function renderActivity() {
+  const log = state.data.activityLog || [];
+  const views = state.data.pageViews || [];
+  const metrics = activityMetrics();
+  const query = state.filters.activitySearch.trim().toLowerCase();
+  const categories = ["orders", "bookings", "products", "tests", "branches", "content", "customers", "system"];
+  const actorTypes = ["owner", "customer", "guest", "system"];
+  const rows = log.filter((item) => {
+    if (state.filters.activityCategory !== "all" && item.category !== state.filters.activityCategory) return false;
+    if (state.filters.activityActor !== "all" && item.actor_type !== state.filters.activityActor) return false;
+    if (!query) return true;
+    return [
+      item.summary,
+      item.action,
+      item.actor_email,
+      item.entity_type,
+      item.entity_id,
+      item.category,
+      item.actor_type,
+    ].join(" ").toLowerCase().includes(query);
+  });
+  const visible = rows.slice(0, 200);
+  const filtered = Boolean(query)
+    || state.filters.activityCategory !== "all"
+    || state.filters.activityActor !== "all";
+
+  const notice = state.activitySetupNeeded
+    ? `<div class="admin-banner" style="margin:0 0 18px"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Activity tracking is not set up yet</strong><p>Run neon/007_website_activity.sql in the Neon SQL Editor on the production branch, then press Refresh. Page views and website change history will appear here automatically.</p></div></div>`
+    : "";
+
+  const activityBody = visible.length
+    ? visible.map((item) => `
+      <tr>
+        <td>
+          <span class="admin-cell-strong">${esc(relativeTime(item.created_at))}</span>
+          <span class="admin-cell-sub" title="${esc(formatDateTime(item.created_at))}">${esc(formatDateTime(item.created_at))}</span>
+        </td>
+        <td>
+          <span class="admin-cell-strong">${esc(item.summary || humanize(item.action))}</span>
+          <span class="admin-cell-sub">${esc(humanize(item.action))}${item.entity_type ? ` · ${esc(humanize(item.entity_type))}` : ""}</span>
+        </td>
+        <td>${badge(item.category || "system")}</td>
+        <td>
+          ${actorBadge(item.actor_type)}
+          ${item.actor_email
+            ? `<span class="admin-cell-sub">${esc(item.actor_email)}</span>`
+            : item.actor_user_id
+              ? `<span class="admin-cell-sub">${esc(String(item.actor_user_id).slice(0, 10))}…</span>`
+              : ""}
+        </td>
+      </tr>`).join("")
+    : emptyRow(
+        4,
+        "No activity events match",
+        filtered
+          ? "Try a different search or filter."
+          : "Page views, orders, bookings, account actions and admin changes will appear here.",
+      );
+
+  const topPages = Array.isArray(metrics.topPages) ? metrics.topPages : [];
+  const maxTop = Math.max(1, ...topPages.map((page) => numeric(page.views, 0)));
+  const topPagesHtml = topPages.length
+    ? topPages.map((page) => {
+        const count = numeric(page.views, 0);
+        const width = Math.max(4, Math.round((count / maxTop) * 100));
+        return `
+          <div class="admin-bar-row">
+            <div class="admin-bar-head">
+              <span class="admin-cell-strong">${esc(page.page_title || page.page_path || "/")}</span>
+              <span class="admin-bar-count">${count}</span>
+            </div>
+            <div class="admin-bar-track"><span class="admin-bar-fill" style="width:${width}%"></span></div>
+            <span class="admin-cell-sub">${esc(page.page_path || "")}</span>
+          </div>`;
+      }).join("")
+    : `<p class="admin-empty"><i class="fas fa-chart-simple"></i>No page views in the last 7 days.</p>`;
+
+  const referrerCounts = new Map();
+  views.forEach((view) => {
+    let label = String(view.referrer || "").trim();
+    if (!label) {
+      label = "Direct / none";
+    } else if (label.startsWith("/")) {
+      label = `Internal · ${label.split("?")[0]}`;
+    } else {
+      try {
+        label = new URL(label).hostname || label;
+      } catch {
+        // Keep the raw referrer text if it cannot be parsed.
+      }
+    }
+    referrerCounts.set(label, (referrerCounts.get(label) || 0) + 1);
+  });
+  const topReferrers = [...referrerCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+  const referrerHtml = topReferrers.length
+    ? topReferrers.map(([label, count]) => `
+      <div class="admin-source-row">
+        <span class="admin-cell-strong">${esc(label)}</span>
+        <span class="admin-source-count">${count}</span>
+      </div>`).join("")
+    : `<p class="admin-empty"><i class="fas fa-arrow-right-to-bracket"></i>No traffic sources yet.</p>`;
+
+  const recentViews = views.slice(0, 30);
+  const pageViewBody = recentViews.length
+    ? recentViews.map((view) => `
+      <tr>
+        <td>
+          <span class="admin-cell-strong">${esc(relativeTime(view.created_at))}</span>
+          <span class="admin-cell-sub">${esc(formatDateTime(view.created_at))}</span>
+        </td>
+        <td>
+          <span class="admin-cell-strong">${esc(view.page_title || humanize(String(view.page_path || "").split("/").pop() || "Page"))}</span>
+          <span class="admin-cell-sub">${esc(view.page_path || "")}</span>
+        </td>
+        <td><span class="admin-cell-clip">${esc(view.referrer || "Direct")}</span></td>
+        <td><span class="admin-cell-sub">${view.session_id ? `${esc(String(view.session_id).slice(0, 8))}…` : "Unknown"}</span></td>
+      </tr>`).join("")
+    : emptyRow(4, "No page views recorded yet", "Open the public website in another tab, or wait for visitors to arrive.");
+
+  return `
+    ${notice}
+    <section class="admin-stats" aria-label="Website activity summary">
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Live visitors</span><span class="admin-stat-icon is-blue"><i class="fas fa-tower-broadcast"></i></span></div>
+        <strong><span class="admin-live-dot" aria-hidden="true"></span>${metrics.liveVisitors}</strong>
+        <small>Active in the last 5 minutes</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Page views today</span><span class="admin-stat-icon is-navy"><i class="fas fa-eye"></i></span></div>
+        <strong>${metrics.viewsToday}</strong>
+        <small>${metrics.visitorsToday} unique visit${metrics.visitorsToday === 1 ? "" : "s"} today</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Last 7 days</span><span class="admin-stat-icon is-green"><i class="fas fa-chart-column"></i></span></div>
+        <strong>${metrics.views7d}</strong>
+        <small>${metrics.viewsTotal} page views all-time</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Events today</span><span class="admin-stat-icon is-purple"><i class="fas fa-bolt"></i></span></div>
+        <strong>${metrics.activityToday}</strong>
+        <small>${metrics.activityTotal} recorded event${metrics.activityTotal === 1 ? "" : "s"} in total</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Orders today</span><span class="admin-stat-icon is-gold"><i class="fas fa-bag-shopping"></i></span></div>
+        <strong>${metrics.ordersToday}</strong>
+        <small>New storefront orders</small>
+      </article>
+      <article class="admin-stat">
+        <div class="admin-stat-top"><span class="admin-stat-label">Bookings today</span><span class="admin-stat-icon is-red"><i class="fas fa-flask-vial"></i></span></div>
+        <strong>${metrics.bookingsToday}</strong>
+        <small>New diagnostics bookings</small>
+      </article>
+    </section>
+
+    <div class="admin-activity-grid">
+      <section class="admin-card">
+        <div class="admin-card-head">
+          <div><h3>Website activity log</h3><p>Orders, bookings, account actions, catalogue and content changes.</p></div>
+          <span class="admin-live-chip"><span class="admin-live-dot" aria-hidden="true"></span>Live · refreshes every 30s</span>
+        </div>
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="admin-input" id="filter-activitySearch" data-filter="activitySearch" type="search" placeholder="Search events, people, references…" value="${esc(state.filters.activitySearch)}">
+          </div>
+          <select class="admin-select" id="filter-activityCategory" data-filter="activityCategory" aria-label="Filter by category">
+            ${selectOptions(optionsWithAll("All categories", categories), state.filters.activityCategory)}
+          </select>
+          <select class="admin-select" id="filter-activityActor" data-filter="activityActor" aria-label="Filter by actor">
+            ${selectOptions(optionsWithAll("All people", actorTypes), state.filters.activityActor)}
+          </select>
+          <span class="admin-toolbar-spacer"></span>
+          <span class="admin-filter-count">${rows.length} event${rows.length === 1 ? "" : "s"}${rows.length > 200 ? " · showing latest 200" : ""}</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>When</th><th>Event</th><th>Category</th><th>Actor</th></tr></thead>
+            <tbody>${activityBody}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="admin-activity-side">
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Top pages</h3><p>Most visited pages in the last 7 days.</p></div>
+          </div>
+          <div class="admin-bars">${topPagesHtml}</div>
+        </section>
+        <section class="admin-card">
+          <div class="admin-card-head">
+            <div><h3>Traffic sources</h3><p>From the latest recorded page views.</p></div>
+          </div>
+          <div class="admin-sources">${referrerHtml}</div>
+        </section>
+      </div>
+    </div>
+
+    <section class="admin-card" style="margin-top:18px">
+      <div class="admin-card-head">
+        <div><h3>Recent page views</h3><p>Latest visits across the public website.</p></div>
+        <span class="admin-filter-count">${recentViews.length} of ${views.length} loaded</span>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>When</th><th>Page</th><th>Referrer</th><th>Visit</th></tr></thead>
+          <tbody>${pageViewBody}</tbody>
+        </table>
+      </div>
+    </section>`;
 }
 
 function renderPatients() {
@@ -1779,6 +2207,7 @@ function bindStaticEvents() {
     const button = $("adminSignOut");
     button.disabled = true;
     try {
+      await recordMemberEvent("signed_out");
       await accountApi.signOut();
     } finally {
       window.location.replace("login.html");

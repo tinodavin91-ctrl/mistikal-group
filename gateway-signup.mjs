@@ -177,6 +177,14 @@ if (modal && dialog && triggers.length) {
       if (data?.session) {
         await accountApi.updateProfile({ fullName, phone });
         const user = data.user || data.session.user || { email };
+        try {
+          await Promise.race([
+            accountApi.trackMemberEvent("signed_up"),
+            new Promise((resolve) => window.setTimeout(resolve, 1500)),
+          ]);
+        } catch {
+          // Activity tracking must never block sign-up.
+        }
         window.location.href = accountApi.isOwnerEmail(user.email) ? "admin.html" : state.destination;
         return;
       }

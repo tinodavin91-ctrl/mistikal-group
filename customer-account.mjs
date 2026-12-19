@@ -300,6 +300,25 @@ async function signOut() {
   }
 }
 
+async function trackMemberEvent(eventName) {
+  if (!neon) {
+    return { configured: false, data: null, error: { message: UNCONFIGURED_MESSAGE } };
+  }
+  const event = String(eventName || "").trim().toLowerCase();
+  if (!["signed_in", "signed_up", "signed_out"].includes(event)) {
+    return { configured: true, data: null, error: { message: "Unknown account event." } };
+  }
+  try {
+    const result = await neon.rpc("track_member_event", { p_event: event });
+    if (result?.error) {
+      return { configured: true, data: null, error: { message: friendlyAuthMessage(result.error) } };
+    }
+    return { configured: true, data: result?.data ?? null, error: null };
+  } catch (error) {
+    return { configured: true, data: null, error: { message: friendlyAuthMessage(error) } };
+  }
+}
+
 async function resetPassword(email) {
   return authCall(
     () => neon.auth.requestPasswordReset({
@@ -695,6 +714,7 @@ const customerAccount = {
   resendVerificationCode,
   signIn,
   signOut,
+  trackMemberEvent,
   resetPassword,
   updatePassword,
   getSession,
@@ -725,6 +745,7 @@ export {
   signIn,
   signOut,
   signUp,
+  trackMemberEvent,
   updatePassword,
   updateProfile,
   verifyEmail,

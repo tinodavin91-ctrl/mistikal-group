@@ -244,6 +244,21 @@ async function lookupBooking(reference) {
   };
 }
 
+async function trackPageView({ pagePath, pageTitle, referrer, sessionId } = {}) {
+  if (!neon) return { data: null, error: UNCONFIGURED_MESSAGE };
+  try {
+    const result = await neon.rpc("track_public_page_view", {
+      p_page_path: String(pagePath || "").slice(0, 200),
+      p_page_title: String(pageTitle || "").slice(0, 160),
+      p_referrer: String(referrer || "").slice(0, 200),
+      p_session_id: String(sessionId || "").slice(0, 64),
+    });
+    return unwrap(result, "Page view could not be tracked.");
+  } catch (error) {
+    return { data: null, error: errorMessage(error, "Page view could not be tracked.") };
+  }
+}
+
 function formatMoney(value) {
   return "GHS " + numberValue(value).toFixed(2);
 }
@@ -268,6 +283,7 @@ const storefront = {
   lookupOrder,
   createBooking,
   lookupBooking,
+  trackPageView,
   formatMoney,
   escapeHtml,
 };
@@ -287,5 +303,6 @@ export {
   lookupBooking,
   lookupOrder,
   storefront,
+  trackPageView,
 };
 export default storefront;

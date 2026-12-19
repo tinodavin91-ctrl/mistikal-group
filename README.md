@@ -10,6 +10,7 @@ Static website published on GitHub Pages with a live Neon Postgres backend. Cust
 - `diagnostics-config.js` exposes only public client endpoints in `window.MISTIKAL_NEON_CONFIG` (`authUrl` and `dataApiUrl`).
 - `storefront-api.mjs` wraps anonymous/signed-in storefront reads and the public order and booking RPCs. Signed-in sessions are preferred so created rows receive `user_id`.
 - `site-content.mjs` loads `site_content` rows into elements marked with `data-site-content`.
+- `site-tracking.mjs` records lightweight public page views (path, title, referrer, and a per-tab session id) through the `track_public_page_view` RPC. Auth pages record sign-in/sign-up/sign-out events through `track_member_event`.
 
 ## Neon schema files
 
@@ -21,6 +22,7 @@ Apply these SQL files in order on the Neon production branch (SQL Editor or `psq
 4. `neon/004_add_second_owner.sql` — adds `tinodavin91@gmail.com` if starting from an older `003`.
 5. `neon/005_fix_data_api_rls.sql` — direct JWT-claim RLS helper (`public.request_jwt_claims()` / `public.is_owner_admin()`).
 6. `neon/006_storefront_backend.sql` — anonymous catalogue reads, customer `user_id` links, booking detail columns, and the storefront RPCs. Safe to re-run.
+7. `neon/007_website_activity.sql` — `activity_log` and `page_views` tables, owner-only read RLS, change triggers, `track_public_page_view`, `track_member_event`, and `get_activity_summary`. Safe to re-run.
 
 Owner emails are `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com`.
 
@@ -52,9 +54,18 @@ Owner emails are `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com`.
 - Direct reads of `business_orders` and `diagnostics_bookings` are not public. Signed-in customers can read their own rows (`user_id` matches the JWT `sub`); owners can manage all rows through `public.is_owner_admin()` policies.
 - `create_public_booking` accepts active catalogue tests plus the explicit home-collection exceptions `Free Home Sample Collection` and `Home Sample Collection`.
 
+## Website activity tracking
+
+- **Public page views**: every public HTML page loads `site-tracking.mjs`, which calls `track_public_page_view(p_page_path, p_page_title, p_referrer, p_session_id)` once per page load. Only path, page title, referrer, and a random per-tab session id are stored; no IP address, device fingerprint, or personal profile is captured. Owner-only pages (`admin.html`, `provider-diagnostics.html`, and `business/`) are excluded from public page-view counts.
+- **Transactional and admin events**: database triggers write to `activity_log` for inserts, updates, and deletes on `business_orders`, `diagnostics_bookings`, `business_products`, `diagnostics_tests`, `diagnostics_branches`, `site_content`, `customer_profiles`, and `customer_addresses`. Events capture order/booking status and payment changes, price/stock/visibility changes, content edits, and customer profile/address changes, with actor type (`owner`, `customer`, `guest`, or `system`).
+- **Account events**: `auth-pages.mjs`, `gateway-signup.mjs`, and sign-out flows call `track_member_event` to log `member_signed_in`, `member_signed_up`, and `member_signed_out` events for signed-in customers and owners.
+- **Owner dashboard**: `admin.html` adds an **Activity** view with live visitors (last 5 minutes), page views today/7 days/all-time, events/orders/bookings today, top pages, traffic sources, a searchable/filterable activity log, and recent page views. The view auto-refreshes every 30 seconds while visible, and the Overview view shows live visitors plus the latest activity feed.
+- **Security**: `activity_log` and `page_views` have RLS enabled with owner-only `SELECT` policies. The browser cannot insert directly into either table. Public callers may only execute `track_public_page_view`; signed-in callers may only execute `track_member_event`; `get_activity_summary` raises an exception for non-owner accounts. After applying schema changes, click **Refresh schema cache** on the Neon **Postgres database -> Data API** page (or run `neon data-api refresh-schema --database neondb`) so new tables and RPCs are exposed immediately. The dashboard falls back to recent-row metrics if the summary RPC is not yet cached.
+- **Retention**: events and page views accumulate until deleted manually in the Neon SQL Editor; no automatic pruning is configured.
+
 ## Admin dashboard and business portals
 
-- `admin.html` / `admin.mjs` is the owner-only admin dashboard for customers and their addresses, orders, products, diagnostics bookings/tests/branches, and website content. Access is enforced in Postgres by owner-only RLS, not only by page routing.
+- `admin.html` / `admin.mjs` is the owner-only admin dashboard for website activity, customers and their addresses, orders, products, diagnostics bookings/tests/branches, and website content. Access is enforced in Postgres by owner-only RLS, not only by page routing.
 - `business/index.html` is the portal chooser. `business/pharmacy/index.html`, `business/retail/index.html`, and `provider-diagnostics.html` are owner-gated workspaces built on the same Neon tables. Each loads `business/portal-access.mjs`, which requires an owner sign-in before loading live data.
 - Pharmacy workspace: live `business_orders` (`pharmacy` and `wholesale` channels) and `business_products` (`pharmacy` and `wholesale`), order status/notes updates, inventory price/stock updates, and settings in `site_content` keys `pharmacy.portal.settings` and `pharmacy.portal.online`.
 - Retail workspace: live `business_orders` (`retail` channel), `business_products` (`retail`), `customer_profiles`, and `site_content`; supports product add/edit/delete, manual order creation, status/payment updates, store content, reports, and settings in `retail.portal.settings`.

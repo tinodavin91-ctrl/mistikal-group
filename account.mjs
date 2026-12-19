@@ -2,6 +2,17 @@ import accountApi from "./customer-account.mjs";
 
 const $ = (id) => document.getElementById(id);
 
+async function recordMemberEvent(eventName) {
+  try {
+    await Promise.race([
+      accountApi.trackMemberEvent(eventName),
+      new Promise((resolve) => window.setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    // Activity tracking must never block account actions.
+  }
+}
+
 const els = {
   configNotice: $("configNotice"),
   gateView: $("gateView"),
@@ -407,6 +418,7 @@ function bindDashboard() {
   els.signOutBtn.addEventListener("click", async () => {
     els.signOutBtn.disabled = true;
     try {
+      await recordMemberEvent("signed_out");
       await accountApi.signOut();
       showGate("You have been signed out.");
     } catch {

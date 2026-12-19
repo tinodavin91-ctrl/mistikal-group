@@ -3,6 +3,17 @@ import accountApi from "./customer-account.mjs";
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";
 
+async function recordMemberEvent(eventName) {
+  try {
+    await Promise.race([
+      accountApi.trackMemberEvent(eventName),
+      new Promise((resolve) => window.setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    // Activity tracking must never block authentication.
+  }
+}
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s()-]{7,24}$/;
 
@@ -171,6 +182,7 @@ function bindLoginForms(show, state) {
       const session = sessionResult?.data?.session || data?.session || null;
       const user = sessionResult?.data?.user || session?.user || data?.user || { email };
       if (session || data?.token || data?.user) {
+        await recordMemberEvent("signed_in");
         window.location.href = accountApi.postAuthDestination(user);
       } else {
         setMessage($("signInMessage"), "Sign in did not complete. Confirm your email address or try again.", "error");
@@ -321,6 +333,7 @@ async function initSignup() {
       if (session) {
         await accountApi.updateProfile({ fullName, phone });
         const user = data.user || session.user || { email };
+        await recordMemberEvent("signed_up");
         window.location.href = accountApi.postAuthDestination(user);
         return;
       }
