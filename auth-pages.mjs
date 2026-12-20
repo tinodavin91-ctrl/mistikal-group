@@ -1,6 +1,6 @@
-import accountApi from "./customer-account.mjs?v=20261219e";
-import { checkStaffAccess } from "./staff-access.mjs?v=20261219e";
-import { versionedUrl } from "./owner-access.mjs?v=20261219e";
+import accountApi from "./customer-account.mjs?v=20261220a";
+import { checkStaffAccess } from "./staff-access.mjs?v=20261220a";
+import { versionedUrl } from "./owner-access.mjs?v=20261220a";
 
 const $ = (id) => document.getElementById(id);
 const page = document.body.dataset.authPage || "";

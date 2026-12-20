@@ -1,4 +1,4 @@
-import portalGate from './business/portal-access.mjs?v=20261219e';
+import portalGate from './business/portal-access.mjs?v=20261220a';
 
 const BOOKING_STATUSES = ['pending', 'approved', 'sample_collected', 'processing', 'ready', 'completed', 'cancelled'];
 const STYLE_ID = 'labLiveStyles';

@@ -69,7 +69,10 @@ button { font: inherit; }
   position: absolute;
   inset: 0;
   display: none;
-  overflow: hidden;
+  overflow: visible;
+  perspective: 1500px;
+  perspective-origin: 50% 46%;
+  transform-style: preserve-3d;
 }
 
 .scene.active {
@@ -83,8 +86,17 @@ button { font: inherit; }
 }
 
 @keyframes sceneIn {
-  from { opacity: 0; filter: brightness(0.15); }
-  to   { opacity: 1; filter: brightness(1); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 3D world wrapper: JS drives this camera rig (orbit + pointer parallax). */
+.scene-world {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, -20px) scale(1.05);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 /* ---------- typography helpers ---------- */
@@ -367,6 +379,22 @@ button { font: inherit; }
   color: #fff;
 }
 
+.hud-3d {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55em 0.75em;
+  border: 1px solid rgba(255, 183, 3, 0.55);
+  border-radius: 0.3em;
+  background: rgba(255, 183, 3, 0.1);
+  color: #ffcf6a;
+  font-family: "Cinzel", serif;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 0.7em rgba(255, 183, 3, 0.65);
+  box-shadow: 0 0 1em rgba(255, 183, 3, 0.2), inset 0 0.08em 0 rgba(255, 255, 255, 0.14);
+}
+
 /* ---------- bottom HUD ---------- */
 
 .hud-bottom {
@@ -540,7 +568,14 @@ button { font: inherit; }
     0 0 0.06em #fff,
     0 0 0.25em rgba(230, 57, 70, 0.75),
     0 0 0.9em rgba(230, 57, 70, 0.45),
-    0 0.05em 0.02em #6a0c12;
+    0 0.02em 0 #d9c7ad,
+    0 0.04em 0 #b39a7c,
+    0 0.06em 0 #856b53,
+    0 0.08em 0 #5c4636,
+    0 0.1em 0.02em #35261e,
+    0 0.18em 0.5em rgba(0, 0, 0, 0.7);
+  rotate: x 5deg;
+  translate: 0 0 16px;
   animation: titleBoom 1.7s cubic-bezier(0.16, 0.84, 0.3, 1) 0.1s both;
 }
 
@@ -862,6 +897,7 @@ button { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene *, .scene { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .scene-world { animation: none !important; transform: none !important; }
   .grain { animation: none; }
 }
 
@@ -923,7 +959,13 @@ button { font: inherit; }
     0 0 0.05em #fff,
     0 0 0.22em rgba(230, 57, 70, 0.8),
     0 0 0.7em rgba(230, 57, 70, 0.5),
-    0 0.05em 0.02em #6a0c12;
+    0 0.02em 0 #dccab1,
+    0 0.04em 0 #b59c7d,
+    0 0.06em 0 #8a6f56,
+    0 0.08em 0 #5f4938,
+    0 0.1em 0.02em #38291f,
+    0 0.17em 0.5em rgba(0, 0, 0, 0.65);
+  rotate: x 6deg;
   animation: titleBoom 2s cubic-bezier(0.16, 0.84, 0.3, 1) 0.1s both,
              titleFlicker 5.5s linear 2s infinite;
 }
@@ -2529,15 +2571,16 @@ button { font: inherit; }
   content: "";
   position: absolute;
   inset: 24%;
-  border: 0.24em solid rgba(255, 225, 170, 0.55);
+  border: 0.24em dashed rgba(255, 225, 170, 0.55);
   border-radius: 50%;
   box-shadow: 0 0 1.4em rgba(255, 190, 90, 0.6), inset 0 0 1.4em rgba(255, 120, 60, 0.4);
+  animation: spin 9s linear infinite;
 }
 
 @keyframes vortexOpen {
-  0%   { opacity: 0; transform: scale(0.1); }
-  40%  { opacity: 1; transform: scale(1.08); }
-  100% { opacity: 1; transform: scale(1.35); }
+  0%   { opacity: 0; transform: rotateX(10deg) rotateY(-6deg) scale(0.1); }
+  40%  { opacity: 1; transform: rotateX(10deg) rotateY(-6deg) scale(1.08); }
+  100% { opacity: 1; transform: rotateX(10deg) rotateY(-6deg) scale(1.35); }
 }
 
 /* ============================================================
@@ -2744,6 +2787,8 @@ button { font: inherit; }
   display: grid;
   place-items: center;
   overflow: hidden;
+  perspective: 900px;
+  transform-style: preserve-3d;
   animation: tunnelOut 14s linear both;
 }
 
@@ -2767,13 +2812,15 @@ button { font: inherit; }
   border-radius: 50%;
   box-shadow: 0 0 0.9em rgba(255, 90, 110, 0.35), inset 0 0 0.9em rgba(90, 200, 255, 0.25);
   opacity: 0;
+  transform-style: preserve-3d;
   animation: ringFly 4.8s linear calc(var(--i) * -0.6s) infinite;
 }
 
 @keyframes ringFly {
-  0%   { opacity: 0; transform: rotate(0deg) scale(0.06); }
-  12%  { opacity: 0.9; }
-  100% { opacity: 0; transform: rotate(80deg) scale(13); }
+  0%   { opacity: 0; transform: translate3d(0, 0, -820px) rotate(0deg) scale(0.55); }
+  14%  { opacity: 0.95; }
+  70%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(0, 0, 480px) rotate(160deg) scale(1.8); }
 }
 
 .speedlines {
@@ -2923,6 +2970,29 @@ button { font: inherit; }
 }
 
 .battle-cliffs { position: absolute; inset: 0; z-index: 2; }
+
+.abyss-floor {
+  position: absolute;
+  left: -55%;
+  bottom: -10%;
+  z-index: 1;
+  width: 210%;
+  height: 74%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 130, 60, 0.22) 0 1px, transparent 1px 4.6em),
+    repeating-linear-gradient(0deg, rgba(255, 110, 50, 0.18) 0 1px, transparent 1px 4.6em),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 90, 40, 0.22), transparent 68%);
+  transform-origin: 50% 100%;
+  transform: rotateX(76deg);
+  animation: floorRush 5s linear infinite;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@keyframes floorRush {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 0 0, 0 4.6em, 0 0; }
+}
 
 .battle-cliffs::before,
 .battle-cliffs::after {
@@ -3971,10 +4041,10 @@ button { font: inherit; }
 
 .credits-logo {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   top: 10%;
   z-index: 3;
-  transform: translateX(-50%);
   font-family: "Cinzel", serif;
   font-size: 3em;
   font-weight: 900;
@@ -4002,6 +4072,9 @@ button { font: inherit; }
   max-width: 86%;
   transform: translateX(-50%);
   text-align: center;
+  rotate: x 3deg;
+  translate: 0 0 26px;
+  transform-origin: 50% 0;
   animation: creditsRoll 17s linear 0.8s both;
 }
 
@@ -4049,12 +4122,161 @@ button { font: inherit; }
 }
 
 /* ============================================================
+   3D DEPTH CHOREOGRAPHY
+   Each scene layer sits at its own Z depth inside .scene-world.
+   Individual `translate` / `scale` properties compose with the
+   existing transform keyframes, so the 2D animations keep working.
+   ============================================================ */
+
+/* prologue */
+.scene-title .title-stars { translate: 0 0 -150px; scale: 1.3; }
+.scene-title .title-stack { translate: 0 0 70px; }
+.scene-title .title-flicker { translate: 0 0 90px; }
+.scene-title .particles { translate: 0 0 130px; }
+
+/* hawkins */
+.scene-hawkins .hawkins-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-hawkins .sun { translate: 0 0 -120px; }
+.scene-hawkins .clouds span { translate: 0 0 -80px; }
+.scene-hawkins .hill-back { translate: 0 0 -100px; }
+.scene-hawkins .hill-front { translate: 0 0 -70px; }
+.scene-hawkins .tree-line { translate: 0 0 -85px; }
+.scene-hawkins .houses { translate: 0 0 -75px; }
+.scene-hawkins .road { translate: 0 0 -40px; }
+.scene-hawkins .bikes { translate: 0 0 -5px; }
+.scene-hawkins .particles { translate: 0 0 90px; }
+.scene-hawkins .caption { translate: 0 0 -20px; }
+
+/* basement */
+.scene-basement .basement-walls,
+.scene-basement .basement-floor { translate: 0 0 -150px; scale: 1.24; }
+.scene-basement .lamp { translate: 0 0 -30px; }
+.scene-basement .table { translate: 0 0 25px; }
+.scene-basement .kids { translate: 0 0 50px; }
+.scene-basement .flicker { translate: 0 0 60px; }
+.scene-basement .caption { translate: 0 0 -20px; }
+
+/* woods */
+.scene-woods .woods-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-woods .fog { translate: 0 0 -70px; }
+.scene-woods .trees.back { translate: 0 0 -35px; }
+.scene-woods .trees.front { translate: 0 0 35px; }
+.scene-woods .walkers { translate: 0 0 75px; }
+.scene-woods .clock-face { translate: 0 0 100px; }
+.scene-woods .chime-rings { translate: 0 0 120px; }
+.scene-woods .caption { translate: 0 0 -20px; }
+
+/* act card */
+.scene-act .act-smoke { translate: 0 0 -50px; scale: 1.16; }
+.scene-act .act-stack { translate: 0 0 70px; }
+
+/* curse triptych */
+.scene-curse .curse-grid { padding-left: 1.2em; padding-right: 1.2em; background: transparent; transform-style: preserve-3d; }
+.scene-curse .curse-panel.p1 { translate: 0 0 -30px; rotate: y -5deg; }
+.scene-curse .curse-panel.p2 { translate: 0 0 20px; }
+.scene-curse .curse-panel.p3 { translate: 0 0 -30px; rotate: y 5deg; }
+.scene-curse .curse-flash { translate: 0 0 80px; }
+
+/* cemetery */
+.scene-cemetery .cemetery-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-cemetery .moon { translate: 0 0 -120px; }
+.scene-cemetery .dead-trees { translate: 0 0 -45px; }
+.scene-cemetery .headstones { translate: 0 0 15px; }
+.scene-cemetery .max { translate: 0 0 45px; }
+.scene-cemetery .friends { translate: 0 0 60px; }
+.scene-cemetery .el-gate { translate: 0 0 45px; }
+.scene-cemetery .rifts { translate: 0 0 60px; }
+.scene-cemetery .lightning { translate: 0 0 120px; }
+.scene-cemetery .caption { translate: 0 0 -20px; }
+
+/* the gate */
+.scene-gate .gate-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-gate .skyline { translate: 0 0 -55px; }
+.scene-gate .cracks { translate: 0 0 30px; }
+.scene-gate .gate-vortex { translate: 0 0 45px; }
+.scene-gate .particles { translate: 0 0 130px; }
+.scene-gate .caption { translate: 0 0 -20px; }
+
+/* upside down */
+.scene-upside .upside-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-upside .vortex { translate: 0 0 -100px; }
+.scene-upside .upside-lightning { translate: 0 0 -45px; }
+.scene-upside .ruins { translate: 0 0 -20px; }
+.scene-upside .vines { translate: 0 0 20px; }
+.scene-upside .roof { translate: 0 0 40px; }
+.scene-upside .roof-heroes { translate: 0 0 65px; }
+.scene-upside .portal-beam { translate: 0 0 55px; }
+.scene-upside .particles { translate: 0 0 130px; }
+
+/* wormhole */
+.scene-wormhole .tunnel { transform-style: preserve-3d; translate: 0 0 -20px; }
+.scene-wormhole .speedlines { translate: 0 0 25px; }
+.scene-wormhole .abyss-reveal { translate: 0 0 40px; }
+
+/* battle */
+.scene-battle .battle-sky { translate: 0 0 -180px; scale: 1.3; }
+.scene-battle .battle-lightning { translate: 0 0 -90px; }
+.scene-battle .abyss-floor { translate: 0 0 -10px; }
+.scene-battle .battle-cliffs { translate: 0 0 15px; }
+.scene-battle .flayer { translate: 0 0 35px; }
+.scene-battle .fireline { translate: 0 0 40px; }
+.scene-battle .ridge-heroes { translate: 0 0 45px; }
+.scene-battle .muzzle { translate: 0 0 60px; }
+.scene-battle .caption { translate: 0 0 -20px; }
+
+/* final clash */
+.scene-clash .clash-half { translate: 0 0 -20px; scale: 1.05; }
+.scene-clash .clash-left { rotate: y 4deg; }
+.scene-clash .clash-right { rotate: y -4deg; }
+.scene-clash .impact-burst { translate: 0 0 120px; }
+
+/* lab */
+.scene-lab .lab-bg { translate: 0 0 -180px; scale: 1.3; }
+.scene-lab .lab-lights { translate: 0 0 -90px; }
+.scene-lab .gate-ring { translate: 0 0 -15px; }
+.scene-lab .humvees { translate: 0 0 -10px; }
+.scene-lab .soldiers { translate: 0 0 45px; }
+.scene-lab .farewell { translate: 0 0 65px; }
+.scene-lab .c4 { translate: 0 0 50px; }
+.scene-lab .white-flash { translate: 0 0 130px; }
+
+/* 18 months later */
+.scene-later .basement-walls,
+.scene-later .basement-floor { translate: 0 0 -150px; scale: 1.24; }
+.scene-later .lamp { translate: 0 0 -40px; }
+.scene-later .table { translate: 0 0 15px; }
+.scene-later .older-kids { translate: 0 0 40px; }
+.scene-later .radio { translate: 0 0 70px; }
+.scene-later .calendar { translate: 0 0 30px; }
+.scene-later .caption { translate: 0 0 -20px; }
+
+/* the void */
+.scene-void .void-bg { translate: 0 0 -180px; scale: 1.3; }
+.scene-void .void-water { translate: 0 0 -30px; }
+.scene-void .gold-door { translate: 0 0 10px; }
+.scene-void .sunset-glow { translate: 0 0 30px; }
+.scene-void .void-people { translate: 0 0 55px; }
+.scene-void .particles { translate: 0 0 130px; }
+
+/* credits */
+.scene-credits .credits-logo { translate: 0 0 60px; }
+.scene-credits .credits-fade { translate: 0 0 40px; }
+
+/* captions stay flat above the 3D world for legibility */
+.scene > .caption { translate: none; }
+
+/* ============================================================
    PLAYBACK STATES
    ============================================================ */
 
 .film.is-paused .stage,
 .film.is-paused .stage * {
   animation-play-state: paused !important;
+}
+
+.film.is-paused .stage .end-screen,
+.film.is-paused .stage .end-screen * {
+  animation-play-state: running !important;
 }
 
 .film.is-seeking .stage * { transition: none; }

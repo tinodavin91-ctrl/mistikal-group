@@ -8,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700;800&family=Special+Elite&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="film.css?v=20261219e">
+  <link rel="stylesheet" href="film.css?v=20261220a">
   <script>
     // Bust stale GitHub Pages caches: reload old bfcache copies and compare
     // this page against the deploy manifest in version.json.
     (function () {
-      var pageVersion = "20261219e";
+      var pageVersion = "20261220a";
       window.addEventListener("pageshow", function (event) {
         if (!event.persisted) return;
         var url = new URL(window.location.href);
@@ -307,6 +307,7 @@
         <section class="scene scene-battle" data-title="The Mind Flayer" data-act="Act III — The Climax & Void Rescue" data-duration="16000" data-cue="battle">
           <div class="battle-sky"></div>
           <div class="battle-lightning"></div>
+          <div class="abyss-floor"></div>
           <div class="battle-cliffs"></div>
           <div class="flayer">
             <span class="flayer-body"></span>
@@ -417,8 +418,8 @@
             <p class="credit-head">A FAN-MADE MOTION STORY</p>
             <p>Based on &ldquo;Our Final Act: A Stranger Things Story&rdquo;</p>
             <p>Story &amp; Screenplay &mdash; The Author</p>
-            <p>Animation, Design &amp; Code &mdash; OpenCode</p>
-            <p>Original Synth Score &mdash; Procedural Web Audio</p>
+            <p>3D Animation, Design &amp; Code &mdash; OpenCode</p>
+            <p>Original Score &amp; Sound Design &mdash; Procedural Web Audio</p>
             <p>Starring the characters of Hawkins, Indiana</p>
             <p class="credit-small">Made with HTML, CSS, SVG &amp; JavaScript</p>
             <p class="credit-small">Unofficial fan work. Not affiliated with Netflix or the creators of Stranger Things.</p>
@@ -450,6 +451,7 @@
           </div>
         </div>
         <div class="hud-actions">
+          <span class="hud-3d" aria-label="3D presentation">3D</span>
           <button type="button" id="menuBtn" aria-label="Open chapters">CHAPTERS</button>
           <button type="button" id="muteBtn" aria-label="Mute sound">SOUND ON</button>
           <button type="button" id="fsBtn" aria-label="Toggle fullscreen">FULLSCREEN</button>
@@ -489,7 +491,7 @@
           <h1>OUR FINAL ACT</h1>
           <p class="start-sub">A STRANGER THINGS STORY</p>
           <button type="button" class="big-btn" id="startBtn"><span>&#9654;</span> PLAY THE FILM</button>
-          <p class="start-note">A 4-minute animated cut &middot; Sound on &middot; Best with headphones</p>
+          <p class="start-note">A 4-minute 3D animated cut &middot; Sound on &middot; Best with headphones</p>
           <p class="start-disclaimer">Unofficial fan work. Not affiliated with Netflix or the creators of Stranger Things.</p>
         </div>
       </div>
@@ -497,6 +499,6 @@
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
   </div>
-  <script src="film.js?v=20261219e"></script>
+  <script src="film.js?v=20261220a"></script>
 </body>
 </html>
