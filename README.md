@@ -82,6 +82,12 @@ Owner emails are `ntiriaddoemmanuel@gmail.com` and `tinodavin91@gmail.com`.
 - **Live data**: both dashboards read rows directly from the Data API and derive metrics from real records only. Empty states or zero totals are shown when there are no orders, bookings, products, tests, or branches; no figures are fabricated. If reads return `PGRST205` after deploying `008_staff_portal.sql` or `009_staff_scoped_controls.sql`, click **Refresh schema cache** on the Neon **Postgres database -> Data API** page.
 - **Activity**: inserts, updates, and deletes on `staff_members` are logged to `activity_log` as system category events and appear in the owner Activity view. Owner-only operational changes are also attributed through their triggers.
 
+## Fan-made animated short
+
+- `final-act/index.html` is a self-contained 3:50 animated cut of the pasted *Our Final Act: A Stranger Things Story* screenplay: 16 scenes with CSS/SVG silhouettes, a chapter drawer, timeline scrubbing, captions/subtitles, a procedural Web Audio synth score, and replay. It is labelled as an unofficial fan work and is not affiliated with Netflix or the creators of *Stranger Things*.
+- `final-act/film.css` holds the cinema frame and scene keyframes; `final-act/film.js` drives playback, seeking, subtitles (`--at` / `--len`), the chapter drawer, C4 countdown, keyboard shortcuts, and the generated score. No external media or API is required.
+- Controls: **Space** play/pause, **←/→** seek 5 seconds, **Home/End** jump to start/end, **M** mute, **F** fullscreen, **C** chapters, **Esc** close chapters; the footer has prev/play/next, a draggable timeline, and chapter chips.
+
 ## Admin back office and business portals
 
 - `admin.html` is the owner-only prime admin dashboard; `staff.html` is the role-scoped staff workspace. Both share `admin.mjs` and `admin.css`; `prime-admin.css` styles the owner operations dashboard and `staff-workspace.css` gives the staff workspace its staff-branded blue/white theme. Access is enforced in Postgres by RLS, not only by page routing.
