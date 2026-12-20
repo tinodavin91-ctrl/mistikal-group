@@ -1,5 +1,5 @@
-import accountApi from "./customer-account.mjs?v=20261220a";
-import { versionedUrl } from "./owner-access.mjs?v=20261220a";
+import accountApi from "./customer-account.mjs?v=20261219e";
+import { versionedUrl } from "./owner-access.mjs?v=20261219e";
 
 const triggers = Array.from(document.querySelectorAll("[data-gateway-signup]"));
 const modal = document.getElementById("gatewaySignupModal");

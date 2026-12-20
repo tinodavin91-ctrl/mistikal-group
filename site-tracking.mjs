@@ -1,4 +1,4 @@
-import { trackPageView } from "./storefront-api.mjs?v=20261220a";
+import { trackPageView } from "./storefront-api.mjs?v=20261219e";
 
 const SESSION_KEY = "mistikal.site.session";
 const OWNER_ONLY_RE = /\/(?:admin|staff|provider-diagnostics)\.html$/i;
@@ -64,5 +64,5 @@ if (document.visibilityState === "prerender") {
 
 // Dynamically reveal Staff navigation links for verified owners and staff.
 if (document.querySelector("[data-staff-link]")) {
-  void import("./staff-link.mjs?v=20261220a").catch(() => {});
+  void import("./staff-link.mjs?v=20261219e").catch(() => {});
 }

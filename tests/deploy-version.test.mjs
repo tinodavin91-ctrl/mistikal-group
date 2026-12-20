@@ -18,7 +18,7 @@ function walk(dir, out = []) {
 }
 
 test("versionedUrl adds the deploy token only to HTML page URLs", () => {
-  assert.equal(ASSET_VERSION, "20261220a");
+  assert.equal(ASSET_VERSION, "20261219e");
   assert.equal(versionedUrl("staff.html"), `staff.html?v=${ASSET_VERSION}`);
   assert.equal(versionedUrl("staff.html#content"), `staff.html?v=${ASSET_VERSION}#content`);
   assert.equal(versionedUrl("login.html?token=abc"), `login.html?token=abc&v=${ASSET_VERSION}`);
